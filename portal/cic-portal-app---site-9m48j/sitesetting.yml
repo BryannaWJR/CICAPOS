@@ -178,7 +178,7 @@
   adx_value: true
 - adx_name: Webapi/cicapos_fundingapplication/fields
   adx_sitesettingid: a5100001-e2e1-4111-8111-6045bd5911a2
-  adx_value: cicapos_fundingapplicationid,cicapos_name,cicapos_projectname,cicapos_objective,cicapos_status,cicapos_amountapplied,cicapos_pledgedate,cicapos_applicantid,cicapos_contactid,cicapos_submittedon,cicapos_aisummary,cicapos_routetype
+  adx_value: cicapos_fundingapplicationid,cicapos_name,cicapos_projectname,cicapos_objective,cicapos_status,cicapos_amountapplied,cicapos_pledgedate,cicapos_applicantid,cicapos_contactid,cicapos_casehandlerid,cicapos_submittedon,cicapos_aisummary,cicapos_routetype
 - adx_name: Webapi/cicapos_fundingitem/enabled
   adx_sitesettingid: a5100001-e2e1-4111-8111-6045bd5911a3
   adx_value: true
@@ -224,3 +224,15 @@
 - adx_name: Webapi/activitypointer/fields
   adx_sitesettingid: a5100001-e2e1-4111-8111-6045bd5911c2
   adx_value: activityid,subject
+- adx_name: Webapi/cicapos_palapplication/enabled
+  adx_sitesettingid: a5100001-e2e1-4111-8111-6045bd5911c3
+  adx_value: true
+- adx_name: Webapi/cicapos_palapplication/fields
+  adx_sitesettingid: a5100001-e2e1-4111-8111-6045bd5911c4
+  adx_value: cicapos_palapplicationid,cicapos_name,cicapos_productname,cicapos_status,cicapos_kind,cicapos_proposedprice,cicapos_note,cicapos_submittedon,cicapos_applicantid,cicapos_schemeid,cicapos_preapprovedproductid,cicapos_casehandlerid
+- adx_name: Webapi/cicapos_preapprovedproduct/enabled
+  adx_sitesettingid: a5100001-e2e1-4111-8111-6045bd5911c5
+  adx_value: true
+- adx_name: Webapi/cicapos_preapprovedproduct/fields
+  adx_sitesettingid: a5100001-e2e1-4111-8111-6045bd5911c6
+  adx_value: cicapos_preapprovedproductid,cicapos_name,cicapos_code,cicapos_status,cicapos_unitprice,cicapos_origin,cicapos_listedon,cicapos_schemeid,cicapos_vendorid,cicapos_is4s

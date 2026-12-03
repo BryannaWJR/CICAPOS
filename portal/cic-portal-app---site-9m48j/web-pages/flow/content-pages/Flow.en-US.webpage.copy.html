@@ -13,7 +13,6 @@ window.CITF_PORTAL_USER = {
 {% raw %}
 <style>
 
-/* Power Pages chrome only — keep prototype header.p-head inside #app */
 body.citf-proto > header.p-head,
 body.citf-proto > a.skip,
 body.citf-proto .footer,
@@ -29,7 +28,6 @@ body.citf-proto #app header.p-head { display: block !important; }
 
 
 :root{
-  /* CIC Foundation / Colours; legacy variable names retained for existing templates. */
   --cic-emerald:#007971; --cic-deep:#085669; --cic-teal:#109B9D; --cic-pale:#CFE9E6;
   --navy:var(--cic-emerald); --navy-d:var(--cic-deep); --gold:var(--cic-pale); --gold-ink:var(--cic-deep);
   --bg:#F4F5F7; --card:#FFFFFF; --line:#DDE1E6; --line-2:#EEF0F2;
@@ -47,7 +45,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--cic-deep);outline-offset:2px}
 .sr{position:absolute;left:-9999px}
 
-/* demo bar */
 .demo{position:sticky;top:0;z-index:50;background:var(--demo);color:var(--demo-ink);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 16px;font-size:13px}
 .demo b{font-size:14px;margin-right:4px}
 .demo .seg{display:inline-flex;border:1px solid #3A4A5E;border-radius:6px;overflow:hidden}
@@ -58,7 +55,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .demo button:hover{border-color:var(--gold)}
 .demo .badge{background:var(--gold);color:#1B2633;border-radius:9px;padding:0 6px;font-size:11px;font-weight:700;margin-left:4px}
 
-/* portal */
 .p-head{background:var(--navy);color:#fff}
 .p-head .in{max-width:1200px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:12px}
@@ -147,7 +143,6 @@ h3{margin:0;font-size:15px}
 .kpi{background:#fff;border:1px solid var(--line);border-radius:6px;padding:14px}.kpi small{color:var(--muted)}.kpi b{display:block;font-size:26px}
 .gw{max-width:520px;margin:40px auto;background:#fff;border:1px solid var(--line);border-radius:8px;padding:28px;display:flex;flex-direction:column;gap:14px}
 
-/* modal + toast — beat Bootstrap .modal (fixed top-left) */
 .scrim{position:fixed!important;inset:0!important;background:rgba(15,23,42,.55);z-index:2000!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:20px;margin:0!important}
 #modalRoot .modal,.scrim>.modal{position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;inset:auto!important;margin:0 auto!important;transform:none!important;background:#fff;border-radius:8px;max-width:520px;width:min(520px,100%);height:auto!important;max-height:90vh!important;min-height:0!important;overflow:auto;padding:24px;padding-top:28px;display:flex!important;flex-direction:column;flex:0 1 auto!important;align-self:center!important;gap:14px;box-shadow:0 20px 50px rgba(0,0,0,.25);z-index:auto!important}
 .modal.wide{max-width:760px}
@@ -165,7 +160,6 @@ h3{margin:0;font-size:15px}
 .phone .top{background:var(--navy);color:#fff;padding:14px;font-weight:700}
 .phone .in{padding:18px;display:flex;flex-direction:column;gap:12px}
 
-/* D365 */
 .d{background:var(--d-bg);color:var(--d-ink);min-height:calc(100vh - 44px)}
 .d a{color:var(--d-pri)}
 .d-head{height:48px;background:var(--d-bar);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px}
@@ -208,7 +202,6 @@ h3{margin:0;font-size:15px}
 .p-head select{background:#fff;color:var(--ink);border:1px solid var(--field)}
 .todo a span:last-child{white-space:nowrap}
 
-/* ===== D365 Unified Interface look ===== */
 .u{--u-pri:var(--cic-emerald);--u-pri-d:var(--cic-deep);--u-bar:var(--cic-deep);--u-line:#E1DFDD;--u-bg:#F3F2F1;--u-ink:#242424;--u-muted:#616161;--u-sel:var(--cic-pale);font-size:14px;color:var(--u-ink);background:var(--u-bg);min-height:calc(100vh - 44px);display:flex;flex-direction:column}
 .u a{color:var(--u-pri-d);text-decoration:none}.u a:hover{text-decoration:underline}
 .u-top{height:48px;background:var(--u-bar);color:#fff;display:flex;align-items:center;gap:14px;padding:0 12px 0 0;flex-shrink:0}
@@ -253,7 +246,6 @@ h3{margin:0;font-size:15px}
 .u-grid .ck{width:36px;padding:0 0 0 12px}
 .u-grid input[type=checkbox]{width:16px;height:16px;accent-color:var(--u-pri)}
 .u-gfoot{display:flex;justify-content:space-between;padding:8px 12px;font-size:12px;color:var(--u-muted);background:#fff;border-top:1px solid var(--u-line)}
-/* form */
 .u-fh{background:#fff;border-bottom:1px solid var(--u-line);padding:14px 20px 0;display:flex;flex-direction:column;gap:10px}
 .u-fh .t{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start}
 .u-fh h1{font-size:22px;font-weight:600;margin:0;color:var(--u-ink)}
@@ -307,7 +299,6 @@ h3{margin:0;font-size:15px}
 .u-sg th{text-align:left;font-weight:600;padding:8px 10px;border-bottom:1px solid var(--u-line);white-space:nowrap}
 .u-sg td{padding:8px 10px;border-bottom:1px solid #F0F0F0}
 .u-sg tr.sel td{background:var(--u-sel)}
-/* quick create flyout */
 .u-qc{position:fixed;top:92px;right:0;bottom:0;width:440px;max-width:100vw;background:#fff;box-shadow:-8px 0 24px rgba(0,0,0,.18);z-index:40;display:flex;flex-direction:column}
 .u-qc .hd{padding:16px 20px;border-bottom:1px solid var(--u-line);display:flex;justify-content:space-between;align-items:center}
 .u-qc .hd h2{font-size:18px;font-weight:600;margin:0}
@@ -316,7 +307,6 @@ h3{margin:0;font-size:15px}
 .u-qc .bd .f input,.u-qc .bd .f select,.u-qc .bd .f textarea{height:32px;border:1px solid #D1D1D1;border-radius:4px;font-size:14px}
 .u-qc .bd .f textarea{height:auto}
 .u-qc .ft{padding:12px 20px;border-top:1px solid var(--u-line);display:flex;gap:8px;justify-content:flex-start}
-/* dashboard */
 .u-dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px}
 .u-chart{background:#fff;border-radius:4px;box-shadow:0 1.6px 3.6px rgba(0,0,0,.13);padding:12px 16px;display:flex;flex-direction:column;gap:8px;min-height:250px}
 .u-chart h3{margin:0;font-size:14px;font-weight:600;display:flex;justify-content:space-between}
@@ -325,7 +315,6 @@ h3{margin:0;font-size:15px}
 .u-kpi{background:#fff;border-radius:4px;box-shadow:0 1.6px 3.6px rgba(0,0,0,.13);padding:12px 16px}
 .u-kpi small{color:var(--u-muted);font-size:12px}.u-kpi b{display:block;font-size:26px;font-weight:600;margin-top:4px}
 .u-word{background:#fff;border:1px solid #D1D1D1;box-shadow:0 2px 10px rgba(0,0,0,.12);padding:28px 32px;font-family:Calibri,'Segoe UI',sans-serif}
-/* dialog look (applies inside modal when D365) */
 .modal.u-dlg{border-radius:4px;padding:24px}
 .modal.u-dlg h2{font-size:20px;font-weight:600;color:#242424}
 .modal.u-dlg .btn{height:32px;font-weight:600;border-radius:4px}
@@ -335,7 +324,6 @@ h3{margin:0;font-size:15px}
 .u-prio.p1{background:#FDE7E9;color:#A4262C}.u-prio.p2{background:#FFF4CE;color:#7A5B00}.u-prio.p3{background:#E8F0FA;color:#0F5BA8}
 
 
-/* CIC additions */
 .p-head{background:#12324F}
 .badge-n{background:var(--gold);color:#1B2633;border-radius:9px;padding:0 6px;font-size:11px;font-weight:700;margin-left:2px}
 .buddy-fab{position:fixed;right:20px;bottom:20px;z-index:60;background:var(--navy);color:#fff;border:none;border-radius:24px;padding:10px 18px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
@@ -439,14 +427,12 @@ body:has(.p-head) .modal .btn.pri:not(:disabled):hover{
 body:has(.p-head) .modal .f:not(.bad) :is(input,select,textarea):not(:disabled):not([readonly]):hover{border-color:var(--cic-emerald)}
 :is(.p-main,.gw) :is(input[type=checkbox],input[type=radio]),
 body:has(.p-head) .modal :is(input[type=checkbox],input[type=radio]){accent-color:var(--cic-emerald)}
-/* These retain the native process palette: modern themes do not theme BPFs. */
 .u-bpf{--u-pri:#0F6CBD}
 .bpf{--d-pri:#0F5BA8}
 .d-head .who select{background:var(--cic-deep);border-color:var(--cic-pale)}
 .u-btn.pri:not(:disabled):hover{background:var(--cic-deep);border-color:var(--cic-deep)}
 .u-filter:focus-within{outline:2px solid var(--u-pri);outline-offset:2px}
 .u-top :focus-visible,.d-head :focus-visible{outline-color:#fff}
-/* Shared dialogs live outside the app shell; scope portal typography explicitly. */
 body:has(.u) .modal,body:has(.d) .modal{font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
 @media(max-width:600px){
   .p-head .in{padding:14px 16px}
@@ -460,7 +446,6 @@ body:has(.u) .modal,body:has(.d) .modal{font-family:'Segoe UI',system-ui,-apple-
 
 
 
-/* CITF redesign: white header, intrinsic btn/pill width, hide prototype demo bar */
 .demo{display:none!important}
 #app .row{margin-left:0!important;margin-right:0!important;--bs-gutter-x:0}
 #app .row>*{width:auto!important;max-width:none!important;flex-shrink:1;padding-left:0!important;padding-right:0!important}
@@ -484,7 +469,6 @@ button.kpi.dashboard-kpi{display:flex;flex-direction:column;align-items:flex-sta
 .applications-summary-table .application-date{white-space:nowrap}
 @media(max-width:800px){.citf-new-application{width:100%!important;min-height:52px}.citf-tabs a{min-width:150px}}
 
-/* FUNDING WIZARD REDESIGN */
 .ux-sign-steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border:1px solid #dce5e7;border-radius:9px;overflow:hidden;margin:8px 0}
 .ux-sign-step{padding:22px;display:flex;flex-direction:column;align-items:flex-start;gap:13px;background:#fff;border-right:1px solid #dce5e7}.ux-sign-step:last-child{border:0}
 .ux-sign-step h3{margin:0}.ux-sign-step p{margin:0;font-size:15px;line-height:1.6}.ux-sign-step .btn{margin-top:auto;white-space:normal;height:auto;min-height:44px;text-align:center}
@@ -515,7 +499,6 @@ button.kpi.dashboard-kpi{display:flex;flex-direction:column;align-items:flex-sta
 @media(max-width:600px){.pal-wizard{grid-template-columns:minmax(0,1fr);gap:18px}.pal-wizard .funding-sidebar{max-height:none;overflow:visible}.pal-wizard .funding-sidebar ol{overflow-x:auto}.pal-section-nav{display:none}.pal-mobile-section{display:block;padding:0 14px 14px}.pal-mobile-section label{display:block;font-size:12px;margin-bottom:6px;color:var(--muted)}.pal-mobile-section select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:8px;background:white;font:inherit;font-size:13px}.pal-item-card{padding:16px}.pal-item-card .item-summary{flex-direction:column}.pal-item-card .item-price{text-align:left}.palcat{padding:16px}}
 .quotation-reference{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px 20px;background:#F0F7F5;border:1px solid #C7DFD9;border-radius:9px;margin:18px 0}.quotation-reference strong{display:block;color:var(--cic-deep)}.quotation-reference small{display:block;margin-top:4px;color:var(--muted)}.quotation-reference .btn{flex-shrink:0}.quotation-reference.compact{padding:12px 14px}.quotation-reference.compact .btn{font-size:13px}
 .p-main input::placeholder,.p-main textarea::placeholder,.modal input::placeholder,.modal textarea::placeholder{color:#8A9299;opacity:1;font-weight:400}.p-main input:focus::placeholder,.p-main textarea:focus::placeholder,.modal input:focus::placeholder,.modal textarea:focus::placeholder{color:transparent}
-/* Comment 3: searchable products, separate item cards and consistent headings. */
 .portal-section{min-width:0;display:flex;flex-direction:column;gap:14px}.portal-section[hidden]{display:none}.portal-section>.portal-section-title{margin:0!important;color:var(--cic-deep);line-height:1.3}.portal-section>.card{margin:0;width:100%;min-width:0}.portal-section>.card>.row:empty{display:none}.portal-section.dashboard-board{scroll-margin-top:var(--jump-offset,90px)}.portal-section:has(>.palsec){scroll-margin-top:80px}.portal-section-title .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--cic-deep);color:white;font-size:13px;margin-right:8px}
 .funding-items-section{display:grid;gap:18px}.funding-items-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}.funding-items-heading h2{margin:0}.funding-items-heading .row{gap:10px;flex-wrap:wrap}.funding-item-list{display:grid;gap:16px}.funding-item-card{background:white;border:1px solid #CCDAD7;border-radius:10px;padding:22px;box-shadow:0 2px 5px #173D3506;display:grid;gap:18px;min-width:0}.funding-item-card h3{margin:0;font-size:18px;line-height:1.4}.funding-item-card .item-identity{display:flex;gap:13px;align-items:flex-start}.funding-item-card .item-index{flex:0 0 28px;height:28px;display:grid;place-items:center;background:#E3F0ED;color:var(--cic-deep);border-radius:50%;font-size:13px;font-weight:700}.funding-item-card .item-code{font-size:13px;margin:5px 0 0;color:var(--muted)}.funding-item-card .item-costs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:16px;border-top:1px solid #E3EBE9;margin:0}.funding-item-card dt{font-size:12px;color:var(--muted);margin-bottom:5px}.funding-item-card dd{margin:0;font-size:15px;font-weight:600}.funding-item-card .item-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}.funding-item-card .item-status{font-size:13px;line-height:1.6;display:grid;gap:6px}.funding-item-card .item-status .pill{justify-self:start}.funding-item-card .item-actions{display:flex;gap:8px;flex-shrink:0}.funding-item-card .item-warning{color:#A85708;font-size:13px}
 .funding-summary{margin-top:24px}.funding-summary dl{margin:0;display:grid;gap:0}.funding-summary dl>div{display:flex;justify-content:space-between;gap:20px;padding:14px 0;border-bottom:1px solid var(--line)}.funding-summary dl>div:first-child{padding-top:0}.funding-summary dl>div:last-child{border-bottom:0;padding-bottom:0}.funding-summary dt{color:var(--muted)}.funding-summary dd{margin:0;font-size:20px;font-weight:700;color:var(--cic-deep);white-space:nowrap}.funding-summary p{margin:0;color:var(--muted);font-size:13px}
@@ -645,7 +628,6 @@ body.citf-flow #app .badge-n,#app .badge-n{background:#CFE9E6!important;color:#1
 .site-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .site-deleted{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
-/* Portal shell: green CITF bar, dashboard boards, notification pinned in Messages. */
 body.citf-flow #app header.p-head.citf-bar,
 #app header.p-head.citf-bar{position:sticky;top:0;z-index:40;background:#007971!important;color:#fff!important;border-bottom:0!important}
 .citf-bar .in{align-items:center;min-height:72px;padding:12px 24px;gap:20px;max-width:1200px}
@@ -786,7 +768,7 @@ window.addEventListener('error', function (ev) {
 });
 var PORTAL_OFFICER_ACCOUNTS = {
     'mandy.chan@cic.example.com': 'Mandy Chan (Funding Application Review Officer)',
-    'kelly.lau@cic.example.com': 'Kelly Lau (PAL Application Review Officer)',
+    'kelly.lau@cic.example.com': 'Kelly Lau (PAL Application Vetting Officer)',
     'winnie.ho@cic.example.com': 'Winnie Ho (Disbursement Review Officer)',
     'peter.yip@cic.example.com': 'Peter Yip (Approver / Reviewer)',
     'eric.lam@cic.example.com': 'Eric Lam (Finance Department)',
@@ -796,7 +778,6 @@ var PORTAL_OFFICER_ACCOUNTS = {
   };
 // Demo personas only; Microsoft/Power Pages authentication remains separate.
 function portalOfficerRoute(user) {
-  if (/PAL Application/.test(user)) return '#/d/palreq';
   if (/Disbursement/.test(user)) return '#/d/drs';
   if (/Finance Department/.test(user)) return '#/d/payments';
   return '#/p/internal';
@@ -902,7 +883,6 @@ function portalOfficerRoute(user) {
 <script>
 window.__citfMark = 'start';
 const DEFAULT_ROUTE = '#/p/home';
-/* ===== core: store, seed data, helpers, router ===== */
 const KEY = 'cic-apos-proto-v3';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = p => p + Math.random().toString(36).slice(2, 8);
@@ -922,7 +902,6 @@ const SCHEMES = [
   {code:'MiC', name:'Modular Integrated Construction', ratio:0.70, cap:7500000, pledge:45},
   {code:'MiMEP', name:'Multi-trade Integrated MEP', ratio:0.70, cap:7500000, pledge:45},
   {code:'MPD', name:'Manpower Development', ratio:0.70, cap:0, pledge:30}];
-/* CITF Application Framework (Apr 2026) – held as settings in “Funding Rules” */
 const RULES = [
   ['capCombined', 'ACT + BIM combined cap per applicant', 7500000, 'HK$'], ['cap4S', '…of which reserved for 4S (Smart Site Safety System) products, private sites', 1500000, 'HK$'],
   ['ratioStd', 'Funding ratio – technology application (general)', 0.70, 'ratio'], ['ratioLocal', 'Funding ratio – locally developed innovative technology / product (max)', 0.80, 'ratio'], ['ratioRental', 'Funding ratio – rental', 0.50, 'ratio'],
@@ -933,7 +912,6 @@ const RULES = [
   ['drFinalMonths', 'Final disbursement (remaining 20%) due after first DR', 12, 'months'], ['maxFile', 'Maximum upload size per file (today’s platform: 2 MB)', 20, 'MB'],
   ['usageMin', 'Usage reports required for items with a grant of at least', 200000, 'HK$'], ['usageLow', 'Flag usage reports with utilisation below', 30, '%'], ['mpdPerPerson', 'Training (MPD) cap per trainee', 20000, 'HK$'], ['draftMonths', 'Unsubmitted drafts are purged after', 6, 'months'], ['pRate', '“P” rate – maximum price increase accepted at the PAL annual review', 5, '%'], ['annualYears', 'Annual confirmations after final disbursement', 3, 'years'], ['annualOpenDays', 'Open each annual confirmation this many days before due', 30, 'days']];
 const TOTAL_CAP = 7500000;
-/* Letter templates – edited by CITF administrators in D365 › CITF Setup › Letter Templates */
 const LETTER_TPL = [
   ['approval', 'Approval letter', 'Funding', 'Construction Innovation and Technology Fund – Approval of Application {Ref}\nDear {Contact},\nWe are pleased to inform you that your application {Ref} for the project {Project} has been approved, with a total grant of {Grant} for the items below.\n{Items}\nYou may request the first disbursement (up to {FirstPct} of the approved grant) after paying your supplier by bank transfer. The remaining balance may be claimed {FinalMonths} months after the first disbursement.\nThe grant is subject to the CITF Terms and Conditions and the CITF Application Framework.'],
   ['rejection', 'Rejection letter', 'Funding', 'Construction Innovation and Technology Fund – Application {Ref}\nDear {Contact},\nThank you for your application {Ref} for the project {Project}. After careful consideration we regret that the application cannot be supported.\nReason: {Reason}\nYou are welcome to submit a new application once the above has been addressed.'],
@@ -1117,7 +1095,6 @@ function ensureStore() {
 }
 function load() { try { const raw = localStorage.getItem(KEY); S = raw ? JSON.parse(raw) : seed(); } catch (e) { S = seed(); } try { ensureStore(); } catch (e) { S = seed(); } try { ensureDemoPal(); } catch (e) {} try { ensureDemoPortalAccounts(); } catch (e) {} }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-/** Demo portal logins (Kenny / Carmen / …) live in localStorage. Dataverse hydrate may replace company keys; keep seed accounts attached. */
 function ensureDemoPortalAccounts() {
   S.users = S.users || [];
   S.companies = S.companies || {};
@@ -1167,7 +1144,6 @@ function ensureDemoPortalAccounts() {
   }
 }
 
-/* ===== CitfAi assist (forms + one-click prefill) ===== */
 /**
  * CICAPOS AI Assist client – mirrors plugins/CICAPOS.Plugins/Ai
  * Actions: prefill | validate_upload | validate_form | suggest
@@ -2510,7 +2486,6 @@ function browserLang() {
 const UI = window.UI = {err:{}, sel:{}, d365User:'Mandy Chan (Funding Application Review Officer)', lang:'EN', copilot:false, chat:[], buddy:false, buddyChat:[]};
 try { document.documentElement.lang = {EN:'en', TC:'zh-HK', SC:'zh-CN'}[UI.lang] || 'en'; } catch (e) {}
 
-/* lookups */
 const company = id => (S && S.companies || {})[id];
 const app = id => (S && S.apps || []).find(a => a.id === id);
 const dr = id => (S && S.drs || []).find(d => d.id === id);
@@ -2537,7 +2512,6 @@ function related(cid) { const c = company(cid); const out = [];
   Object.values(S.companies).forEach(x => { if (x.id !== cid && (x.shareholders || []).some(sh => sh.br === c.br)) out.push({c:x, why:'Holds shares in this company'}); });
   return out; }
 
-/* email + toast + modal */
 const TPL = {
   otp:['Your CIC verification code', 'Your one-time code is {Code}. It expires in 10 minutes.'],
   trackOtp:['Your one-time code', 'Your CIC registration tracking code is {Code} for {Ref}. It expires in 10 minutes.'],
@@ -2583,13 +2557,11 @@ function submitStatus(msg, isErr) {
 }
 function paintToast() { const r = document.getElementById('toastRoot'); r.innerHTML = UI.toastMsg ? `<div class="toast ${UI.toastMsg.err ? 'err' : ''}" role="status">${esc(UI.toastMsg.msg)}</div>` : ''; if (typeof localizeRoot === 'function') localizeRoot(r); }
 function modal(html, wide) { UI.modal = {html, wide}; paintModal(); setTimeout(() => { const f = [...document.querySelectorAll('.modal input:not([type=hidden]), .modal textarea, .modal select, .modal button')].find(el => !el.classList.contains('modal-x') && el.getAttribute('data-act') !== 'close'); f && f.focus(); }, 30); }
-/* MODAL_X_FIX_v3 */
 function paintModal() { const r = document.getElementById('modalRoot'); r.innerHTML = UI.modal ? `<div class="scrim" data-act="scrim"><div class="modal ${UI.modal.wide ? 'wide' : ''} ${route().area === 'd' ? 'u-dlg' : ''}" role="dialog" aria-modal="true" data-form><button type="button" class="modal-x" data-act="close" aria-label="Close">×</button>${UI.modal.html}</div></div>` : ''; localizeRoot(r); }
 function closeModal() { UI.modal = null; paintModal(); }
 function formData(el) { const f = el.closest('form') || el.closest('[data-form]') || document.getElementById('app'); const o = {};
   f.querySelectorAll('input[name],select[name],textarea[name]').forEach(i => { if (i.type === 'checkbox') { if (i.dataset.multi) { o[i.name] = o[i.name] || []; if (i.checked) o[i.name].push(i.value); } else o[i.name] = i.checked; } else if (i.type === 'radio') { if (i.checked) o[i.name] = i.value; } else o[i.name] = i.value; }); return o; }
 
-/* portal field helpers */
 const bad = n => UI.err[n] ? ' bad' : '';
 const err = n => UI.err[n] ? `<span class="er">${esc(typeof locText === 'function' ? locText(UI.err[n]) : UI.err[n])}</span>` : '';
 function normalizeAiRisks(risks) {
@@ -2728,7 +2700,6 @@ const pill = (t) => { const m = {Verified:'ok', Approved:'ok', Paid:'ok', Listed
   Rejected:'err', Suspended:'err', Withdrawn:'', Returned:'err', Fail:'err', Delisted:'err', 'Not started':''}[t];
   const label = {'Pending Vetting':'Under review','In vetting':'In review',Vetting:'Under review'}[t] || t; return `<span class="pill ${m || ''}">${esc(label)}</span>`; };
 
-/* ---- router ---- */
 let CUR = '';
 function curHash() { let h = ''; try { h = location.hash; } catch (e) {} return h && h.startsWith('#/') ? h : ''; }
 function go(h, keep) { try { if (typeof uxSaveCurrent === 'function') uxSaveCurrent(); } catch (e0) {} try { const r = route(); if (r.area === 'p' && r.parts[0] === 'apply') flushItemPlans(app(r.parts[1])); } catch (e) {}
@@ -2737,7 +2708,6 @@ function go(h, keep) { try { if (typeof uxSaveCurrent === 'function') uxSaveCurr
   try { history.replaceState(null, '', h); } catch (e) {} render(); }
 function route() { const h = CUR || DEFAULT_ROUTE; const parts = h.split('?')[0].slice(2).split('/'); return {area:parts[0], parts:parts.slice(1), q:Object.fromEntries(new URLSearchParams(h.split('?')[1] || ''))}; }
 
-/* ===== Portal (Power Pages) ===== */
 const me = () => (S.users || []).find(u => u.id === (S.sessions || {}).portal);
 const myCo = () => { const u = me(); return u ? (company(u.companyId) || null) : null; };
 const isAdmin = () => (me() || {}).role === 'Company Admin';
@@ -2747,7 +2717,6 @@ const L = {
   SC:{home:'首頁', citf:'CITF 申請', pal:'預先批核清單', co:'我的公司', signin:'登入', reg:'公司登記', out:'登出'}};
 L.SC = L.TC;
 const T = k => (L[UI.lang] || L.EN)[k] || L.EN[k];
-/* Visible copy follows the computer language: English or Traditional Chinese. */
 const I18N_ROWS = [
   ["CIC Company Portal","建造業議會公司入口網站"],
   ["CITF Application Portal & Pre-approved List · Power Pages","CITF 申請入口及預先批核清單 · Power Pages"],
@@ -3564,7 +3533,6 @@ function pHeader(on) {
 const pPage = (on, body, narrow) => pHeader(on) + `<main class="p-main ${narrow ? 'narrow' : ''}">${body}</main>` + buddy();
 const needLogin = () => { if (!me()) { go('#/p/home'); return true; } return false; };
 
-/* ---------- sign in ---------- */
 function vHome() {
   if (me()) { go('#/p/company'); return ''; }
   const d = UI.login || {};
@@ -3577,7 +3545,6 @@ function vHome() {
     <span>New company? <a href="#/p/register">Register your company</a> · Already registered, waiting for approval? <a href="#/p/track">Track my registration</a></span></form>`);
 }
 
-/* ---------- company registration ---------- */
 function vRegister() {
   const d = UI.reg || (UI.reg = {type:'', otpE:false, otpM:false});
   const ai = d.aiDone;
@@ -3612,7 +3579,6 @@ function vRegDone() { const c = company(UI.newCo);
     <div class="note info">Your account is activated after CIC approves the company. Until then, use <b>Track my registration</b> with this reference and your email or mobile (one-time code) to check progress and send any information CIC asks for.</div>
     <div class="row"><a class="btn pri" href="#/p/track">Track my registration</a><a class="btn ghost" href="#/d/companies">Demo: open D365 vetting queue</a></div></div>`, true); }
 
-/* ---------- company dashboard ---------- */
 function vCompany(tab) {
   if (needLogin()) return '';
   try { ensureDemoPortalAccounts(); } catch (e) {}
@@ -3661,7 +3627,6 @@ function coDocs(c) { const docs = (c.docs && c.docs.length) ? c.docs : [{type:'B
   ${docs.map((d, i) => `<tr><td>${esc(d.type)}</td><td>📄 ${esc(d.file)}</td><td>v${d.v || 1}</td><td>${fmtDT(d.on || c.submittedOn)}</td><td><code style="font-size:12px">${(d.hash || ('9f2c' + (i * 7919).toString(16) + 'a81e…'))}</code></td><td>${pill('Pass')}</td></tr>`).join('')}</tbody></table></div>
   <span class="hint">Expiry alerts are sent 60, 30 and 7 days before the BR expires. A renewed BR goes to CIC for re-verification.</span></div>`; }
 
-/* ---------- CITF portal ---------- */
 function ceilingCard(c, extra) { const g = ceiling(c.id); const pct = x => Math.max(0, Math.min(100, x / g.cap * 100));
   return `<div class="card"><div class="row between"><h2>ACT + BIM funding cap</h2><span class="hint">Per applicant · CITF Application Framework</span></div>
   <div style="display:flex;height:14px;border-radius:7px;overflow:hidden;background:#EEF0F2"><i style="width:${pct(g.approved)}%;background:var(--navy)"></i><i style="width:${pct(g.provisional)}%;background:var(--gold)"></i>${extra ? `<i style="width:${pct(extra)}%;background:repeating-linear-gradient(45deg,#9AA5B1 0 4px,#CBD2D9 4px 8px)"></i>` : ''}</div>
@@ -3721,7 +3686,6 @@ function vCitfProfile() { if (needLogin()) return ''; try { ensureDemoPortalAcco
     <div class="drop ${b.proof ? 'has' : ''}"><span>${b.proof ? '📄 ' + esc(b.proof) : 'Upload bank statement or “top-of-page” proof'}</span><button class="btn sm ghost" type="button" data-act="bankProof">${b.proof ? 'Replace' : 'Upload sample'}</button></div>
     <button class="btn pri" data-act="bankSave" style="align-self:flex-start">Save bank account</button></form>`); }
 
-/* ---------- application wizard ---------- */
 const W_STEPS = ['Scheme & project', 'Items', 'Documents', 'Declaration & submit'];
 function reqDocs(a) { const r = [['NAR1 (Annual Return)', null], ['Shareholder BR', null]];
   a.items.forEach(it => { const n = it.just ? 1 : quotesNeeded(it);
@@ -4212,6 +4176,10 @@ function dataBlockers(a) { const b = [];
   const g = ceiling(a.companyId), mine = preSubmit(a) ? grantOf(a) : 0; if (mine > g.left) b.push(`Grant ${money(mine)} exceeds the remaining ACT + BIM cap (${money(g.left)})`);
   const s4 = sum(a.items.filter(i => i.s4), itemGrant); if (preSubmit(a) && g.s4 + s4 > g.s4cap) b.push(`4S products exceed the ${money(g.s4cap)} reserved amount`);
   reqDocs(a).forEach(([t, id]) => { const d = docFor(a, t, id); if (!d) b.push('Missing document: ' + t + (id ? ' (item ' + (a.items.findIndex(i => i.id === id) + 1) + ')' : '')); else if (d.ai === 'flag') b.push(t + ': ' + d.note); else if (d.ai === 'busy') b.push(t + ': AI is still reading this file'); });
+  if (a.signedAi === 'busy') b.push('Signed application form: AI is still checking this file');
+  else if (a.signedFail && a.signedFail.note) b.push('Signed application form: ' + a.signedFail.note);
+  else if (a.signed && a.signed.ai === 'flag') b.push('Signed application form: ' + (a.signed.note || 'AI check failed'));
+  else if (a.signed && signedFileLooksWrong(a.signed.file) && a.signed.ai !== 'ok') b.push('Signed application form: this file does not look like the signed application form. Upload the signed PDF.');
   return b; }
 function blockers(a) { return dataBlockers(a); }
 const FUNDING_PAGES=[['before','Before You Begin','Prepare the information and supporting documents for your application.'],['schemes','Funding Schemes','Choose the funding categories for your application.'],['1','Project Details','Tell us where the technology will be used and what it will achieve.'],['2','Application Items','Add products or courses and review their costs and implementation details.'],['3','Supporting Documents','Provide the required documents and resolve any flagged files.'],['4','Review & Submit','Check your application, upload the signed form and complete the declarations.']];
@@ -4231,7 +4199,22 @@ function fundingCostSummary(a){return `<section class="portal-section funding-su
 function fundingReviewSummary(a){const rows=[['Schemes',(a.schemes||[]).join(', ')],['Project / site',a.project||''],['Application items',`${a.items.length} (${a.items.filter(i=>i.type==='NPA').length} non-pre-approved)`],['Amount applied',money(appAmt(a)),'amount'],['Remaining ACT + BIM cap available',money(fundingAvailable(a)),'amount'],['Estimated CITF grant',money(fundingEstimate(a)),'amount emphasis'],['Pledged result date',`${typeof pledgeDays==='function'?pledgeDays(a):''} days after submission`],['Approval route',routeOf(a)==='Approver'?'CITF Secretariat':routeOf(a)==='VSC'?'Vetting Sub-committee (grant above '+money(rule('vsc'))+')':'Steering Committee (grant above '+money(rule('sc'))+')'],['Information deadline',`All information within ${rule('infoMonths')} months of submission`]];return `<table class="tbl funding-review-table"><caption>Application Summary</caption><thead><tr><th scope="col">Detail</th><th scope="col">Your application</th></tr></thead><tbody>${rows.map(([label,value,style])=>`<tr class="${style||''}"><th scope="row">${esc(label)}</th><td>${esc(value)}</td></tr>`).join('')}</tbody></table>`;}
 function uxRoleNote(a){return `<div class="ux-role"><b>${isAdmin()?'You are the Company Admin.':'You are preparing this application.'}</b> ${isAdmin()?'Check the details and signed form, then submit to CIC.':'Your management representative signs the PDF. You then send the application to your Company Admin for endorsement and submission to CIC.'}${a.returnNote?`<p><b>Returned for changes:</b> ${esc(a.returnNote)}</p>`:''}</div>`;}
 function uxFundingItems(a){return `<div class="funding-item-list">${a.items.map((it,i)=>`<article class="funding-item-card" aria-label="Item ${i+1}: ${esc(it.product)}"><div class="item-identity"><span class="item-index" aria-hidden="true">${i+1}</span><div><h3>${esc(it.product)}</h3><p class="item-code">${esc(it.paCode||it.model||'Non-pre-approved item')}</p></div></div><dl class="item-costs"><div><dt>Quantity × unit price</dt><dd>${it.qty} × ${money(it.unit)}</dd></div><div><dt>Total item cost</dt><dd>${money(itemAmt(it))}</dd></div><div><dt>Estimated CITF funding</dt><dd>${money(fundingItemEstimate(a,it))}</dd></div></dl><div class="item-bottom"><div class="item-status">${pill(it.type==='PA'?'Pre-approved':'Non-pre-approved')}${it.s4?' <span class="pill info">4S</span>':''}<span>${quotesNeeded(it)} quotation${quotesNeeded(it)===1?'':'s'} required</span>${String(it.plan||'').trim()?'<span>✓ Implementation plan entered</span>':`<button class="plan-required" data-act="uxItemEdit" data-id="${a.id}" data-it="${it.id}">Fill in implementation plan <strong>Required</strong> →</button>`}${it.aiCheck==='flag'?'<span class="item-warning">Quotation amount needs review</span>':''}</div><div class="item-actions"><button class="btn sm" data-act="uxItemEdit" data-id="${a.id}" data-it="${it.id}">Edit details</button><button class="btn sm ghost" data-act="itDel" data-id="${a.id}" data-it="${it.id}" aria-label="Remove ${esc(it.product)}">Remove</button></div></div></article>`).join('')||'<div class="card"><p>Add a pre-approved product or course, or enter a non-pre-approved item.</p></div>'}</div>`;}
-function uxSigning(a,c){const mgmt=(c.mgmt&&c.mgmt.name)||'named in your CITF profile';return `<section class="card" id="ux-signing"><div class="row between"><h2>Download, Sign and Upload Your Application Form</h2><span class="pill ${a.signed?'ok':'warn'}">${a.signed?'Signed form uploaded':'Signed form required'}</span></div><p style="margin:0">Download your completed PDF. Ask your management representative, <b>${esc(mgmt)}</b>, to sign it and affix the company chop, then upload a scanned copy.</p><div class="ux-sign-steps"><div class="ux-sign-step"><span class="ux-number">1</span><h3>Download</h3><p>The PDF contains the details entered in this application. Check them before signing.</p><button class="btn pri" data-act="formView" data-id="${a.id}">Download application form (PDF)</button></div><div class="ux-sign-step"><span class="ux-number">2</span><h3>Sign and Stamp</h3><p>Print the form. Have your management representative sign it and affix the company chop.</p><small class="hint">Complete this step offline.</small></div><div class="ux-sign-step"><span class="ux-number">3</span><h3>Upload</h3><p>Scan the signed and stamped form, then upload the PDF here.</p><button class="btn ${a.signed?'':'pri'}" data-act="uxUploadSigned" data-id="${a.id}">${a.signed?'Replace signed form':'Upload signed form'}</button></div></div>${a.signed?`<div class="ux-uploaded"><span>✓</span><div style="flex:1"><strong>${esc(a.signed.file||a.ref+'-signed.pdf')}</strong><br><small>Signed form uploaded · Your application has not been submitted yet.</small></div><button class="btn sm" data-act="formView" data-id="${a.id}">View form</button></div>`:''}<p class="hint">Download also saves a signed-and-chopped sample (*-ApplicationForm-signed.pdf) for upload testing. If you change application details after signing, download the updated form and sign it again.</p></section>`;}
+function signedFileLooksWrong(file) {
+  return /catalog|manual|brochure|nar1|annual.?return|quotation|user-manual|shareholder/i.test(String(file || ''));
+}
+function uxSigning(a,c){
+  const mgmt=(c.mgmt&&c.mgmt.name)||'named in your CITF profile';
+  const busy = a.signedAi === 'busy';
+  const nameWrong = !!(a.signed && signedFileLooksWrong(a.signed.file) && a.signed.ai !== 'ok');
+  const fail = a.signedFail || (a.signed && a.signed.ai === 'flag' ? a.signed : null) || (nameWrong ? { file: a.signed.file, note: 'This file does not look like the signed application form. Upload the signed PDF (AI quality check).' } : null);
+  const ok = !!(a.signed && a.signed.ai !== 'flag' && !busy && !fail);
+  const file = (busy && a.signedCheckFile) || (fail && fail.file) || (a.signed && a.signed.file) || '';
+  const pillCls = busy ? 'info' : (fail ? 'err' : (ok ? 'ok' : 'warn'));
+  const pillTxt = busy ? 'AI checking…' : (fail ? 'AI flagged' : (ok ? 'Signed form uploaded' : 'Signed form required'));
+  const row = file ? `<div class="ux-uploaded">${busy ? '<span class="ai-spin"></span>' : (ok ? '<span>✓</span>' : '<span>!</span>')}<div style="flex:1"><strong>${esc(file)}</strong><br><small>${busy ? 'Checking signature, company chop and whether this matches the generated form…' : (fail ? esc(fail.note || 'This file is not a signed application form.') : esc((a.signed && a.signed.note) || 'AI checked signature and company chop. Your application has not been submitted yet.'))}</small></div>${ok ? `<button class="btn sm" data-act="formView" data-id="${a.id}">View form</button>` : ''}</div>` : '';
+  const banner = fail && !busy ? `<div class="note err"><b>AI quality check</b><p style="margin:6px 0 0">${esc(fail.note || 'Upload the signed application form, not another document.')}</p></div>` : '';
+  return `<section class="card" id="ux-signing"><div class="row between"><h2>Download, Sign and Upload Your Application Form</h2><span class="pill ${pillCls}">${pillTxt}</span></div><p style="margin:0">Download your completed PDF. Ask your management representative, <b>${esc(mgmt)}</b>, to sign it and affix the company chop, then upload a scanned copy.</p><div class="ux-sign-steps"><div class="ux-sign-step"><span class="ux-number">1</span><h3>Download</h3><p>The PDF contains the details entered in this application. Check them before signing.</p><button class="btn pri" data-act="formView" data-id="${a.id}">Download application form (PDF)</button></div><div class="ux-sign-step"><span class="ux-number">2</span><h3>Sign and Stamp</h3><p>Print the form. Have your management representative sign it and affix the company chop.</p><small class="hint">Complete this step offline.</small></div><div class="ux-sign-step"><span class="ux-number">3</span><h3>Upload</h3><p>Scan the signed and stamped form, then upload the PDF here.</p><button class="btn ${ok ? '' : 'pri'}" data-act="uxUploadSigned" data-id="${a.id}" ${busy ? 'disabled' : ''}>${busy ? 'Checking…' : (ok ? 'Replace signed form' : 'Upload signed form')}</button></div></div>${banner}${row}<p class="hint">AI checks the signature, company chop and whether the file matches this application. Download also saves a signed sample (*-ApplicationForm-signed.pdf). A catalogue or other document will be rejected.</p></section>`;
+}
 
 function fundingBefore(a){return `<div class="before-intro"><strong>CITF funding application</strong><p>Prepare the information and documents below before starting your application. Follow the checklist for your application type and any additional requirements.</p><p><b>Uploading your documents:</b> Maximum 2 MB per file. For larger files, provide a download link that the CITF Secretariat can access.</p></div>${quotationReference()}<div class="card before-checklist"><h2>Technology Adoption</h2><h3>Information to have ready</h3><ul><li>Pre-approved list reference number, if applicable. Refer to the CITF website.</li><li>Product details for items not on the pre-approved list.</li><li>Construction contract details.</li><li>BIM training details, if applicable.</li></ul><h3>Documents to prepare</h3><ul><li>Product quotations or price lists. For BIM software, include local and international prices.</li><li>Supporting product information, such as brochures, manuals or videos. Include a catalogue or user manual for items not on the pre-approved list.</li></ul><details open><summary>Additional documents, if applicable</summary><div><p><b>MiC consultancy:</b> A detailed proposal covering the scope, consultant background and relevant experience, and the consultant’s roles, responsibilities and outcomes in past and proposed projects.</p><p><b>BIM training by external trainers:</b> A detailed proposal with trainer CVs, content or syllabus, learning outcomes, proposed fees, and a budget showing expected costs and income, including sponsorship.</p></div></details></div><div class="card before-checklist"><h2>Manpower Development</h2><p>For courses, training, study visits, conferences and workshops, prepare the following documents and activity details.</p><h3>Documents to prepare</h3><ul><li><b>Activity proposal:</b> Objectives, learning outcomes, performance indicators, content, programme schedule, speaker or trainer CVs, and organisers and co-organisers.</li><li><b>Itemised budget:</b> Expected costs, including external audit, and expected income, including sponsorship. Include the relevant cost details below.</li></ul><details open><summary>Courses outside Hong Kong for students</summary><div><ul><li>A 250-word course proposal, including itinerary and destination city and country.</li><li>Budget for course or training fees, registration, administration, venue, staffing and insurance, plus students’ return airfare to Hong Kong and accommodation.</li></ul></div></details><details open><summary>Training or study visits outside Hong Kong for practitioners</summary><div><ul><li>Itinerary, destination city and country, and a timetable with milestones and performance indicators.</li><li>Evidence of your ability to organise the activity, including experience, qualifications, similar past activities and available resources.</li><li>Budget for training, registration, administration, venue, staffing and insurance.</li></ul></div></details><details open><summary>Joint local courses and international conferences in Hong Kong</summary><div><ul><li>For international conferences, a 250-word proposal.</li><li>Evidence of your ability to organise the activity, including experience, qualifications, similar past activities and available resources.</li><li>A timetable with milestones and performance indicators, evaluation plan, expected participant numbers, and the company’s Articles of Association.</li><li>Budget for administration, venue, equipment purchase or rental, additional project staff, and speakers’ airfare and accommodation. Exclude speaker honoraria.</li></ul></div></details><p class="hint"><b>Staffing costs for activities outside Hong Kong:</b> Include additional project staff and organiser staff supporting the activity, where applicable.</p></div><div class="funding-actions"><a class="btn ghost" href="#/p/citf">Back to Applications</a><button class="btn ghost" data-act="uxSaveDraft" data-kind="funding" data-id="${a.id}">Save as draft</button><button class="btn pri" data-act="fundingBeforeContinue" data-id="${a.id}">Continue to application</button></div>`;}
 function uxSaveCurrent(){
@@ -4439,7 +4422,6 @@ function changeTab(a) { const cr = a.change;
   <div class="note warn">Withdrawing means you lose the right to submit further disbursement requests for this application.</div>${err('reason')}
   <button class="btn pri" data-act="crSubmit" data-id="${a.id}" style="align-self:flex-start">Submit request</button></form>`; }
 
-/* ---------- Pre-approved List (vendor) ---------- */
 function vPal() {
   if (needLogin()) return ''; const c = myCo();
   if (!c) return pPage('pal', '<div class="note err">Company record is missing for this sign-in. <a href="#" data-act="reset">Reset demo data</a></div>');
@@ -4457,9 +4439,7 @@ function palRequestRows(reqs) {
   return reqs.map(p => `<tr><td><span class="request-ref">${esc(p.ref)}</span>${p.version > 1 ? `<small class="request-note">Version ${p.version}</small>` : ''}${p.status === 'Draft' ? `<small class="request-note">Draft expires ${fmtD(purgeOn(p))}</small>` : ''}</td><td>${esc(p.kind)}${p.scheme ? `<small class="request-note">${esc(palCat(p.scheme).name)}</small>` : ''}</td><td>${esc(p.status === 'Draft' ? ((p.items || []).map(i => i.name).filter(Boolean).join(', ') || 'No items added yet') : p.name)}${p.items && p.items.length && p.status !== 'Draft' ? `<small class="request-note">${p.items.length} item${p.items.length === 1 ? '' : 's'}</small>` : ''}</td><td>${p.status === 'Draft' ? 'Not submitted' : fmtD(p.submittedOn)}</td><td>${pill(p.status)}</td><td><div class="pal-request-actions">${p.status === 'Draft' ? `<a class="btn sm" href="#/p/palapp/${p.id}/${palDraftStep(p)}">Continue</a>` : `<button class="btn sm" data-act="uxPalView" data-id="${p.id}">View</button><a class="btn sm ghost" href="#/p/palcase/${p.id}">Open case</a>`}${['Submitted', 'Acknowledged', 'Under internal review', 'Under review'].includes(p.status) ? `<button class="btn sm ghost" data-act="palWd" data-id="${p.id}">Withdraw</button>` : ''}${p.status === 'Withdrawn' ? `<button class="btn sm ghost" data-act="palAck" data-id="${p.id}">Acknowledgement</button>` : ''}</div></td></tr>`).join('') || '<tr><td colspan="6">No requests yet. Start a new application to list a product or course.</td></tr>';
 }
 
-/* ---------- AI assistant (CIC mascot) ---------- */
 
-/* ===== D365 back office – Unified Interface style ===== */
 const IC = {
   add:'<path d="M10 4v12M4 10h12"/>', save:'<path d="M4 4h10l2 2v10H4z"/><path d="M7 4v4h6V4M7 16v-5h6v5"/>', ref:'<path d="M16 10a6 6 0 1 1-2-4.5M16 3v4h-4"/>',
   check:'<path d="M4 10l4 4 8-8"/>', x:'<path d="M5 5l10 10M15 5L5 15"/>', send:'<path d="M3 10l14-6-5 14-2-6z"/>', doc:'<path d="M6 3h6l4 4v10H6z"/><path d="M12 3v4h4"/>', excel:'<path d="M4 4h12v12H4z"/><path d="M7 7l6 6M13 7l-6 6"/>',
@@ -4475,7 +4455,7 @@ const ico = (k, s) => `<svg width="${s || 16}" height="${s || 16}" viewBox="0 0 
 { const C4_PAL_ROWS = palRequestRows;
   palRequestRows = function (reqs) { return C4_PAL_ROWS(reqs).replace(/<(a|button)([^>]*class="btn sm[^>]*?)>(Continue|View|Withdraw|Acknowledgement)<\/(?:a|button)>/g, (all, tag, attrs, label) => { const icons = {Continue:'edit', View:'eye', Withdraw:'x', Acknowledgement:'doc'}; return `<${tag}${attrs.replace(/class="([^"]+)"/, 'class="$1 icon-action"')} title="${label}" data-tooltip="${label}" aria-label="${label}">${ico(icons[label])}</${tag}>`; }); }; }
 const ROLE = () => UI.d365User.split('(')[1] || '';
-const isOfficer = () => ROLE().includes('Review Officer'); const isApprover = () => ROLE().startsWith('Approver'); const isFinance = () => ROLE().startsWith('Finance'); const isAdminD = () => ROLE().startsWith('Administrator');
+const isOfficer = () => /Review Officer|Vetting Officer/.test(ROLE()); const isApprover = () => ROLE().startsWith('Approver'); const isFinance = () => ROLE().startsWith('Finance'); const isAdminD = () => ROLE().startsWith('Administrator');
 const meD = () => UI.d365User.split(' (')[0];
 const dot = (t) => { const c = {Verified:'#107C10', Approved:'#107C10', Paid:'#107C10', Listed:'#107C10', Active:'#107C10', Sent:'#107C10', Completed:'#107C10', 'Finance signed off':'#107C10', Endorsed:'#107C10', Pass:'#107C10',
   Available:'#107C10', Unavailable:'#C19C00', Masked:'#C19C00', 'Full value':'#107C10', 'Awaiting CIC':'#C19C00', 'Awaiting applicant':'#0F6CBD', Closed:'#8A8886', Suspended:'#C19C00', Locked:'#C50F1F', Deactivated:'#8A8886', 'Pending Vetting':'#C19C00', 'New – unassigned':'#C19C00', 'In review':'#0F6CBD', 'Awaiting information (RFI)':'#8A8886', 'Profile change to review':'#C19C00', High:'#C50F1F', Medium:'#C19C00', Low:'#107C10', RFI:'#C19C00', 'Pending information':'#C19C00', Queued:'#C19C00', 'Pending approval':'#C19C00', 'Pending review':'#C19C00', Circulated:'#C19C00', 'Not started':'#8A8886', Draft:'#8A8886',
@@ -4507,7 +4487,7 @@ function dShell(on, cmdbar, body) {
   const initials = meD().split(' ').map(x => x[0]).join('').slice(0, 2);
   return `<div class="u"><header class="u-top"><span class="u-waffle">${ico('grid', 18)}</span><span class="brand">Dynamics 365</span><span class="app">CITF Operation Platform</span>
     <a class="search" href="#/d/search" style="color:inherit;text-decoration:none">⌕ Search records</a>${alertBell()}<button class="u-copbtn" data-act="openMail" title="Demo mailbox">✉ Mail</button><button class="u-copbtn" data-act="guide" title="How to demo">How to demo</button><button class="u-copbtn ${UI.copilot ? 'on' : ''}" data-act="copilot">${ico('spark', 16)} Copilot</button><span class="ic">${ico('gear', 18)}</span>
-    <label class="who"><span class="sr">Signed in as</span><select data-act="d365User" aria-label="Signed in as">${['Mandy Chan (Funding Application Review Officer)', 'Kelly Lau (PAL Application Review Officer)', 'Winnie Ho (Disbursement Review Officer)', 'Peter Yip (Approver / Reviewer)', 'Eric Lam (Finance Department)', 'Admin (Administrator)'].map(u => `<option ${UI.d365User === u ? 'selected' : ''}>${u}</option>`).join('')}</select><span class="u-av">${initials}</span></label></header>
+    <label class="who"><span class="sr">Signed in as</span><select data-act="d365User" aria-label="Signed in as">${['Mandy Chan (Funding Application Review Officer)', 'Kelly Lau (PAL Application Vetting Officer)', 'Winnie Ho (Disbursement Review Officer)', 'Peter Yip (Approver / Reviewer)', 'Eric Lam (Finance Department)', 'Admin (Administrator)'].map(u => `<option ${UI.d365User === u ? 'selected' : ''}>${u}</option>`).join('')}</select><span class="u-av">${initials}</span></label></header>
     <div class="u-wrap">${map}<main class="u-main">${cmdbar ? `<div class="u-cmd" role="toolbar">${cmdbar}</div>` : ''}${body}</main>${UI.copilot ? copilotPane() : ''}</div></div>`;
 }
 const C = (label, act, data, opt) => `<button type="button" data-act="${act}" ${Object.entries(data || {}).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ')} ${opt && opt.dis ? 'disabled' : ''} ${opt && opt.tip ? `title="${esc(opt.tip)}"` : ''}>${ico((opt && opt.i) || 'add')}${label}</button>`;
@@ -4535,7 +4515,6 @@ const daysSince = d => { if (!d) return ''; const n = Math.max(0, Math.floor((no
 const daysTo = d => d ? Math.ceil((new Date(d) - now()) / 864e5) : null;
 const nb = (k, t) => `<div class="u-nb ${k}">${ico('flag')}<span>${t}</span></div>`;
 
-/* ---------- dashboard ---------- */
 function bars(rows, max, color) { return `<div class="col" style="gap:8px">${rows.map(r => `<div style="display:grid;grid-template-columns:150px 1fr 90px;gap:8px;align-items:center;font-size:13px"><span>${esc(r[0])}</span><div style="background:#F0F0F0;border-radius:3px;height:18px"><div style="width:${max ? Math.max(2, r[1] / max * 100) : 0}%;height:18px;border-radius:3px;background:${r[2] || color}"></div></div><b style="text-align:right">${r[3] ?? r[1]}</b></div>`).join('')}</div>`; }
 function dDash() {
   CUR = '#/p/internal';
@@ -4543,7 +4522,6 @@ function dDash() {
   return renderPortal(route());
 }
 
-/* ---------- company registrations ---------- */
 const vStatus = c => c.pendingChange ? 'Profile change to review' : c.status === 'RFI' ? 'Awaiting information (RFI)' : c.status === 'Pending Vetting' ? (c.vetter ? 'In review' : 'New – unassigned') : c.status;
 const ageBand = c => { const d = (now() - new Date(c.submittedOn)) / 864e5; return d < 1 ? '1 · Last 24 hours' : d <= 7 ? '2 · Last 7 days' : d <= 14 ? '3 · 8–14 days' : '4 · Over 14 days'; };
 function dCompanies() { if (!UI.sel.coAll) return dVetQueue();
@@ -4604,7 +4582,6 @@ function dCompany(id) {
     ${sec('Audit trail (append-only)', `<div class="u-tl">${(c.history.length ? c.history : [{on:c.submittedOn, what:'Registration submitted via Company Portal', by:c.contact.name}]).slice().reverse().map(h => `<div class="it"><span class="ico">✎</span><div>${esc(h.what)}<small>${fmtDT(h.on)} · ${esc(h.by || 'System')}</small></div></div>`).join('')}</div>`)}
   </div></div>`); }
 
-/* ---------- funding applications ---------- */
 function riskScore(a) { const f = S.masters.risk; let s = 0, why = [];
   const add = (i, ok) => { if (ok && f[i] && f[i].active === 'Active') { s += +f[i].weight; why.push(f[i].name); } };
   add(0, S.apps.filter(x => x.companyId === a.companyId && x.status === 'Approved').length === 0); add(1, a.items.some(i => i.type === 'NPA')); add(2, a.items.some(i => itemAmt(i) > 200000));
@@ -4671,8 +4648,6 @@ function dApp(id, tab) {
   return dShell('apps', cmd, formHead(a.ref, 'Funding Application · ' + esc(c.nameEn), [['Schemes', esc(a.schemes.join(', '))], ['Amount', money(appAmt(a))], ['Officer', esc(a.officer || '–')], ['Status', dot(st)]],
     bpfBar(STEPS_APP, Math.min(stage, 3) + (st === 'Approved' || st === 'Rejected' ? 1 : 0), 'CITF Funding Application', daysSince(a.submittedOn)), tabs) + `<div class="u-body">${body}</div>`); }
 
-/* ---------- Q&A tickets ---------- */
-/* ---------- committee batches ---------- */
 function dBatches() {
   const cols = [{h:'Batch', txt:b => b.no, v:b => `<a href="#" data-act="batchOpen" data-id="${b.id}">${b.no}</a>`}, {h:'Committee', v:b => esc(b.committee)}, {h:'Cases', v:b => b.cases.length}, {h:'Total grant', v:b => money(sum(b.cases.map(app), grantOf))}, {h:'Created', v:b => fmtD(b.on)}, {h:'Status', v:b => dot(b.status)}];
   const waiting = S.apps.filter(a => a.status === 'Pending committee' && !S.batches.some(b => b.cases.includes(a.id)));
@@ -4680,7 +4655,6 @@ function dBatches() {
     `<div class="u-body">${viewHead('Committee batches')}${nb(waiting.length ? 'warn' : 'info', waiting.length ? `${waiting.length} case(s) waiting for a committee batch: ${waiting.map(a => a.ref).join(', ')}` : 'No cases waiting for committee.')}${grid('bt', cols, S.batches, {noSel:1, empty:'No batches yet.'})}
     ${nb('info', 'A batch compiles the case summaries for the Vetting Sub-committee (BIM, ACT, MiC, MPD) or the MC-CITF (Pioneering). The system drafts the email; the CITF Team sends it. Replies are filed to each case.')}</div>`); }
 
-/* ---------- disbursement ---------- */
 function dDrs() { const cols = [{h:'DR', txt:d => d.ref, v:d => `<a href="#/d/dr/${d.id}">${d.ref}</a>`}, {h:'Application', v:d => app(d.appId).ref}, {h:'Applicant', v:d => esc(company(app(d.appId).companyId).nameEn)}, {h:'Type', v:d => d.type}, {h:'Claimed', v:d => money(sum(d.lines, l => l.claim))}, {h:'AI flags', v:d => d.docs.filter(x => x.ai === 'flag').length || '–'}, {h:'Status', v:d => dot(d.status)}];
   return dShell('drs', C('Refresh', 'refresh', {}, {i:'ref'}) + C('Export to Excel', 'exportViewXlsx', {}, {i:'excel'}), `<div class="u-body">${viewHead('Disbursement requests')}${grid('drs', cols, S.drs, {noSel:1})}</div>`); }
 function dDr(id) { const d = dr(id); const a = app(d.appId); const c = company(a.companyId);
@@ -4703,7 +4677,6 @@ function dPayments() { const rows = S.drs.filter(d => d.pay);
   return dShell('payments', C('Generate bank file', 'bankFile', {}, {i:'doc', dis:!rows.length}) + C('Finance sign-off', 'finSign', {}, {i:'check', dis:!sel.length || !isFinance(), tip:isFinance() ? '' : 'Sign in as Finance Officer'}) + C('Export payment list (CSV)', 'payCsv', {}, {i:'excel', dis:!rows.length}) + C('Transmit to bank (H2H)', 'payH2H', {}, {i:'send'}) + C('Import paid list', 'importPaid', {}, {i:'excel', dis:!S.drs.some(d => d.status === 'Finance signed off')}) + SEP + C('Refresh', 'refresh', {}, {i:'ref'}),
     `<div class="u-body">${viewHead('Payment instructions')}${grid('pay', cols, rows, {empty:'No approved DRs yet. Approve a DR to compile its payment instruction.'})}${nb('info', 'Finance signs off the DR approval package (DR form, approval record, letter, bank statement and machine-check results), sends the bank file and imports the paid list. Applicants then get a bulk “Paid” notice.')}</div>`); }
 
-/* ---------- PAL ---------- */
 function ensurePalRequests(force) {
   if (UI.palRequestsLoading || (!force && UI.palRequestsLoaded)) return;
   if (!dvAvailable() && !dvCanWrite()) return;
@@ -4719,13 +4692,12 @@ function ensurePalRequests(force) {
     render();
   });
 }
-function dPalReq() { if (!UI.palRequestsError) ensurePalRequests(); const cols = [{h:'Ref', txt:p => (p.ref || '') + ' ' + (p.name || '') + ' ' + (company(p.companyId).nameEn || ''), v:p => `<a href="#" data-act="palReqOpen" data-id="${p.id}">${p.ref || '–'}</a>`}, {h:'Type', v:p => esc(p.kind || '–')}, {h:'Vendor', v:p => esc(company(p.companyId).nameEn || '–')}, {h:'Item', v:p => esc(p.name || '–')}, {h:'Submitted', v:p => fmtD(p.submittedOn)}, {h:'Status', v:p => dot(p.status)}];
+function dPalReq() { if (!UI.palRequestsError) ensurePalRequests(); const cols = [{h:'Ref', txt:p => (p.ref || '') + ' ' + (p.name || '') + ' ' + ((company(p.companyId) || {}).nameEn || ''), v:p => `<a href="#" data-act="palReqOpen" data-id="${p.id}">${p.ref || '–'}</a>`}, {h:'Type', v:p => esc(p.kind || '–')}, {h:'Vendor', v:p => esc((company(p.companyId) || {}).nameEn || '–')}, {h:'Item', v:p => esc(p.name || '–')}, {h:'Submitted', v:p => fmtD(p.submittedOn)}, {h:'Status', v:p => dot(p.status)}];
   return dShell('palreq', C('Run draft purge job', 'purgeRun', {}, {i:'ref'}) + C('Refresh', 'palRequestsRefresh', {}, {i:'ref'}), `<div class="u-body">${viewHead('PAL applications and change requests')}${UI.palRequestsLoading ? nb('info', 'Loading PAL cases…') : ''}${UI.palRequestsError ? nb('warn', UI.palRequestsError) : ''}${grid('palreq', cols, S.palApps, {noSel:1, empty:'No PAL applications yet. A portal submission appears here after it is saved to Dataverse.'})}${subgrid('Draft purge log (unsubmitted drafts older than ' + rule('draftMonths') + ' months)', [{h:'Purged', v:x => fmtDT(x.on)}, {h:'Ref', v:x => esc(x.ref)}, {h:'Type', v:x => esc(x.what)}, {h:'Owner', v:x => esc(x.owner)}, {h:'Last edited', v:x => fmtD(x.last)}], S.purgeLog || [])}${nb('info', 'Only the latest submitted version of a request is kept: a resubmission replaces the earlier one. Drafts not submitted within ' + rule('draftMonths') + ' months are purged by a nightly job (period set in Funding Rules).')}</div>`); }
 /* ---------- inspections ---------- */
 function dInspections() { const cols = [{h:'Case', txt:i => app(i.appId).ref, v:i => `<a href="#" data-act="inspOpen" data-id="${i.id}">${app(i.appId).ref}</a>`}, {h:'Applicant', v:i => esc(company(app(i.appId).companyId).nameEn)}, {h:'Method', v:i => esc(i.method)}, {h:'Visit date', v:i => fmtD(i.date)}, {h:'Officer', v:i => esc(i.officer)}, {h:'Result', v:i => (i.result ? dot(i.result) : '–') + (i.locked ? ' <small title="Locked in the audit trail">🔒</small>' : '')}, {h:'Status', v:i => dot(i.status)}];
   return dShell('inspections', C('Run sampling', 'sample', {}, {i:'ref'}) + C('Refresh', 'refresh', {}, {i:'ref'}), `<div class="u-body">${viewHead('Inspections')}${grid('insp', cols, S.inspections, {noSel:1})}${nb('info', 'Sampling rates per scheme are set in CITF Setup › Inspection Sampling (e.g. 5% of approved ACT cases). Officers can add cases manually. Results and photos are kept in immutable storage.')}</div>`); }
 
-/* ---------- master tables ---------- */
 function dMaster(key) {
   const def = MASTER_DEF[key], rows = S.masters[key]; const ed = UI.edit && UI.edit.key === key ? UI.edit : null; const rec = ed ? (ed.id ? rows.find(r => r.id === ed.id) : {}) : null;
   const cols = def.cols.slice(0, 5).map((c, i) => ({h:c[1], txt:r => r[c[0]], v:r => i === 0 ? `<a href="#" data-act="mEdit" data-k="${key}" data-id="${r.id}">${esc(r[c[0]])}</a>` : c[0] === 'cap' ? money(r.cap) : c[0] === 'body' ? esc(String(r.body).split('\n')[0].slice(0, 70)) + '…' : esc(r[c[0]])})).concat([{h:'Status', v:r => dot(r.active)}]);
@@ -4737,7 +4709,6 @@ function dMaster(key) {
 function dEmails() { const cols = [{h:'Sent', txt:e => e.subject, v:e => fmtDT(e.time)}, {h:'To', v:e => esc(e.to)}, {h:'Subject', v:e => esc(e.subject)}, {h:'Status', v:e => dot(e.status)}];
   return dShell('emails', C('Refresh', 'refresh', {}, {i:'ref'}), `<div class="u-body">${viewHead('Email log')}${grid('em', cols, S.emails, {noSel:1, empty:'No emails yet.'})}${nb('info', 'All system emails are sent from an @cic.hk address in CIC branding, with deep links to the record.')}</div>`); }
 
-/* ---------- Copilot ---------- */
 function copilotPane() { const r = route(); const ctx = r.parts[0] === 'app' && app(r.parts[1]) ? app(r.parts[1]).ref : null;
   return `<aside class="u-cop" aria-label="Copilot"><div class="hd">${ico('spark', 18)} <b>Copilot</b><small>${ctx ? 'Context: ' + ctx : 'CITF knowledge'}</small><button class="u-btn" data-act="copilot" aria-label="Close">${ico('x')}</button></div>
   <div class="bd">${(UI.chat.length ? UI.chat : [['b', 'Ask me about CITF rules, cases or statistics. I search SharePoint, past cases and the Operation Manual.']]).map(m => `<div class="msg m${m[0]}">${m[1]}</div>`).join('')}</div>
@@ -4758,7 +4729,6 @@ function renderD365(r) { const [pg, x, y] = r.parts;
     case 'drs': return dDrs(); case 'dr': return dDr(x); case 'payments': return dPayments(); case 'pal': return dPal(); case 'palreq': return dPalReq(); case 'review': return dReview();
     case 'inspections': return dInspections(); case 'compliance': return dCompliance(x); case 'audit': return dAudit(); case 'master': return dMaster(x || 'schemes'); case 'emails': return dEmails(); default: return dDash(); } }
 
-/* ===== app: render loop, demo bar, events, actions ===== */
 function renderPortal(r) { const [pg, x, y] = r.parts;
   switch (pg) {
     case 'register': return vRegister(); case 'regdone': return vRegDone(); case 'track': return vTrack(); case 'activate': return vActivate(x); case 'company': return vCompany(x); case 'citf': return vCitf(); case 'citfprofile': return vCitfProfile();
@@ -4844,13 +4814,99 @@ function validDocumentLink(value) {
     return (u.protocol === 'https:' || u.protocol === 'http:') && !!u.hostname;
   } catch (e) { return false; }
 }
-function uxSigned(id, file) {
-  const a = app(id), c = myCo();
-  if (!a) return;
+function signedFormCurrent(a) {
+  const c = company(a.companyId) || myCo() || {};
+  return {
+    ref: a.ref || '',
+    company: c.nameEn || '',
+    grant: String(Math.round(grantOf(a))),
+    mgmt: ((c.mgmt && c.mgmt.name) || (myCo() && myCo().mgmt && myCo().mgmt.name) || '')
+  };
+}
+function applySignedFormAi(a, file, res) {
+  const c = myCo();
+  const issues = ((res && res.issues) || []).filter(function (i) { return i && i.severity !== 'warn'; });
+  if ((!issues.length && res && res.pass !== false) && typeof CitfAi !== 'undefined' && CitfAi.validateSignedForm) {
+    CitfAi.validateSignedForm(file.fileName, '', {}).forEach(function (i) {
+      if (i && (i.code === 'missing_signature' || i.code === 'missing_chop') && !issues.some(function (x) { return x.code === i.code; })) issues.push(i);
+    });
+  }
+  if (!issues.length && signedFileLooksWrong(file.fileName)) {
+    issues.push({ field: 'form', code: 'wrong_type', message: 'This file does not look like the signed application form. Upload the signed PDF (AI quality check)', severity: 'error' });
+  }
+  a.signedAi = '';
+  a.signedCheckFile = '';
+  const note = issues.map(function (i) { return i.message; }).filter(Boolean).slice(0, 3).join(' ')
+    || (res && res.notes)
+    || 'AI check failed';
+  if (issues.length || (res && res.pass === false)) {
+    a.signed = null;
+    a.signedFail = { file: file.fileName, note: note };
+    save(); closeModal(); render();
+    toast('AI flagged the signed form: ' + note, true);
+    return;
+  }
   if (!(c && c.mgmt && c.mgmt.name)) return toast('Set your management representative in the CITF profile first.', true);
-  a.signed = { by: c.mgmt.name, how: 'Signed PDF uploaded', file: file, on: now().toISOString() };
+  a.signedFail = null;
+  a.signed = {
+    by: c.mgmt.name,
+    how: 'Signed PDF uploaded',
+    file: file.fileName,
+    on: now().toISOString(),
+    ai: 'ok',
+    note: (res && res.notes) || 'Signature and company chop detected; form matches this application.'
+  };
   save(); closeModal(); render();
-  toast('Signed form uploaded. Complete declarations, then submit.');
+  toast('AI checked the signed form. Complete declarations, then submit.');
+}
+function checkSignedUpload(a, file) {
+  if (!a || !file) return Promise.resolve();
+  const c = myCo();
+  if (!(c && c.mgmt && c.mgmt.name)) {
+    toast('Set your management representative in the CITF profile first.', true);
+    return Promise.resolve();
+  }
+  a.signedAi = 'busy';
+  a.signedCheckFile = file.fileName;
+  a.signedFail = null;
+  save(); render();
+  if (signedFileLooksWrong(file.fileName)) {
+    applySignedFormAi(a, file, { pass: false, issues: [{ field: 'form', code: 'wrong_type', message: 'This file does not look like the signed application form. Upload the signed PDF (AI quality check)', severity: 'error' }] });
+    return Promise.resolve();
+  }
+  if (typeof CitfAi === 'undefined' || !CitfAi.assist) {
+    a.signedAi = '';
+    a.signedFail = { file: file.fileName, note: 'AI check is not available on this page.' };
+    save(); render();
+    toast(a.signedFail.note, true);
+    return Promise.resolve();
+  }
+  const timed = Promise.race([
+    CitfAi.assist({
+      action: 'validate_upload',
+      schemaKey: 'supporting_doc',
+      docType: 'signed_application_form',
+      fileName: file.fileName,
+      fileBase64: file.fileBase64,
+      currentValues: signedFormCurrent(a)
+    }),
+    new Promise(function (_, rej) { setTimeout(function () { rej(new Error('AI reading timed out')); }, 120000); })
+  ]);
+  return timed.then(function (res) {
+    applySignedFormAi(a, file, res || {});
+  }).catch(function (err) {
+    a.signedAi = '';
+    a.signed = null;
+    a.signedFail = { file: file.fileName, note: String((err && err.message) || 'AI check failed').slice(0, 180) };
+    save(); closeModal(); render();
+    toast(a.signedFail.note, true);
+  });
+}
+function uxSigned(id, file) {
+  const a = app(id);
+  if (!a) return;
+  if (file && file.fileBase64) return checkSignedUpload(a, file);
+  toast('Choose the signed PDF so AI can check the signature and chop.', true);
 }
 function downloadPdfBlob(fileName, blob) {
   clearPortalBusy();
@@ -4924,7 +4980,6 @@ function applicationFormPdfBlob(snap, signed) {
   return new Blob([out], { type: 'application/pdf' });
 }
 
-/* ---------- events ---------- */
 document.addEventListener('click', e => {
   const dl = e.target && e.target.closest && e.target.closest('a[download], a[href^="blob:"], a[href^="data:"]');
   if (dl) { e.stopPropagation(); setTimeout(clearPortalBusy, 0); setTimeout(clearPortalBusy, 80); }
@@ -4974,7 +5029,6 @@ var A = window.A = {
   noop() { toast('Not part of this prototype'); }, close() { closeModal(); }, scrim() { closeModal(); }, goto(el) { go(el.dataset.h); }, refresh() { if (dvAvailable()) { toast('Refreshing from Dataverse…'); dvHydrate().then(() => { render(); }); } else { render(); toast('Refreshed'); } },
   openMail() { mailbox(); }, guide() { guide(); }, reset() { dlg('Reset demo data?', '<p style="margin:0">All changes made in this browser are discarded and the sample data is restored.</p>', 'resetDo', 'Reset'); },
   resetDo() { try { localStorage.removeItem(KEY); } catch (e) {} S = seed(); try { ensureDemoPortalAccounts(); } catch (e2) {} save(); UI.reg = null; UI.chat = []; UI.buddyChat = []; UI.drForm = null; closeModal(); go(DEFAULT_ROUTE); toast('Demo data reset'); },
-  /* portal: auth */
   login(el) { const d = formData(el); UI.login = d;
     try { ensureDemoPortalAccounts(); } catch (e0) {}
     const email = String(d.email || '').trim().toLowerCase();
@@ -5000,7 +5054,6 @@ var A = window.A = {
   bell() { const n = myNotes(); modal(`<h2>Notifications</h2>${n.map(x => `<a class="todo" href="${x[1]}" data-act="noteGo" data-h="${x[1]}" style="display:block;margin-bottom:6px"><span>${esc(x[0])}</span></a>`).join('') || '<span>No new notifications.</span>'}`); },
   noteGo(el) { closeModal(); go(el.dataset.h); },
   extSys() { toast('Opens the external CIC system with single sign-on (no second login)'); },
-  /* registration */
   regBR(el) { const d = Object.assign(UI.reg, formData(el)); Object.assign(d, {brFile:'BR_Certificate_Lantau.pdf', aiDone:true, br:'68899001', branch:'000', brExpiry:'2027-10-15', nameEn:'Lantau Smart Construction Limited', nameTc:'大嶼智能建造有限公司', address:'Room 1203, 12/F, Tower 2, Lantau Plaza, Tung Chung'}); render(); toast('AI read the BR certificate and pre-filled 6 fields'); },
   otpSend(el) { const d = Object.assign(UI.reg, formData(el)); const k = el.dataset.k; if (k === 'E' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.cEmail || '')) { UI.err = {cEmail:'Enter a valid email first'}; return render(); }
     if (k === 'M' && !/^[4-9]\d{3} ?\d{4}$/.test(d.cMobile || '')) { UI.err = {cMobile:'Enter an 8-digit Hong Kong mobile number'}; return render(); }
@@ -5019,7 +5072,6 @@ var A = window.A = {
       contact:{name:d.cName, title:d.cTitle, email:d.cEmail, phone:d.cPhone, mobile:d.cMobile}, shareholders:[], sites:[], bank:null, docs:[{type:'BR certificate', file:d.brFile || 'BR.pdf', on:now().toISOString()}], ai:{flags:['All BR fields match the form', 'BR expiry ' + fmtD(d.brExpiry) + ' – valid']}, checklist:{}, history:[{on:now().toISOString(), what:'Registration submitted via Company Portal (email + mobile OTP verified, PICS consent ' + (d.consent2 ? 'incl. marketing' : 'collection only') + ')', by:d.cName}], ents:{citf:true, pal:d.type === 'Materials / Product Supplier'}};
     S.users.push({id:uid('u'), email:d.cEmail, pw:'Passw0rd!', companyId:id, role:'Company Admin', name:d.cName, kind:d.type === 'Materials / Product Supplier' ? 'vendor' : 'applicant'});
     email('coSubmitted', d.cEmail, {Name:d.cName, Company:d.nameEn}); UI.newCo = id; S.lastReg = id; UI.reg = null; S.regDraft = null; save(); go('#/p/regdone'); },
-  /* company */
   coSave(el) { const c = myCo(), d = formData(el); if (c.status === 'RFI' && (c.rfiDocs || []).some(r => !r.file)) { toast('Upload every requested document before resubmitting', true); return; }
     if (c.status === 'RFI' && c.rfiDocs) { c.rfiDocs.forEach(r => { c.docs.push({type:r.type, file:r.file, on:r.on, rfi:true, aiNote:r.aiNote}); if (/^BR/.test(r.type)) c.brRenewed = true; });
       c.history.push({on:now().toISOString(), what:'RFI documents uploaded: ' + c.rfiDocs.map(r => r.type).join(', '), by:me().name}); c.ai.flags = c.ai.flags.filter(f => !(c.brRenewed && /Company name on BR/.test(f))); c.rfiDocs = null; } const crit = {}; if (d.nameEn !== c.nameEn) crit.nameEn = d.nameEn; if (d.nameTc !== c.nameTc) crit.nameTc = d.nameTc; if (d.br !== c.br) crit.br = d.br;
@@ -5038,7 +5090,6 @@ var A = window.A = {
     r.aiNote = /^BR/.test(r.type) ? 'Read: ' + c.nameEn + ' · BR ' + c.br + ' · valid to ' + fmtD(c.brExpiry) : 'Readable; matches company details'; save(); render(); toast('Uploaded · virus-scanned · AI check: ' + r.aiNote); },
   rfiRemove(el) { const c = curCo(), r = c.rfiDocs[+el.dataset.i]; r.file = null; r.aiNote = null; save(); render(); },
   vaultUp() { const c = myCo(); const v = c.docs.filter(d => d.type === 'BR certificate').length + 1; c.docs.push({type:'BR certificate', file:'BR_' + c.br + '_renewed.pdf', v, on:now().toISOString(), hash:'4b7e' + Math.random().toString(16).slice(2, 8) + '…'}); c.pendingChange = Object.assign({}, c.pendingChange, {brExpiry:'2028-01-02'}); save(); render(); toast('Uploaded, virus-scanned and sent to CIC for re-verification'); },
-  /* CITF */
   newApp() { const c = myCo();
     const a = {id:uid('ap'), ref:'CITF-2027-' + String(S.seq.app++).padStart(5, '0'), companyId:c.id, schemes:[], project:'', items:[], docs:[], status:'Draft', history:[{on:now().toISOString(), what:'Draft created'}], queries:[], checklist:{}, ai:null, officer:'', priority:'Normal', step:'before', eoi:[], beforeRead:false};
     S.apps.push(a); save(); go('#/p/apply/' + a.id + '/before'); },
@@ -5097,6 +5148,9 @@ var A = window.A = {
     }, 450);
     a.formExport = { fileName: fileName, on: now().toISOString(), snapshot: snap, signedFileName: signedName };
     a.signed = null;
+    a.signedFail = null;
+    a.signedAi = '';
+    a.signedCheckFile = '';
     save(); render();
     toast('Unsigned PDF and signed-and-chopped sample downloaded. Upload the *-signed.pdf to test the AI check.');
     setTimeout(clearPortalBusy, 100);
@@ -5113,20 +5167,39 @@ var A = window.A = {
   formSign(el) { const a = app(el.dataset.id), c = myCo(); if (!(c.mgmt || {}).name) { toast('Add the management representative in your CITF profile first', true); return go('#/p/citfprofile'); } a.signed = {by:c.mgmt.name, how:el.dataset.how, on:now().toISOString()}; save(); render(); toast(el.dataset.how); },
   uxUploadSigned(el) {
     const a = app(el.dataset.id); if (!a) return;
-    modal(`<h2>Upload Signed Application Form</h2><p>Confirm the scanned PDF contains the management representative's signature and company chop.</p><div class="drop">${fld('Choose signed PDF (maximum 2 MB)', 'uxSignedFile', '', {type:'file'})}</div>${fld('Download link for a larger signed PDF', 'uxSignedLink', '', {type:'url', ph:'https://…'})}<p class="hint">Local demo: the filename is retained in this browser; no file is sent to CIC. You can also use the sample below.</p><div class="acts start"><button class="btn" type="button" data-act="close">Cancel</button><button class="btn" type="button" data-act="uxSignedSample" data-id="${a.id}">Use signed sample</button><button class="btn pri" type="button" data-act="uxSignedConfirm" data-id="${a.id}">Confirm upload</button></div>`, true);
-    const input = document.querySelector('[name=uxSignedFile]');
-    if (input) input.accept = '.pdf,application/pdf';
+    if (typeof CitfAi === 'undefined' || !CitfAi.pickFile) return toast('File picker is not available.', true);
+    toast('Choose the signed PDF…');
+    CitfAi.pickFile('.pdf,application/pdf').then(function (file) {
+      if (!file) { toast('Cancelled'); return; }
+      return checkSignedUpload(a, file);
+    }).catch(function () { toast('Could not read that file', true); });
   },
-  uxSignedSample(el) { const a = app(el.dataset.id); if (!a) return; uxSigned(a.id, (a.ref || 'CITF') + '-signed-sample.pdf'); },
+  uxSignedSample(el) {
+    const a = app(el.dataset.id); if (!a) return;
+    const snap = a.formExport && a.formExport.snapshot;
+    if (!snap) { toast('Download the application form first, then upload the *-ApplicationForm-signed.pdf sample.', true); return; }
+    const name = (a.ref || 'CITF') + '-ApplicationForm-signed.pdf';
+    const blob = applicationFormPdfBlob(snap, true);
+    const reader = new FileReader();
+    reader.onload = function () {
+      checkSignedUpload(a, { fileName: name, fileBase64: String(reader.result || '') });
+    };
+    reader.onerror = function () { toast('Could not read the signed sample', true); };
+    reader.readAsDataURL(blob);
+  },
   uxSignedConfirm(el) {
+    const a = app(el.dataset.id); if (!a) return;
     const picked = (document.querySelector('[name=uxSignedFile]') || {}).files;
     const file = picked && picked[0];
-    const link = String(formData(el).uxSignedLink || '').trim();
-    if (file && link) return toast('Choose either a file or a download link.', true);
-    if (link) { if (!validDocumentLink(link)) return toast('Enter a valid HTTP or HTTPS download link.', true); return uxSigned(el.dataset.id, link); }
-    if (!file || !String(file.name || '').toLowerCase().endsWith('.pdf')) return toast('Choose a signed PDF file or provide a download link.', true);
-    if (file.size > 2 * 1024 * 1024) return toast('Choose a PDF no larger than 2 MB, or provide a download link.', true);
-    uxSigned(el.dataset.id, file.name);
+    if (!file || !String(file.name || '').toLowerCase().endsWith('.pdf')) return toast('Choose a signed PDF file.', true);
+    if (file.size > 2 * 1024 * 1024) return toast('Choose a PDF no larger than 2 MB.', true);
+    const read = (typeof CitfAi !== 'undefined' && CitfAi.readFile) ? CitfAi.readFile(file) : new Promise(function (resolve, reject) {
+      const r = new FileReader();
+      r.onload = function () { resolve({ fileName: file.name, fileBase64: String(r.result || '') }); };
+      r.onerror = function () { reject(r.error || new Error('read failed')); };
+      r.readAsDataURL(file);
+    });
+    read.then(function (payload) { return checkSignedUpload(a, payload); }).catch(function () { toast('Could not read that file', true); });
   },
   itQty(el) { const a = app(el.dataset.id); a.items.find(i => i.id === el.dataset.it).qty = Math.max(1, +el.value || 1); save(); render(); },
   itPlan(el) { const a = app(el.dataset.id); a.items.find(i => i.id === el.dataset.it).plan = el.value; save(); },
@@ -5209,16 +5282,15 @@ var A = window.A = {
     <div class="drop has"><span>📄 catalogue.pdf · spec_sheet.pdf · patent.pdf · price_list.pdf (samples) – AI will read them and prepare a comparison report</span></div><span class="er" id="palErr"></span>
     <div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="palNewSave">Submit application</button></div>`, true); },
   palNewSave(el) { const d = formData(el); if (!d.sc || !d.n || !d.p) { document.getElementById('palErr').textContent = 'Category, name and price are required'; return; }
-    const rec = {id:uid('pp'), ref:'PAL-2027-00' + (S.seq.pal++), companyId:myCo().id, name:d.n, scheme:d.sc, price:+d.p, status:'Submitted', submittedOn:now().toISOString(), kind:'New listing', note:d.f}; S.palApps.push(rec); save(); closeModal(); render(); queueDvPal(rec); },
+    const rec = {id:uid('pp'), ref:'', companyId:myCo().id, name:d.n, scheme:d.sc, price:+d.p, status:'Submitted', submittedOn:now().toISOString(), kind:'New listing', note:d.f}; ensurePalRef(rec); S.palApps.push(rec); save(); closeModal(); render(); queueDvPal(rec); },
   palChange(el) { const p = S.pal.find(x => x.id === el.dataset.id); dlg('Change or delist ' + esc(p.code), `${fld('Request', 'k', 'Change request', {type:'select', options:['Change request', 'Delisting request'], blank:false})}${fld('New price (HK$)', 'p', p.price, {type:'number'})}${fld('Change details and justification', 'n', '', {type:'textarea', req:1})}<div class="note warn">Delisting removes the item from the CITF website; applicants can no longer select it.</div>`, 'palChangeSave', 'Submit', {id:p.id}); },
-  palChangeSave(el) { const p = S.pal.find(x => x.id === el.dataset.id), d = formData(el); const rec = {id:uid('pp'), ref:'PAL-2027-00' + (S.seq.pal++), companyId:myCo().id, name:p.name, scheme:p.scheme, price:+d.p, palId:p.id, status:'Submitted', submittedOn:now().toISOString(), kind:d.k, note:d.n}; S.palApps.push(rec); save(); closeModal(); render(); queueDvPal(rec); },
+  palChangeSave(el) { const p = S.pal.find(x => x.id === el.dataset.id), d = formData(el); const rec = {id:uid('pp'), ref:'', companyId:myCo().id, name:p.name, scheme:p.scheme, price:+d.p, palId:p.id, status:'Submitted', submittedOn:now().toISOString(), kind:d.k, note:d.n}; ensurePalRef(rec); S.palApps.push(rec); save(); closeModal(); render(); queueDvPal(rec); },
   rvReply() { const c = myCo(); const mine = S.pal.filter(p => p.vendor === c.id);
     modal(`<h2>Annual review ${S.reviews[0].year} – confirm your items</h2><div class="scroll"><table class="tbl"><thead><tr><th>Item</th><th>Approved price</th><th>Price now</th><th>Spec / channel changed?</th></tr></thead><tbody>${mine.map(p => `<tr><td>${esc(p.name)}</td><td>${money(p.price)}</td><td><input type="number" name="p_${p.id}" value="${p.price}" style="width:120px;height:32px" aria-label="Price"></td><td><select name="s_${p.id}"><option>No change</option><option>Specification updated</option><option>Distribution channel changed</option></select></td></tr>`).join('')}</tbody></table></div>
     <div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="rvReplySave">Submit reply</button></div>`, true); },
   rvReplySave(el) { const c = myCo(), d = formData(el), rv = S.reviews[0]; rv.replies = rv.replies || {}; rv.replies[c.id] = {}; S.pal.filter(p => p.vendor === c.id).forEach(p => rv.replies[c.id][p.id] = {price:+d['p_' + p.id], spec:d['s_' + p.id]}); save(); closeModal(); render(); toast('Reply submitted to CIC'); },
   buddy() { UI.buddy = !UI.buddy; render(); }, buddyQ(el) { UI.buddyChat.push(['u', esc(el.dataset.q)], ['b', buddyAnswer(el.dataset.q)]); render(); },
 
-  /* D365 */
   d365User(el) { UI.d365User = el.value; render(); toast('Signed in as ' + el.value); },
   copilot() { UI.copilot = !UI.copilot; render(); }, copQ(el) { UI.chat.push(['u', esc(el.dataset.q)], ['b', copAnswer(el.dataset.q)]); render(); },
   gSel(el) { const k = el.dataset.k, s = new Set(UI.sel[k] || []); el.checked ? s.add(el.dataset.id) : s.delete(el.dataset.id); UI.sel[k] = [...s]; render(); },
@@ -5316,7 +5388,6 @@ var A = window.A = {
     if (UI.edit.id) Object.assign(S.masters[key].find(r => r.id === UI.edit.id), d); else S.masters[key].push(Object.assign({id:uid('m'), active:'Active'}, d)); UI.edit = null; UI.err = {}; save(); render(); toast('Saved – takes effect immediately'); },
 };
 
-/* ===== post-award compliance: usage tracking, 3-year annual confirmation, failure-to-comply reporting ===== */
 const NC_CLAUSES = ['Funded item sold, leased or transferred', 'Funded item not used on Hong Kong construction works', 'Funded item idle or out of service', 'Change of use or location without CIC consent', 'Records or evidence not kept', 'Statutory requirement not met', 'Other CITF Terms & Conditions'];
 const COMP_DECL = [['d1', 'The funded items are still owned by the company and used for construction works in Hong Kong.'], ['d2', 'The funded items have not been sold, leased, transferred or pledged without CIC’s consent.'], ['d3', 'The company complies with all known statutory requirements related to the funded items.'], ['d4', 'The company complies with the CITF Terms and Conditions, or has reported any non-compliance below.']];
 function highValue(a) { return a.items.filter(i => i.approved != null && i.approved >= rule('usageMin')); }
@@ -5324,7 +5395,6 @@ function finalPaid(a) { const d = (S.drs || []).find(x => a && x.appId === a.id 
 function comp() { return (S.comp = S.comp || {usage:[], annual:[], nc:[], seq:31}); }
 function ncRef() { return 'NC-2027-' + String(comp().seq++).padStart(4, '0'); }
 
-/* trigger: create the three yearly confirmations after the final disbursement, open them ahead of the due date, flag overdue */
 function compTick(silent) { const C0 = comp(); let opened = 0, created = 0;
   (S.apps || []).filter(a => a && a.status === 'Approved' && finalPaid(a)).forEach(a => {
     for (let y = 1; y <= rule('annualYears'); y++) if (!C0.annual.some(x => x.appId === a.id && x.year === y)) { C0.annual.push({id:uid('ac'), appId:a.id, year:y, due:addDays(finalPaid(a), 365 * y), status:'Upcoming'}); created++; } });
@@ -5349,7 +5419,6 @@ function compSeed(S, app, item) {
     S.comp.nc.push({id:uid('nc'), ref:'NC-2027-0030', appId:ox.id, source:'Reported by applicant', clause:'Funded item idle or out of service', what:'The rebar bending machine has been out of service since August after a motor failure.', why:'Replacement motor is on back-order from the manufacturer; the site used manual bending in the meantime.', remedy:'Motor ordered (PO attached); machine back in use by the end of December.', target:addDays(now(), 50).slice(0, 10), on:addDays(now(), -4), by:'Applicant', status:'Under review'}); }
   return old; }
 
-/* ---------- portal: Compliance tab ---------- */
 function compTab(a, page) { if (a.status !== 'Approved') return '<div class="card"><span>Post-funding compliance opens once the application is approved.</span></div>';
   const C0 = comp(), hv = highValue(a), fp = finalPaid(a), ann = C0.annual.filter(x => x.appId === a.id).sort((x, y) => x.year - y.year), ncs = C0.nc.filter(x => x.appId === a.id);
   const lastUse = it => C0.usage.filter(u => u.itemId === it.id).sort((x, y) => y.on.localeCompare(x.on))[0];
@@ -5373,7 +5442,6 @@ function ncFrom(d, a, source) { const n = {id:uid('nc'), ref:ncRef(), appId:a.id
   comp().nc.push(n); log(a, 'Non-compliance report ' + n.ref + ' submitted (' + source + '); internal review started'); email('ncAck', company(a.companyId).contact.email, {Name:company(a.companyId).contact.name, Ref:n.ref, App:a.ref}); return n; }
 const ncMissing = d => !d.clause || !String(d.what || '').trim() || !String(d.why || '').trim() || !String(d.remedy || '').trim() || !d.target;
 
-/* ---------- D365: Post-award Compliance ---------- */
 function dCompliance(tab) { tab = tab || 'nc'; const C0 = comp();
   const tabs = [['nc', 'Non-compliance reviews (' + C0.nc.filter(n => n.status === 'Under review').length + ')'], ['annual', 'Annual confirmations'], ['usage', 'Usage reports']].map(t => tabLink('#/d/compliance/' + t[0], t[1], tab === t[0])).join('');
   const A0 = x => app(x.appId), Co = x => company(A0(x).companyId);
@@ -5430,7 +5498,6 @@ Object.assign(A, {
   compRun() { const r = compTick(false); save(); render(); toast(`Annual trigger run · ${r.created} confirmation(s) created · ${r.opened} opened and emailed`); },
 });
 
-/* ===== account governance + append-only, hash-chained system audit trail ===== */
 const GOV = {
   Suspend:   {to:'Suspended',   from:['Verified'], effect:'Users can sign in to view records, but cannot submit applications, claims or changes. Open cases are put on hold.'},
   Lock:      {to:'Locked',      from:['Verified', 'Suspended'], effect:'All sign-ins are blocked at once and active sessions are ended (Okta). Data is kept.'},
@@ -5486,7 +5553,6 @@ Object.assign(A, {
   auditTamper() { const L = S.audit; if (!L || L.length < 2) return; const i = L.length - 2; L[i] = Object.assign({}, L[i], {reason:L[i].reason + ' (edited)'}); UI.auditV = null; save(); render(); toast('Entry #' + L[i].seq + ' edited directly in storage – now run “Verify integrity”. Reset demo data to undo.', true); },
 });
 
-/* ===== disbursement: milestone claims, expense reconciliation, payment status tracking ===== */
 const DR_TYPES = [['First instalment', 'Deposit (first instalment)'], ['Progress instalment', 'Progress payment'], ['Final instalment', 'Final payment']];
 const drLabel = t => (DR_TYPES.find(x => x[0] === t) || [t, t])[1];
 const DR_STAGES = ['Submitted', 'Review', 'Approval', 'Finance processing', 'Payment released'];
@@ -5571,12 +5637,10 @@ Object.assign(A, {
     x.aiReview = {on:now().toISOString(), pass:!x.docs.some(d => d.ai === 'flag'), summary:x.docs.some(d => d.ai === 'flag') ? 'AI flagged evidence issues – officer will review' : 'AI automatic check passed: evidence cross-references and amounts match approved items'};
     S.drs.push(x); UI.drForm = null; UI.err = {}; if (S.drDrafts) delete S.drDrafts[a.id]; email('drSubmitted', company(a.companyId).contact.email, {Name:me().name, Ref:x.ref}); save(); render(); toast('Disbursement request ' + x.ref + ' submitted · ' + x.aiReview.summary); },
 });
-/* stamp stage times on the back-office actions */
 ['drRec', 'drApprove'].forEach(k => { const f = A[k]; A[k] = function (el) { const x = dr(el.dataset.id); f.call(this, el); drStamp(x, k === 'drRec' ? 'rec' : 'appr'); save(); }; });
 { const f = A.finSign; A.finSign = function (el) { const ids = selOf('pay'); f.call(this, el); ids.map(dr).forEach(x => x && x.status === 'Finance signed off' && drStamp(x, 'fin')); save(); }; }
 { const f = A.importPaid; A.importPaid = function (el) { const l = S.drs.filter(d => d.status === 'Finance signed off'); f.call(this, el); l.forEach(x => drStamp(x, 'paid')); save(); }; }
 
-/* ===== case-linked Q&A ticketing (portal + D365) and CIC Buddy rules assistant ===== */
 const TK_CATS = ['Eligibility and funding rules', 'Documents and quotations', 'Disbursement and payment', 'Change of application', 'Portal or technical issue', 'Other'];
 const TK_SLA_DAYS = 2;
 function tks() { return (S.tickets = S.tickets || []); }
@@ -5601,7 +5665,6 @@ function qaSeed(S0, app, item) { const keep = S; S = S0; S.tickets = []; S.seq.t
   rj.history = [{on:addDays(now(), -120), what:'Application submitted via portal'}, {on:addDays(now(), -80), what:'Rejected – rejection letter issued'}];
   S = keep; }
 
-/* ---------- portal ---------- */
 function myCases(c) { const apps = S.apps.filter(a => a.companyId === c.id && !preSubmit(a));
   return apps.flatMap(a => [{v:'app:' + a.id, l:a.ref + ' · ' + (a.project || 'application')}].concat(S.drs.filter(d => d.appId === a.id).map(d => ({v:'dr:' + d.id, l:d.ref + ' · ' + drLabel(d.type) + ' for ' + a.ref})))); }
 function tkRows(list, base) { return `<div class="scroll"><table class="tbl"><thead><tr><th>Ticket</th><th>Linked to</th><th>Subject</th><th>Last update</th><th>Status</th></tr></thead><tbody>${list.slice().sort((x, y) => tkLast(y).on.localeCompare(tkLast(x).on)).map(t => `<tr><td><a href="${base}${t.id}">${t.ref}</a></td><td>${tkCase(t).ref}<br><small class="hint">${t.caseType}</small></td><td>${esc(t.subject)}<br><small class="hint">${esc(t.cat)}</small></td><td>${fmtDT(tkLast(t).on)}<br><small class="hint">${tkLast(t).from === 'cic' ? 'CIC replied' : 'You wrote'}</small></td><td>${pill(t.status === 'Awaiting applicant' ? 'Reply needed' : t.status)}</td></tr>`).join('') || '<tr><td colspan="5">No messages yet.</td></tr>'}</tbody></table></div>`; }
@@ -5670,7 +5733,6 @@ function messageComposer(t) {
 function tkBlock(a, drId) { const list = tks().filter(t => drId ? t.caseType === 'Disbursement' && t.caseId === drId : (t.caseType === 'Application' && t.caseId === a.id) || (t.caseType === 'Disbursement' && S.drs.some(d => d.id === t.caseId && d.appId === a.id)));
   return `<div class="card"><div class="row between"><h2>Messages about this ${drId ? 'request' : 'application'}</h2><button class="btn sm" data-act="tkNew" data-cs="${drId ? 'dr:' + drId : 'app:' + a.id}">+ Ask CIC</button></div>${tkRows(list, '#/p/messages/')}</div>`; }
 
-/* ---------- D365 ---------- */
 function dTickets() { const tab = UI.tkTab || 'enq';
   const tabs = [['enq', 'Enquiry tickets (' + tks().filter(t => t.status === 'Awaiting CIC').length + ' awaiting CIC)'], ['fq', 'Formal queries on applications']].map(t => `<a href="#" data-act="tkTab" data-t="${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</a>`).join('');
   let body;
@@ -5693,7 +5755,6 @@ function tkSuggest(t) { const k = tkCase(t), a = k.app;
   if (/rent/i.test(t.subject + t.msgs.map(m => m.text).join(' '))) return `Dear Applicant,\nUnder the CITF Application Framework, rental of equipment is funded at ${Math.round(rule('ratioRental') * 100)}% of the rental cost, while purchase is funded at ${Math.round(rule('ratioStd') * 100)}% (${Math.round(rule('ratioLocal') * 100)}% for locally developed technology). Please select “rental” for the item in your application and upload the rental quotation.\nCITF Secretariat`;
   return `Dear Applicant,\nThank you for your question on ${k.ref}. [Answer]. Please reply in this ticket if you need anything further.\nCITF Secretariat`; }
 
-/* ---------- CIC Buddy: rules assistant ---------- */
 function itemIssues(a, it) { const out = (it.rejectReasons || []).slice();
   if (it.aiCheck === 'flag' && it.aiNote) out.push({rule:'Documents must match the form', why:it.aiNote, fix:'Correct the amount in the form or upload the matching quotation.'});
   const q = a.docs.filter(d => d.type === 'Quotation' && d.itemId === it.id).length, need = quotesNeeded(it);
@@ -5741,7 +5802,6 @@ Object.assign(A, {
   tkReopenD(el) { const t = tks().find(x => x.id === el.dataset.id); t.status = 'Awaiting CIC'; save(); render(); },
 });
 
-/* ===== Pre-approved List application: scheme-based categories, itemised entry, declarations and technical submissions ===== */
 const PAL_CATS = [
   {code:'BIMT', name:'BIM training', kind:'course', desc:'BIM training courses for construction practitioners.', eg:'e.g. Revit for site engineers, BIM coordinator course'},
   {code:'BIM', name:'BIM software', kind:'software', desc:'BIM authoring, coordination, CDE and field software.', eg:'e.g. BIM authoring, common data environment, clash detection'},
@@ -5756,7 +5816,19 @@ function palCats() {
   });
   return rows;
 }
-function palCat(code) { return palCats().find(c => c.code === code || c.dvCode === code) || PAL_CATS.find(c => c.code === code) || palCats()[0] || PAL_CATS[2]; }
+function palCat(code) {
+  const rows = palCats(), key = String(code || '');
+  if (!key) return {code:'', name:'Category not recorded', kind:'tech'};
+  return rows.find(c => c.code === key) || PAL_CATS.find(c => c.code === key) || rows.find(c => c.dvCode === key && c.kind !== 'course') || {code:key, name:key, kind:'tech'};
+}
+function palUiKind(scheme) {
+  const key = String(scheme || '').toUpperCase();
+  if (key === 'BIM' || key === 'BIMT') return 'course';
+  const cat = palCat(scheme);
+  const code = String(cat.code || '').toUpperCase();
+  if (code === 'BIM' || code === 'BIMT' || cat.kind === 'course') return 'course';
+  return cat.kind === 'software' ? 'software' : 'tech';
+}
 function palAppById(id) { return (S.palApps || []).find(x => x.id === id || x._dvId === id || x._localId === id); }
 function palCatFromNote(note, fallback) { const m = String(note || '').match(/\[PALCAT:([A-Z0-9]+)\]/i); return m ? m[1].toUpperCase() : (fallback || ''); }
 function stripPalAiNote(note) { return String(note || '').replace(/\n?\[PALAI\][\s\S]*$/, ''); }
@@ -5791,7 +5863,7 @@ function palNoteBody(p) {
 }
 function uxSectionName(p, n) {
   const names = ['Technical Specifications and Versions', 'Manufacturer and Supplier', 'Launch, Origin and Local Development', 'Core Functions', 'Core Innovation', 'Core Merits Against CITF Objectives', 'Awards or Patents', 'Job References', 'Price Details'];
-  if (p && palCat(p.scheme).kind === 'course') { names[0] = 'Course Details and Syllabus'; names[1] = 'Training Provider and Supplier'; names[3] = 'Learning Outcomes'; names[7] = 'Training References'; names[8] = 'Course Fees'; }
+  if (p && palUiKind(p.scheme) === 'course') { names[0] = 'Course Details and Syllabus'; names[1] = 'Training Provider and Supplier'; names[3] = 'Learning Outcomes'; names[7] = 'Training References'; names[8] = 'Course Fees'; }
   return names[n - 1] || 'Supporting Documents';
 }
 function uxOpenSection(n) {
@@ -5862,7 +5934,7 @@ function palItemStarted(it) {
     || (it.jobs || []).some(function (j) { return j && j.project; })
     || Object.keys(files).length);
 }
-function palItemGaps(p, it) { const k = palCat(p.scheme).kind, g = [];
+function palItemGaps(p, it) { const k = palUiKind(p.scheme), g = [];
   if (!it.name) g.push('1 · name'); if (k !== 'course' && !it.model) g.push('1 · model number'); if (!it.spec) g.push('1 · technical specification');
   if (!it.mf) g.push('2 · ' + (k === 'course' ? 'training provider' : 'manufacturer')); if (!it.supplier) g.push('2 · supplier / local agent');
   if (!it.launch) g.push('3 · first launch date'); if (!it.origin) g.push('3 · origin'); if (it.local === 'Yes' && !(it.files || {})['Local development proof']) g.push('3 · local development proof');
@@ -6004,13 +6076,15 @@ function palFact(label, value) {
 }
 function palAnalysisFromForm(p) {
   const cat = palCat(p.scheme);
-  const k = cat.kind;
-  const co = (typeof myCo === 'function' && myCo()) ? myCo().nameEn : 'the vendor';
+  const k = palUiKind(p.scheme);
+  const co = ((typeof company === 'function' && company(p.companyId)) || {}).nameEn || ((typeof myCo === 'function' && myCo()) ? myCo().nameEn : '') || 'the vendor';
   const mode = p.kind || 'New listing';
   const items = p.items || [];
   const d = p.decl || {};
-  const names = items.map(function (it) { return it.name || 'unnamed item'; }).join('; ') || 'no named item';
-  const prices = items.filter(function (it) { return +it.price; }).map(function (it) { return (it.name || 'item') + ' HK$' + it.price + ' ' + (it.unit || ''); }).join('; ');
+  const tick = function (v) { return v === true ? 'yes' : v === false ? 'no' : 'not answered'; };
+  const note = String(p.note || '').replace(/\n?\[PALAI\][\s\S]*$/, '').replace(/\[PALCAT:[A-Z0-9]+\]\s*/ig, '').trim();
+  const names = items.map(function (it) { return it.name || 'unnamed item'; }).join('; ') || p.name || 'no named item';
+  const prices = items.filter(function (it) { return +it.price; }).map(function (it) { return (it.name || 'item') + ' HK$' + it.price + ' ' + (it.unit || ''); }).join('; ') || (p.price ? (p.name || 'Item') + ' HK$' + p.price : '');
   const docTypes = ['Authorisation letter', 'Specification', 'Catalogue', 'Patent documents', 'Price list', 'Performance comparison', 'Reference letter', 'Photos', 'Video', 'Test report', 'Local development proof'];
   const topicBlocks = items.map(function (it, i) {
     const jobs = (it.jobs || []).filter(function (j) { return j && j.project; });
@@ -6047,9 +6121,9 @@ function palAnalysisFromForm(p) {
   const genericJobs = items.some(function (it) { return (it.jobs || []).some(function (j) { return /site agent|^agent$/i.test(String(j.contact || '')); }); });
   return [
     '1. Assessment summary: ' + co + ' requests a ' + mode + ' under ' + cat.name + ' for ' + names + '. Merits and product details are taken only from the form. ' + (prices ? 'Submitted unit rates: ' + prices + '.' : 'No unit rate was entered.') + ' The applicant did not supply an approved PAL comparator, a market comparator or a CIC recommendation code. Outstanding inputs are listed in section 11. This summary does not recommend approval or rejection.',
-    '2. Nine PAL information topics: ' + (topicBlocks || 'No item details were entered.'),
+    '2. Nine PAL information topics: ' + (topicBlocks || (note ? 'Application note: ' + note + '.' : 'No item details were entered.')),
     '3. Category-specific assessment: Category is ' + cat.name + '. ' + (catLine || 'No category-specific fields were entered.') + ' Fields that are not on this application form are not inferred.',
-    '4. Declarations and compliance: Statutory compliance tick is ' + (d.stat ? 'yes' : 'no') + '. Local development tick is ' + (d.local ? 'yes' : 'no') + '. IP and pricing tick is ' + (d.ip ? 'yes' : 'no') + '. Signed by ' + signer + '. A tick is not independently verified legal compliance. Annual statutory confirmation is Not applicable for this ' + mode + '.',
+    '4. Declarations and compliance: Statutory compliance tick is ' + tick(d.stat) + '. Local development tick is ' + tick(d.local) + '. IP and pricing tick is ' + tick(d.ip) + '. Signed by ' + signer + '. Not answered means the tick was not on the form, not a failed declaration. A tick is not independently verified legal compliance. Annual statutory confirmation is Not applicable for this ' + mode + '.',
     '5. Supporting documents: ' + (docLines || 'No files listed.') + ' Purchase records and rental records are not used.',
     '6. Approved and market comparisons: The applicant did not supply an approved PAL comparator or a market comparator on this form, so identity, functions, innovation and price cannot be compared against listed or market alternatives from this application.',
     '7. Current and historical price assessment: ' + (prices ? prices + '.' : 'Current unit rate not found.') + ' ' + items.map(function (it, i) {
@@ -6057,7 +6131,7 @@ function palAnalysisFromForm(p) {
       return 'Item ' + (i + 1) + ' history: ' + (hist.length ? hist.map(function (h) { return [h.date, 'HK$' + h.price, h.note].filter(Boolean).join(' '); }).join('; ') : 'not supplied') + '.';
     }).join(' ') + ' No exchange rate or normalised unit was provided.',
     '8. Annual review: Not applicable because this application is a ' + mode + '. Vendor replies and funding-usage statistics are not on this form.',
-    '9. Change request: ' + (/change/i.test(mode) ? 'Treat the submitted fields as the proposed change only. An approved baseline was not supplied on this form.' : 'Not applicable because this application is a ' + mode + '.'),
+    '9. Change request: ' + (/change/i.test(mode) ? 'Proposed change: ' + (note || 'not described on the form') + '. An approved baseline was not supplied on this form.' : 'Not applicable because this application is a ' + mode + '.'),
     '10. Case summary: ' + co + ' seeks ' + mode + ' of ' + names + ' in ' + cat.name + '. Technical details, declarations and files are as captured in sections 2 to 7. No CIC action code is proposed.',
     '11. Evidence, discrepancies and clarification: ' + [
       genericJobs ? 'At least one job reference contact is generic (for example Site Agent) and may not be verifiable.' : '',
@@ -6134,14 +6208,23 @@ function palApplicationSidebar(p, step) {
   return `<aside class="funding-sidebar"><div class="funding-sidebar-title">Application Steps</div><nav aria-label="Pre-approved List application steps"><ol>${palStep.map((label, i) => `<li class="${done[i] ? 'complete' : ''}"><a href="#/p/palapp/${p.id}/${i + 1}" data-act="palNavigate" data-id="${p.id}" data-next="${i + 1}" ${cur === i + 1 ? 'aria-current="step"' : ''}><span class="funding-step-number">${done[i] && cur !== i + 1 ? '✓' : i + 1}</span><span>${label}<small>${cur === i + 1 ? 'Current step' : done[i] ? 'Complete' : 'Not complete'}</small></span></a></li>`).join('')}</ol></nav>${it ? `<nav class="pal-section-nav" aria-label="Item sections"><b>Item ${p.items.indexOf(it) + 1} Sections</b>${sectionNames.map((name, i) => { const n = i + 1, gaps = palItemGaps(p, it).filter(g => g.indexOf(n + ' ·') === 0 || (n === 10 && String(g).indexOf('Upload') === 0)); return `<button type="button" data-act="uxSection" data-n="${n}" aria-current="${n === (UI.palSection || 1)}"><span class="pal-section-index">${n === 10 ? '↑' : n}</span><span>${esc(name)}<small>${gaps.length ? gaps.length + ' to complete' : ((it.reviewedSections || []).indexOf(n) >= 0 ? 'Reviewed' : (n === 10 ? 'Manage files' : 'Ready to review'))}</small></span></button>`; }).join('')}</nav><div class="pal-mobile-section"><label for="pal-section-select">Item ${p.items.indexOf(it) + 1} section</label><select id="pal-section-select">${sectionNames.map((name, i) => `<option value="${i + 1}" ${(UI.palSection || 1) === i + 1 ? 'selected' : ''}>${i + 1}. ${esc(name)}</option>`).join('')}</select></div>` : ''}<div class="funding-sidebar-footer">Your progress is saved in this browser.</div></aside>`;
 }
 function palItemsPanel(p) {
-  const k = palCat(p.scheme).kind;
+  const k = palUiKind(p.scheme);
   return `<div class="card"><div class="row between pal-items-head"><div><h2>Items in This Application</h2><p class="pal-item-intro">Add each ${k === 'course' ? 'course' : 'product'} separately, then complete its details and supporting documents.</p></div><button class="btn pri pal-add-item" data-act="palItemNew" data-id="${p.id}">+ Add ${k === 'course' ? 'course' : 'item'}</button></div>${p.items.map((it, i) => { const g = palItemGaps(p, it); return `<article class="pal-item-card"><div class="item-summary"><div><h3>${i + 1}. ${esc(it.name || 'New ' + (k === 'course' ? 'Course' : 'Item'))}</h3><p>${esc([it.model, it.version].filter(Boolean).join(' · ') || 'Details not entered yet')}</p>${it.mf ? `<p>${esc(it.mf)}</p>` : ''}</div><div class="item-price">${+it.price ? `<b>${money(+it.price)}</b><br><small>${esc(it.unit || '')}</small>` : '<span class="hint">Price not entered</span>'}</div></div><div class="item-footer"><div>${g.length ? `<span class="pill warn">${g.length} to complete</span>` : '<span class="pill ok">Complete</span>'}<p class="hint">${Object.keys(it.files || {}).length} supporting file(s)${it.local === 'Yes' ? ' · Locally developed' : ''}</p></div><div class="row"><a class="btn" href="#/p/palapp/${p.id}/i-${it.id}">Edit Details</a><button class="btn ghost" data-act="palItemDel" data-id="${p.id}" data-it="${it.id}" aria-label="Remove">Remove</button></div></div></article>`; }).join('') || `<div class="pal-empty"><h3>Add Your First ${k === 'course' ? 'Course' : 'Item'}</h3><p>You can enter details yourself or review suggestions from your documents.</p></div>`}</div><div class="row process-actions"><a class="btn ghost" href="#/p/palapp/${p.id}/1">Back</a><button type="button" class="btn ghost" data-act="palDraft" data-id="${p.id}">Save as draft</button><a class="btn pri" href="#/p/palapp/${p.id}/3" data-act="palNavigate" data-id="${p.id}" data-next="3">Continue</a></div>`;
 }
 
 function vPalApply(id, step) { if (needLogin()) return ''; const p = palAppById(id); if (!p) return pPage('pal', '<div class="note err">Application not found.</div>');
   p.items = p.items || []; p.decl = p.decl || {};
   if (p.status !== 'Draft') { go('#/p/pal'); return ''; }
-  const cat = palCat(p.scheme), k = cat.kind;
+  if (!palRefOk(p.ref, p.scheme)) {
+    ensurePalRef(p);
+    try { save(); } catch (eRef) {}
+    if (!p._refSent) {
+      p._refSent = true;
+      var writeRef = p._dvId ? dvWrite('PATCH', 'cicapos_palapplications', p._dvId, { cicapos_name: p.ref }) : palPersist(p, true);
+      Promise.resolve(writeRef).then(function () { try { save(); } catch (eSave) {} }).catch(function (ePush) { console.warn('pal ref', ePush); });
+    }
+  }
+  const cat = palCat(p.scheme), k = palUiKind(p.scheme);
   let body = '';
   if (String(step).startsWith('i-')) { const it = p.items.find(x => x.id === step.slice(2)); if (!it) { go('#/p/palapp/' + p.id + '/2'); return ''; } const i = p.items.indexOf(it);
     const sec = (n, inner) => `<section id="pal-section-${n}" class="card palsec" ${n !== (UI.palSection || 1) ? 'hidden' : ''}><h3><span class="num">${n}</span> ${esc(uxSectionName(p, n))}</h3>${inner}<div class="ux-section-end"><span class="hint">Section ${n} of 9${it.aiFilled ? ' · Suggested information: check against your source' : ''}</span><button type="button" class="btn" data-act="uxSectionNext" data-n="${n}">${n === 9 ? 'Mark reviewed & review documents' : 'Mark reviewed & next'}</button></div></section>`;
@@ -6189,7 +6272,7 @@ function vPalApply(id, step) { if (needLogin()) return ''; const p = palAppById(
       <div class="row process-actions"><a class="btn ghost" href="#/p/palapp/${p.id}/3">Back</a><button class="btn ghost" type="button" data-act="palDraft" data-id="${p.id}" data-step="4">Save as draft</button><button class="btn pri" data-act="palSubmit" data-id="${p.id}" ${g.length ? 'disabled' : ''}>Submit application</button></div></div>`; }
   return pPage('pal', `<a href="#/p/pal">← Pre-approved List</a><div class="row between"><div><h1>${esc(p.ref || 'New application')} · Pre-approved List Application</h1><p class="sub">${esc(myCo().nameEn)} · ${p.scheme ? esc(cat.name) : 'category not chosen'} · Draft</p></div>${pill('Draft')}</div><div class="funding-wizard pal-wizard">${palApplicationSidebar(p, step)}<div class="pal-page"><p class="pal-page-header">Step ${String(step).startsWith('i-') ? 2 : +step || 1} of 4 · ${palStep[String(step).startsWith('i-') ? 1 : (+step || 1) - 1]}</p>${body}</div></div>`); }
 
-function palReqBody(p) { if (!p.items) return ''; const k = palCat(p.scheme).kind;
+function palReqBody(p) { if (!p.items) return ''; const k = palUiKind(p.scheme);
   return `<h3>Items (${p.items.length}) · ${esc(palCat(p.scheme).name)}</h3>${p.items.map((it, i) => `<details class="palx" ${i === 0 ? 'open' : ''}><summary><b>${i + 1}. ${esc(it.name)}</b> ${esc(it.model || '')} · ${money(+it.price)} ${esc(it.unit || '')}${it.local === 'Yes' ? ' · <span class="pill info">Locally developed</span>' : ''}</summary>
     <div class="kv" style="font-size:13px"><span>1 Specification</span><span>${esc(it.spec || '–')}${it.versions ? '<br><i>Versions:</i> ' + esc(it.versions) : ''}</span><span>2 ${k === 'course' ? 'Provider' : 'Manufacturer'} / supplier</span><span>${esc(it.mf || '–')}${it.mfCountry ? ' (' + esc(it.mfCountry) + ')' : ''} · supplier ${esc(it.supplier || '–')}${it.sole === 'Yes' ? ' · sole agent' : ''}</span><span>3 Launch / origin</span><span>${it.launch ? fmtD(it.launch) : '–'} · ${esc(it.origin || '–')} · local: ${esc(it.local || 'No')}</span>
     <span>4 Core functions</span><span>${esc(it.functions || '–')}</span><span>5 Innovation</span><span>${esc(it.innovation || '–')}</span><span>6 Merits</span><span>${esc((it.obj || []).join(', '))}<br>${esc(it.merits || '')}</span><span>7 Awards / patents</span><span>${esc(it.awards || '–')}</span>
@@ -6202,6 +6285,7 @@ Object.assign(A, {
     modal(`<h2>${esc(p.ref)} ${pill(p.status)}</h2><p>${p.status === 'Approved' ? 'Your listing has been approved. View your listed items for details.' : p.status === 'Rejected' ? 'This request was not approved. Contact CIC for clarification.' : p.status === 'Withdrawn' ? 'This request has been withdrawn.' : 'Your application is with CIC. No action is required unless CIC contacts you.'}</p><p>${esc(p.name || '')}</p><p>${esc(stripPalAiNote(p.just || p.note || ''))}</p><div class="acts"><button class="btn" data-act="close">Close</button></div>`, true); },
   palNew() {
     const p = {id:uid('pp'), ref:'', companyId:myCo().id, scheme:'', items:[], decl:{}, status:'Draft', kind:'New listing', name:'(draft)', price:0, submittedOn:now().toISOString()};
+    ensurePalRef(p);
     S.palApps.push(p); save(); go('#/p/palapp/' + p.id + '/1');
     palPersist(p, true).then(function () {
       go('#/p/palapp/' + p.id + '/1', true);
@@ -6228,6 +6312,7 @@ Object.assign(A, {
     save(); palPersist(p, true); toast('Draft saved. You can continue later.'); go('#/p/pal'); },
   palCatSave(el) { const p = palAppById(el.dataset.id), d = formData(el);
     if (d.scheme) p.scheme = d.scheme;
+    ensurePalRef(p);
     p.status = 'Draft'; p.edited = now().toISOString(); UI.err = {}; save(); palPersist(p, true);
     if (el.dataset.draft === '1') { toast('Draft saved. You can continue later.'); return go('#/p/pal'); }
     if (!p.scheme) { UI.err = {pcat:'Choose a category'}; return render(); }
@@ -6274,7 +6359,6 @@ document.addEventListener('change', e => {
   }
   if (e.target.name === 'local' && e.target.closest('.palsec')) { const b = e.target.closest('form').querySelector('[data-act=palItemSave]'); if (b) { A.palCollect(b); save(); render(); } }
 });
-/* one-click prefill: AI reads the catalogue / data sheet / course outline and fills every section */
 const PAL_SAMPLE = {
   tech:{name:'SiteEye AI Safety Camera', model:'SE-600', version:'6.0', spec:'4K camera, 120° field of view, IP67, edge AI processor, 4G/5G and Wi-Fi, 24 V DC or solar kit, works with tower crane anti-collision systems.', versions:'v6.0 (03/2026): PPE and exclusion-zone detection on device; v5.2 (08/2025): night mode; v5.0 (01/2025): first HK release.',
     mf:'SmartSite Robotics Limited', mfCountry:'Hong Kong', mfWeb:'www.smartsite.example.com', supContact:'Grace Ho · 2345 6789 · grace.ho@smartsite.example.com', sole:'Yes', launch:'2025-01-15', origin:'Hong Kong', local:'Yes',
@@ -6294,7 +6378,7 @@ const PAL_SAMPLE = {
     merits:'Over 300 engineers trained; 92% pass rate; employers report faster model-based inspections.', awards:'',
     jobs:[{project:'In-house training', client:'Harbour Build Engineering Limited', year:'2025', contact:'HR Manager'}], unit:'per participant', price:'7800', term:'24', hist:[{date:'2024-09-01', price:'7200', note:'2024 intake'}]}};
 Object.assign(A, {
-  palPrefillApply(el) { const p = palAppById(el.dataset.id), it = p.items.find(i => i.id === el.dataset.it), i = p.items.indexOf(it), k = palCat(p.scheme).kind;
+  palPrefillApply(el) { const p = palAppById(el.dataset.id), it = p.items.find(i => i.id === el.dataset.it), i = p.items.indexOf(it), k = palUiKind(p.scheme);
     Object.assign(it, JSON.parse(JSON.stringify(PAL_SAMPLE[k])), {supplier:myCo().nameEn, aiFilled:true, aiChecked:true, aiGaps:[], mfWeb: palDemoUrl()}); it.files = it.files || {};
     const pick = k === 'course' ? ['Photos', 'Authorisation letter', 'Catalogue', 'Price list', 'Reference letter'] : ['Photos', 'Video'].concat(PAL_AI_MATRIX).concat(['Reference letter', 'Test report']);
     pick.forEach(t => { const ext = (PAL_UPLOADS.find(u => u[0] === t) || [t, 'pdf'])[1].replace('image', 'jpg').replace('video', 'mp4'); if (!it.files[t]) it.files[t] = palFileName(p, i, it, t, ext); });
@@ -6304,7 +6388,7 @@ Object.assign(A, {
   },
   palPrefill(el) {
     uxSaveCurrent();
-    const p = palAppById(el.dataset.id), it = p.items.find(i => i.id === el.dataset.it), sample = PAL_SAMPLE[palCat(p.scheme).kind];
+    const p = palAppById(el.dataset.id), it = p.items.find(i => i.id === el.dataset.it), sample = PAL_SAMPLE[palUiKind(p.scheme)];
     UI.uxPrefill = { id: p.id, it: it.id };
     UI.prefillDocument = it.prefillDocument || null;
     modal(`<h2>Review Document Suggestions</h2><p>Preview sample extraction for this demo. Existing answers will be kept unless you explicitly replace them.</p><div class="prefill-upload"><label for="pal-prefill-file"><b>Upload product materials for AI prefill</b></label><input id="pal-prefill-file" type="file" accept=".pdf,.docx,.jpg,.jpeg,.png"><p id="pal-prefill-status" role="status">${it.prefillDocument ? 'Selected: ' + esc(it.prefillDocument.name) : 'Choose a brochure, catalogue or course outline (PDF, Word or image), up to 2 MB.'}</p><small>Demo preview uses sample suggestions; the uploaded file is not analysed or sent externally.</small></div><div class="ux-preview"><div><h3>Your Current Item</h3><p>${esc(it.name || 'Not entered')}</p><p>Unit rate: ${it.price ? money(+it.price) : 'Not entered'}</p></div><div><h3>Suggested from Document</h3><p>${esc(sample.name)}</p><p>Unit rate: ${money(+sample.price)}</p><small>Sample brochure / course outline</small></div></div><p class="hint">Suggestions include specifications, provider, functions, benefits, references and pricing. Review all sections after applying.</p><label class="chk"><input name="uxOverwrite" type="checkbox"> Replace existing answers with the sample suggestions</label><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="uxApplySuggestions" ${UI.prefillDocument ? '' : 'disabled'}>Apply suggestions & review</button></div>`, true);
@@ -6328,7 +6412,6 @@ Object.assign(A, {
   palDeclPrefill(el) { const p = S.palApps.find(x => x.id === el.dataset.id), c = myCo(); p.decl = {stat:true, local:p.items.some(it => it.local === 'Yes'), ip:true, signer:(c.mgmt && c.mgmt.name) || c.contact.name, title:(c.mgmt && c.mgmt.title) || c.contact.title || 'Director'}; save(); render(); toast('Declarations ticked and signatory filled from your company profile – check before submitting'); },
 });
 
-/* ===== Pre-approved List annual review: scheduled, automatic, AI-enabled ===== */
 const RV_RECS = ['No change – retain', 'Retain with price change as requested', 'Retain with price change capped at “P” rate', 'Further information required', 'Delist', 'Delist – no reply'];
 const RV_STAGES = ['Schedule', 'Shortlist and statistics', 'Invite (CIC confirms)', 'Track replies', 'AI extract and check', 'Committee report'];
 const RV_TYPES = [['product', 'ACT products'], ['software', 'BIM software'], ['course', 'BIM training courses']];
@@ -6449,7 +6532,6 @@ Object.assign(A, {
 });
 function rvKeep(el) { const d = formData(el), o = Object.assign({}, UI.rvDraft || {}); Object.keys(d).forEach(n => { const [t, id] = [n[0], n.slice(2)]; if (!id) return; o[id] = o[id] || {}; if (t === 'p') o[id].price = +d[n]; if (t === 'c') o[id].change = d[n]; if (t === 'j') o[id].just = d[n]; }); return o; }
 
-/* ===== Pre-approved List lifecycle: change requests, withdrawal, delisting, draft purge, list management ===== */
 const PAL_TECH = {'PA-ACT-0412':'AI video analytics', 'PA-ACT-0398':'Construction robotics', 'PA-ACT-0377':'Drones and reality capture', 'PA-BIM-0105':'BIM authoring', 'PA-BIM-0121':'Common data environment', 'PA-BIM-0067':'BIM training', 'PA-ACT-0441':'IoT monitoring', 'PA-ACT-0302':'IoT monitoring'};
 const PAL_SAFETY = {'PA-ACT-0412':'4S – Smart Site Safety System', 'PA-ACT-0441':'4S – Smart Site Safety System', 'PA-ACT-0398':'General', 'PA-ACT-0377':'General', 'PA-ACT-0302':'General'};
 const DL_STAGES = ['Received', 'Case handler assessment', 'Reviewer review', 'Committee', 'Decision'];
@@ -6466,7 +6548,6 @@ function palInit() { S.pal = S.pal || []; S.palApps = S.palApps || []; S.pal.for
 function corr(r, type, kind) { r.corr = r.corr || []; const no = 'CITF/PAL/' + kind + '/2027/' + String(r.corr.length + 1 + S.palApps.indexOf(r) * 3).padStart(4, '0'); r.corr.push({type, no, on:now().toISOString()}); return no; }
 function webPush(items, why) { const t = now().toISOString(); items.forEach(p => p.web = {on:t, state:p.status === 'Listed' ? 'Published' : 'Removed'}); S.webLog.unshift({on:t, n:items.length, why}); }
 
-/* ---------- draft purge (data hygiene) ---------- */
 function purgeDrafts(manual) { const m = rule('draftMonths'), cut = new Date(now()); cut.setMonth(cut.getMonth() - m); let n = 0;
   S.purgeLog = S.purgeLog || [];
   S.palApps = (S.palApps || []).filter(r => { if (r.status === 'Draft' && new Date(r.edited || r.submittedOn) < cut) { S.purgeLog.unshift({on:now().toISOString(), ref:r.ref, what:'Pre-approved List draft', owner:(company(r.companyId) || {}).nameEn || '', last:r.edited || r.submittedOn}); n++; return false; } return true; });
@@ -6474,7 +6555,6 @@ function purgeDrafts(manual) { const m = rule('draftMonths'), cut = new Date(now
   return n; }
 const purgeOn = r => { const d = new Date(r.edited || r.submittedOn); d.setMonth(d.getMonth() + rule('draftMonths')); return d.toISOString(); };
 
-/* ---------- xlsx export (no library) ---------- */
 const CRC = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
 function zipStore(files) { const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
@@ -6496,7 +6576,6 @@ async function saveFile(name, data) { let dl = null; try { dl = window.claude &&
   if (dl) { try { await dl.save({filename:name, data}); return toast('Saved ' + name); } catch (e) { if (e && e.code !== 'declined') toast('Could not save here', true); return; } }
   try { const u = URL.createObjectURL(new Blob([data])), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast('Downloaded ' + name); } catch (e) { toast('Download not available in this preview', true); } }
 
-/* ---------- D365: PAL items dashboard ---------- */
 function dPal() { palInit(); const F = UI.pf = UI.pf || {list:'', tech:'', origin:'', safety:'', status:'Listed', seg:'tech'};
   const all = S.pal, rows = all.filter(p => (!F.list || p.list === F.list) && (!F.tech || p.tech === F.tech) && (!F.origin || p.origin === F.origin) && (!F.safety || p.safety === F.safety) && (!F.status || p.status === F.status));
   const uniq = k => [...new Set(all.map(p => p[k]))].sort(), opt = (k, l) => `<label class="u-qf"><span>${l}</span><select data-act="pfF" data-k="${k}"><option value="">All</option>${uniq(k).map(v => `<option ${F[k] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`;
@@ -6510,7 +6589,6 @@ function dPal() { palInit(); const F = UI.pf = UI.pf || {list:'', tech:'', origi
     ${sec('Funding applications by ' + {tech:'core technology', list:'list', origin:'origin', safety:'safety classification'}[F.seg], `<div class="pbars">${Object.entries(segs).sort((a, b) => b[1].apps - a[1].apps).map(([k, s]) => `<div class="pbar"><span class="pl">${esc(k)}</span><span class="pt"><i style="width:${Math.round(s.apps / mx * 100)}%"></i></span><span class="pv">${s.apps} apps · ${s.n} item${s.n > 1 ? 's' : ''}</span></div>`).join('') || '–'}</div>`)}
     ${grid('pal', cols, rows, {noSel:1})}${nb('info', 'Approved new listings, changes and delistings sync to the public CITF website (AEM) automatically. The export follows CIC’s Excel format: one sheet per list.')}</div>`); }
 
-/* ---------- D365: request record (change, delisting, new listing) ---------- */
 function palReqView(r) { const it = S.pal.find(x => x.id === r.palId), can = !['Approved', 'Rejected', 'Withdrawn'].includes(r.status);
   let main = '';
   if (r.kind === 'Change request' && r.proposed) main = `<h3>Approved vs proposed</h3><table class="tbl cmp"><thead><tr><th>Field</th><th>Approved (current list)</th><th>Proposed</th></tr></thead><tbody>${CR_FIELDS.map(([k, l]) => { const a = r.approvedSnap[k], b = r.proposed[k], ch = String(a) !== String(b);
@@ -6541,7 +6619,6 @@ function palReqView(r) { const it = S.pal.find(x => x.id === r.palId), can = !['
     ${(r.corr || []).length ? `<h3>Correspondence generated</h3><div style="font-size:13px">${r.corr.map(c => `📄 ${esc(c.type)} <b>${esc(c.no)}</b> · ${fmtDT(c.on)}`).join('<br>')}</div>` : ''}${decideNote}
     <div class="acts"><button class="btn" data-act="close">Close</button>${can && isOfficer() ? `<button class="btn" data-act="palQDlg" data-id="${r.id}">Raise query</button>` : ''}${acts}</div>`; }
 
-/* ---------- portal: vendor requests ---------- */
 function palChangeForm(p, k) { const R = UI.crDraft || {};
   return `<div data-form class="col" style="gap:10px"><h2>${k === 'Delisting request' ? 'Request delisting' : 'Change request'} · ${esc(p.code)}</h2><span class="sub">${esc(p.name)}</span>
     <div class="row" style="gap:8px">${['Change request', 'Delisting request'].map(x => `<button type="button" class="btn sm ${x === k ? 'pri' : 'ghost'}" data-act="palChange" data-id="${p.id}" data-k="${x}">${x}</button>`).join('')}</div>
@@ -6567,7 +6644,8 @@ Object.assign(A, {
   palChangeSave(el) { const p = S.pal.find(x => x.id === el.dataset.id), k = el.dataset.k, d = formData(el), er = document.getElementById('crErr'), c = myCo();
     if (!String(d.just || '').trim()) { er.textContent = 'Give the justification or details'; return; }
     const prev = S.palApps.find(r => r.palId === p.id && r.kind === k && ['Submitted', 'Acknowledged'].includes(r.status));
-    const r = {id:uid('pp'), ref:prev ? prev.ref : 'PAL-2027-00' + (S.seq.pal++), version:prev ? (prev.version || 1) + 1 : 1, companyId:c.id, name:p.name, scheme:p.scheme, palId:p.id, kind:k, submittedOn:now().toISOString(), just:d.just.trim(), price:p.price, corr:[]};
+    const r = {id:uid('pp'), ref:prev ? prev.ref : '', version:prev ? (prev.version || 1) + 1 : 1, companyId:c.id, name:p.name, scheme:p.scheme, palId:p.id, kind:k, submittedOn:now().toISOString(), just:d.just.trim(), price:p.price, corr:[]};
+    if (!prev) ensurePalRef(r);
     if (k === 'Delisting request') { if (!d.reason) { er.textContent = 'Choose a reason'; return; } Object.assign(r, {reason:d.reason, eff:d.eff, status:'Acknowledged', dl:1, notes:[]}); }
     else { const ch = CR_FIELDS.map(f => f[0]).filter(f => d['ch_' + f]); if (!ch.length) { er.textContent = 'Tick at least one thing to change'; return; }
       Object.assign(r, {changes:ch, approvedSnap:{spec:p.spec, price:p.price, channel:p.channel}, proposed:{spec:ch.includes('spec') ? d.pr_spec : p.spec, price:ch.includes('price') ? +d.pr_price : p.price, channel:ch.includes('channel') ? d.pr_channel : p.channel}, status:'Submitted', files:d.doc ? [p.code + '_' + palSlug(p.name) + '_Supporting-document.pdf'] : []}); r.price = r.proposed.price; }
@@ -6619,9 +6697,8 @@ function palSeed(S0) { const keep = S; S = S0;
 { const f = A.palNew; A.palNew = function () { f.call(this); const p = S.palApps[S.palApps.length - 1]; p.edited = now().toISOString(); save(); }; }
 { const f = A.wSave; if (f) A.wSave = function (el, ...r) { const a = app(el.dataset.id); if (a) a.edited = now().toISOString(); return f.call(this, el, ...r); }; }
 
-/* ===== internal platform: team & workload, batch approval, reporting, alerts, unified search, security, governance ===== */
 const PERSONA_DESC = {'Administrator':'System and business administrators: configuration, workflow routing, master rules, SLA parameters, audit oversight and emergency reassignments.', 'Approver and Reviewer':'Senior management: review cases after AI review, endorse funding and disbursement recommendations, approve low-risk items under delegated authority, batch cases for VSC / MC-CITF.', 'PAL Application Review Officer':'Reviews AI findings on Pre-approved List applications, annual catalogue reviews, vendor compliance and clarifications.', 'Funding Application Review Officer':'Reviews AI findings on completeness, eligibility, quotations and cost, then makes the initial funding recommendation.', 'Disbursement Review Officer':'Audit expenditure evidence, validate payment proof and delivery records, cross-check invoices and compile payment instruction files.', 'Finance Department':'Sign off payment packages, transfer funds and import payment confirmations.'};
-const persona = () => { const r = ROLE().replace(')', ''); return r === 'Approver / Reviewer' ? 'Approver and Reviewer' : r || 'Funding Application Review Officer'; };
+const persona = () => { const r = ROLE().replace(')', '').replace('Vetting Officer', 'Review Officer'); return r === 'Approver / Reviewer' ? 'Approver and Reviewer' : r || 'Funding Application Review Officer'; };
 const MODULES = ['Company registrations', 'Funding applications', 'Disbursement requests', 'Payments', 'Pre-approved List', 'Inspections', 'Setup and master data'];
 const PERMS = ['View', 'Create', 'Edit', 'Delete', 'Approve'];
 const PERM0 = {'Administrator':MODULES.map(() => 'VCED-'), 'Approver and Reviewer':['V-E-A', 'V-E-A', 'V-E-A', 'V----', 'V-E-A', 'V-E-A', 'V----'], 'PAL Application Review Officer':['V----', 'V----', '-----', '-----', 'VCE--', 'V----', 'V----'], 'Funding Application Review Officer':['VCE--', 'VCE--', 'V----', '-----', 'V----', 'VCE--', 'V----'], 'Disbursement Review Officer':['V----', 'V----', 'VCE--', 'VC---', '-----', 'V----', '-----'], 'Finance Department':['-----', 'V----', 'V----', 'V-E-A', '-----', '-----', '-----']};
@@ -6641,7 +6718,6 @@ function opsInit() { S.masters = S.masters || {}; S.team = S.team || OFFICERS.ma
   m.retention = m.retention || [['Approved funding cases', '7 years after final payment', 'Archive, then delete'], ['Rejected or withdrawn cases', '2 years after decision', 'Delete'], ['Unsubmitted drafts', rule('draftMonths') + ' months', 'Delete'], ['Inspection evidence', '7 years', 'Keep in immutable storage, then delete'], ['Email log', '3 years', 'Delete']].map(r => ({id:uid('rt'), name:r[0], period:r[1], action:r[2], active:'Active'})); }
 Object.assign(MASTER_DEF, {naming:{title:'File Naming Rules', one:'Naming rule', icon:'doc', cols:[['name', 'File category', 'text', 1], ['pattern', 'Pattern', 'text', 1]]}, casefields:{title:'Case Fields', one:'Case field', icon:'grid', cols:[['name', 'Field', 'text', 1], ['ftype', 'Type', 'text', 1], ['owner', 'Completed by', 'text']]}, retention:{title:'Retention Policy', one:'Retention rule', icon:'lock', cols:[['name', 'Record type', 'text', 1], ['period', 'Keep for', 'text', 1], ['action', 'Then', 'text', 1]]}});
 
-/* ---------- assignment: manual, round robin or load-balanced; skips unavailable officers ---------- */
 function openLoad(o) { return S.apps.filter(a => a.officer === o && !['Draft', 'Pending endorsement', 'Approved', 'Rejected', 'Withdrawn', 'Suspended'].includes(a.status)).length; }
 function availOfficers() { opsInit(); return S.team.filter(t => t.avail === 'Available').map(t => t.name); }
 function leastLoaded() { opsInit(); const av = availOfficers(); if (!av.length) return OFFICERS[0];
@@ -6654,7 +6730,6 @@ function setStatus(a, st, what) { const from = a.status; a.status = st; log(a, w
   if (a.officer && from !== st) alertTo(a.officer, a.ref + ' status changed to ' + st, '#/d/app/' + a.id);
   if (from !== st && typeof calcSnap === 'function') calcSnap(a.companyId, a.ref + ' → ' + st); }
 
-/* ---------- D365 pages ---------- */
 function dTeam() { opsInit(); const sel = UI.rd || {};
   const rows = S.team.map(t => ({t, n:openLoad(t.name)}));
   const unassigned = S.apps.filter(a => !a.officer && !preSubmit(a) && !['Approved', 'Rejected', 'Withdrawn'].includes(a.status)).length;
@@ -6766,7 +6841,6 @@ Object.assign(A, {
 document.addEventListener('input', e => { const el = e.target; if (el.dataset.live === 'gq') { UI.gq = el.value; const pos = el.selectionStart; render(); const n = document.getElementById('gq'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } } });
 document.addEventListener('click', e => { if (UI.alertsOpen && !e.target.closest('.u-bellw')) { UI.alertsOpen = false; render(); } });
 
-/* ===== 3.2.9 Calculation Engine and 3.2.10 AI Engine ===== */
 const THRESH = [80, 90, 100];
 const FORMULAS = [['Funding ratio', 'IF(rental, ratioRental, IF(locally developed, ratioLocal, ratioStd))', 'All schemes', '2026-04-01'], ['Item grant', 'ROUND(qty × unit price × funding ratio)', 'All schemes', '2026-04-01'],
   ['Committed amount', 'Σ approved item grants of approved applications', 'ACT + BIM', '2026-04-01'], ['Provisional amount', 'Σ estimated grants of applications submitted but not yet decided', 'ACT + BIM', '2026-04-01'],
@@ -6834,7 +6908,6 @@ function dCalc(cid, tab) { calcInit(); cid = cid && company(cid) ? cid : UI.calc
     <div class="row" style="gap:10px;align-items:flex-end;margin-bottom:10px"><label class="u-qf"><span>Applicant</span><select data-act="calcCoSel" aria-label="Applicant">${cos.map(x => `<option value="${x.id}" ${x.id === cid ? 'selected' : ''}>${esc(x.nameEn)}</option>`).join('')}</select></label><small style="color:var(--u-muted)">As of ${fmtDT(now())}</small></div>
     <nav class="u-tabs" style="margin-bottom:12px">${tabs}</nav>${body}</div>`); }
 
-/* ---------- AI screening on the case ---------- */
 const FLAGGED_VENDORS = {'Pacific Survey Supplies Ltd':'2 non-compliance findings in 2025 inspections (equipment not on site)'};
 function aiScreen(a) { const c = company(a.companyId), st = calcSteps(a.companyId), crit = [];
   const add = (name, w, ok, why) => crit.push({name, w, ok, why});
@@ -6852,7 +6925,6 @@ function aiScreen(a) { const c = company(a.companyId), st = calcSteps(a.companyI
   if (grantOf(a) > rule('vsc')) risks.push(['High-value case', 'Grant ' + money(grantOf(a)) + ' needs VSC review']);
   return {score, rec:score >= 85 ? 'Likely eligible – proceed to detailed vetting' : score >= 60 ? 'Eligible subject to queries' : 'High risk of ineligibility – check flagged criteria first', crit, risks}; }
 
-/* ---------- Copilot with intent recognition ---------- */
 const INTENTS = [['Find cases near pledge date', /pledge|overdue|deadline|late|sla/i, 'Cases near'], ['Check remaining ceiling', /ceiling|cap|remain|balance|headroom/i, 'CEIL'], ['Explain a rule or required documents', /document|rule|quotation|mandatory|need/i, 'Which'], ['Summarise the current case', /summar|overview|brief/i, 'Summarise'], ['Find similar past cases', /similar|precedent|who handled/i, 'Who'], ['Statistics', /how many|total|statistic|by scheme|grant/i, 'Approved']];
 function copIntent(q) { const it = INTENTS.find(x => x[1].test(q)); return it ? {name:it[0], conf:0.86 + (q.length % 10) / 100, key:it[2]} : {name:'General question', conf:0.52, key:null}; }
 
@@ -6876,7 +6948,6 @@ Object.assign(A, {
     UI.chat.push(['u', esc(q)], ['b', `<small style="display:block;color:#5C2E91;margin-bottom:4px">Intent: ${esc(it.name)} · ${Math.round(it.conf * 100)}%</small>${ans}`]); render(); setTimeout(() => { const i = document.querySelector('.u-cop input[name=cq]'); if (i) i.focus(); const b = document.querySelector('.u-cop .bd'); if (b) b.scrollTop = b.scrollHeight; }, 0); },
   siteAi() { const c = myCo(); UI.siteDraft = {no:'C/2027/031', n:'Tung Chung New Town Extension – Site 5 Foundation Works', emp:'Civil Engineering and Development Department', val:'186500000', s:'2027-02-01', e:'2029-07-31'}; A.addSite(); toast('AI read the award letter: contract no., project, employer, value and dates filled – please check'); },
 });
-/* keep the engine in sync: snapshot on submissions and on edits to rules or formulas */
 { const f = A.wSubmit; A.wSubmit = function (el) { const a = app(el.dataset.id), st0 = a && a.status; f.call(this, el); if (a && a.status !== st0) { calcSnap(a.companyId, a.ref + ' submitted'); save(); } }; }
 { const f = A.mSave; A.mSave = function (el) { const key = el.dataset.k, id = UI.edit && UI.edit.id, before = id ? JSON.parse(JSON.stringify((S.masters[key] || []).find(r => r.id === id) || {})) : null; f.call(this, el);
   if (['rules', 'formulas', 'schemes'].includes(key) && !UI.edit) { calcInit(); const after = id ? (S.masters[key] || []).find(r => r.id === id) : S.masters[key].slice(-1)[0]; const fld0 = key === 'rules' ? 'value' : key === 'formulas' ? 'expr' : 'cap';
@@ -6884,7 +6955,6 @@ Object.assign(A, {
     audit({by:meD(), role:ROLE(), entity:MASTER_DEF[key].title + ' · ' + after.name, action:'Calculation logic changed', from:before ? String(before[fld0]) : '', to:String(after[fld0]), category:'Calculation rules', reason:'Edited in CITF Setup'}); save(); render(); toast('Saved · logic change recorded · run “Bulk recalculate” if it applies retroactively'); } }; }
 { const f = A.drSubmit; A.drSubmit = function (el) { const n0 = S.drs.length; f.call(this, el); if (S.drs.length > n0) { const x = S.drs[S.drs.length - 1]; x.docs.push({type:'Site photo (metadata)', file:'IMG_0412.jpg', ai:'ok', note:'Taken ' + fmtD(addDays(now(), -3)) + ' at 22.31°N 114.20°E – within 150 m of the project site and after the delivery note date ✓'}); save(); } }; }
 
-/* ===== How to demo: end-to-end run sheet with one-click jumps ===== */
 const D_MANDY = 'Mandy Chan (Funding Application Review Officer)', D_PETER = 'Peter Yip (Approver / Reviewer)', D_ERIC = 'Eric Lam (Finance Department)', D_ADMIN = 'Admin (Administrator)';
 function gRef(ref) { const a = S.apps.find(x => x.ref === ref); return a ? a.id : ''; }
 function guideActs() { const a46 = gRef('CITF-2027-00046'), a48 = gRef('CITF-2027-00048'), a318 = gRef('CITF-2024-00318');
@@ -6959,7 +7029,6 @@ Object.assign(A, {
     closeModal(); go(h); render(); },
 });
 
-/* ===== registration tracking before an account exists, and account activation after approval ===== */
 const TRACK_OTP = '482913';
 function curCo() { return UI.trackCo && !me() ? company(UI.trackCo) : myCo(); }
 function regRefOf(c) { if (!c.regRef) { S.seq.reg = (S.seq.reg || 410) + 1; c.regRef = 'REG-2026-' + String(S.seq.reg).padStart(5, '0'); } return c.regRef; }
@@ -7019,7 +7088,6 @@ Object.assign(A, {
 { const f = A.coApprove; A.coApprove = function (el) { const c = company(el.dataset.id), st0 = c.status; f.call(this, el); if (c.status === 'Verified' && st0 !== 'Verified') { const u = S.users.find(x => x.companyId === c.id && x.role === 'Company Admin');
   if (u && u.status !== 'Active') { u.status = 'Invited'; email('activate', u.email, {Name:u.name, Company:c.nameEn, CID:c.companyId}); S.emails[0].link = '#/p/activate/' + u.id; S.emails[0].linkLabel = 'Activate account'; S.emails[0].out = 1; } save(); render(); } }; }
 
-/* ===== Company registration aligned with the current CITF Application Portal particulars ===== */
 const APP_CATS = [['Levy-paying contractor', 'Paid levy to CIC for construction works in the last 24 months', 'levy'], ['Registered specialist trade contractor / subcontractor', 'Valid CIC registration at the time of application', 'stcs'],
   ['Consultant', 'On a Government or professional body consultant list', 'cons'], ['Material supplier / other construction player', 'Considered case by case', ''], ['Local higher education institution', 'Manpower Development only', ''],
   ['Professional institution', 'Manpower Development only', ''], ['Trade association / labour union', 'Manpower Development; needs size self-declaration', ''], ['Statutory organisation', 'Local collaborative courses only', 'stat']];
@@ -7092,7 +7160,6 @@ function citfParticulars(c) { if (!c.appCat && !c.levyNo && !c.mgmt) return ''; 
     ['Company size', c.staff ? c.staff + ' persons · ' + (c.sme ? 'SME' : 'Non-SME') : '–'], ['Management Representative', c.mgmt ? esc(c.mgmt.name + ', ' + (c.mgmt.title || '')) : '–'], ['Bank account', c.bank ? esc(c.bank.bank) + ' · ' + bankAcct + ' · ' + esc(c.bank.name) : '–'], ['Shareholders ≥ 30%', (c.shareholders || []).map(s => esc(s.name) + ' (' + s.pct + '%' + (s.br ? ', BR ' + esc(s.br) : '') + ')').join('<br>') || '–']])); }
 
 
-/* Appended by build into prototype HTML – wires all form / prefill buttons through CitfAi */
 (function wireCitfAiForms() {
   if (typeof A === 'undefined' || typeof CitfAi === 'undefined') return;
 
@@ -7219,7 +7286,7 @@ document.addEventListener('change', function(e){
     if (!p) { toast('Open the item form first', true); return null; }
     const it = p.items.find(i => i.id === el.dataset.it);
     if (!it) { toast('Item not found', true); return null; }
-    return { p: p, it: it, i: p.items.indexOf(it), k: palCat(p.scheme).kind };
+    return { p: p, it: it, i: p.items.indexOf(it), k: palUiKind(p.scheme) };
   }
   A.palUrlPrefill = function (el) {
     const ctx = palItemContext(el);
@@ -7271,7 +7338,7 @@ document.addEventListener('change', function(e){
     p.name = p.items[0].name || '(draft)';
     p.price = +p.items[0].price || 0;
     p.status = 'Draft'; p.edited = now().toISOString();
-    const k = palCat(p.scheme).kind;
+    const k = palUiKind(p.scheme);
     const schemaKey = k === 'course' ? 'pal_course' : 'pal_product';
     const gaps = palItemGaps(p, it);
     if (el.dataset.draft === '1' || !palItemStarted(it)) {
@@ -7559,10 +7626,8 @@ document.addEventListener('change', function(e){
 
 
 
-/* boot – runs after every module is defined */
 
 
-/* ===== Live Dataverse for Operation Platform (same data model as prototype HTML) ===== */
 UI.dvLive = UI.dvLive || { on: false, asof: null, err: null, counts: {} };
 const DV_APP_ST = {542400000:'Draft',542400001:'Submitted',542400002:'Vetting in progress',542400003:'Vetting in progress',542400004:'Pending information',542400005:'Pending committee',542400006:'Under review',542400007:'Pending approval',542400008:'Pending committee',542400009:'Approved',542400010:'Rejected',542400011:'Withdrawn'};
 const DV_CO_ST = {542400000:'Draft',542400001:'Pending Vetting',542400002:'Pending Vetting',542400003:'RFI',542400004:'Verified',542400005:'Rejected',542400006:'Withdrawn'};
@@ -7618,6 +7683,7 @@ function dvApplyPalLive(pal, palApps) {
     try { palInit(); } catch (e0) {}
   }
   if (Array.isArray(palApps)) {
+    UI.palAppsLive = true;
     const prev = {};
     (S.palApps || []).forEach(function (p) {
       if (p && p.id) prev[p.id] = p;
@@ -7634,6 +7700,7 @@ function dvApplyPalLive(pal, palApps) {
         items: (old.items && old.items.length) ? old.items : (p.items || []),
         decl: (old.decl && Object.keys(old.decl).length) ? old.decl : (p.decl || {}),
         scheme: p.scheme || old.scheme,
+        ref: palRefOk(p.ref, p.scheme) ? p.ref : (palRefOk(old.ref, old.scheme || p.scheme) ? old.ref : (p.ref || '')),
         ai: old.ai || p.ai
       });
     });
@@ -7829,7 +7896,7 @@ function queueDvPal(p) {
 }
 function palPersist(p, silent) {
   return dvPushPal(p).then(function (id) {
-    if (id) { p._dvId = id; p._live = true; save(); }
+    if (id) { p._dvId = id; p._live = true; save(); try { render(); } catch (eR) {} }
     return id;
   }).catch(function (e) {
     console.warn(e);
@@ -7957,6 +8024,68 @@ function persistFundingSummary(a) {
     try { save(); } catch (e0) {}
   }).catch(function (e) { console.warn('aisummary', e); });
 }
+function palRefScheme(scheme) {
+  var key = String(scheme || '').toUpperCase();
+  if (key === 'BIM' || key === 'BIMT') return 'BIM';
+  if (key) return 'ACT';
+  return '';
+}
+function palRefOk(ref, scheme) {
+  var s = String(ref || '').trim().toUpperCase();
+  if (!/^PAL-(BIM|ACT)-\d{4}$/.test(s)) return false;
+  var want = palRefScheme(scheme);
+  return !want || s.indexOf('PAL-' + want + '-') === 0;
+}
+function nextPalSeq() {
+  var max = 440;
+  var take = function (ref) {
+    var m = String(ref || '').match(/(\d{4})$/);
+    if (m) max = Math.max(max, parseInt(m[1], 10));
+  };
+  (S.pal || []).forEach(function (row) { take(row && (row.code || row.ref)); });
+  (S.palApps || []).forEach(function (row) { take(row && row.ref); });
+  S.seq = S.seq || {};
+  S.seq.pal = Math.max(S.seq.pal || 0, max) + 1;
+  return S.seq.pal;
+}
+function ensurePalRef(p) {
+  if (!p) return '';
+  var want = palRefScheme(p.scheme);
+  var cur = String(p.ref || '').trim().toUpperCase();
+  if (want && palRefOk(cur, want)) { p.ref = cur; return p.ref; }
+  if (!want) {
+    if (palRefOk(cur)) p.ref = cur;
+    return p.ref || '';
+  }
+  var kept = cur.match(/^PAL-(?:BIM|ACT)-(\d{4})$/);
+  var num = kept ? kept[1] : String(nextPalSeq()).padStart(4, '0');
+  var next = 'PAL-' + want + '-' + num;
+  if (p.ref !== next) p._refSent = false;
+  p.ref = next;
+  return p.ref;
+}
+function repairPalRefs() {
+  var bad = (S.palApps || []).filter(function (p) { return p && p._dvId && palRefScheme(p.scheme) && !palRefOk(p.ref, p.scheme) && !p._refSent; });
+  bad.forEach(function (p) {
+    ensurePalRef(p);
+    p._refSent = true;
+    dvWrite('PATCH', 'cicapos_palapplications', p._dvId, { cicapos_name: p.ref }).then(function () {
+      try { save(); render(); } catch (eR) {}
+    }).catch(function (e) { console.warn('pal ref', e); });
+  });
+  if (bad.length) { try { save(); } catch (eS) {} }
+}
+async function dvPalName(id) {
+  try {
+    const token = await dvToken();
+    const headers = { Accept: 'application/json', 'OData-MaxVersion': '4.0', 'OData-Version': '4.0' };
+    if (token) headers['__RequestVerificationToken'] = token;
+    const got = await fetch('/_api/cicapos_palapplications(' + id + ')?$select=cicapos_name', { headers: headers, credentials: 'same-origin' });
+    if (!got.ok) return '';
+    const row = await got.json();
+    return (row && row.cicapos_name) || '';
+  } catch (eName) { return ''; }
+}
 async function dvPushPal(p) {
   if (!dvCanWrite()) throw new Error('this page is not connected to D365');
   const who = await dvPortalAccount();
@@ -7965,6 +8094,9 @@ async function dvPushPal(p) {
   try { schemes = await dvSchemeMap(); } catch (eSch) { schemes = {}; }
   const sid = dvSchemeId(schemes, p.scheme);
   const submitted = /submitted|assigned|review|approved|reject/i.test(p.status || '');
+  const serverName = p._dvId ? await dvPalName(p._dvId) : '';
+  if (palRefOk(serverName, p.scheme)) p.ref = String(serverName).trim().toUpperCase();
+  else ensurePalRef(p);
   const body = {
     cicapos_productname: p.name || p.ref || 'PAL application',
     cicapos_kind: /change|delist/i.test(p.kind || '') ? 542400001 : 542400000,
@@ -7972,6 +8104,7 @@ async function dvPushPal(p) {
     cicapos_note: palNoteBody(p) || ((/delist/i.test(p.kind || '') ? 'Delisting request. ' : '') + (p.note || '')),
     cicapos_status: submitted ? 542400001 : 542400000
   };
+  if (p.ref && String(serverName || '').trim().toUpperCase() !== String(p.ref).toUpperCase()) body.cicapos_name = p.ref;
   if (sid) body['cicapos_schemeid@odata.bind'] = '/cicapos_fundingschemes(' + sid + ')';
   if (p._dvId) {
     await dvWrite('PATCH', 'cicapos_palapplications', p._dvId, body);
@@ -7983,16 +8116,9 @@ async function dvPushPal(p) {
   if (!id) throw new Error('D365 did not return a PAL application id');
   p._dvId = id;
   p._localId = p.id;
-  try {
-    const token = await dvToken();
-    const headers = { Accept: 'application/json', 'OData-MaxVersion': '4.0', 'OData-Version': '4.0' };
-    if (token) headers['__RequestVerificationToken'] = token;
-    const got = await fetch('/_api/cicapos_palapplications(' + id + ')?$select=cicapos_name', { headers: headers, credentials: 'same-origin' });
-    if (got.ok) {
-      const row = await got.json();
-      if (row && row.cicapos_name) p.ref = row.cicapos_name;
-    }
-  } catch (eName) { console.warn('pal name', eName); }
+  const assigned = await dvPalName(id);
+  if (palRefOk(assigned, p.scheme)) p.ref = String(assigned).trim().toUpperCase();
+  else if (p.ref) await dvWrite('PATCH', 'cicapos_palapplications', id, { cicapos_name: p.ref });
   p.id = id;
   return id;
 }
@@ -8192,7 +8318,7 @@ async function portalHydratePal(opts) {
   try {
     const [rows, reqs, schemeRows] = await Promise.all([
       portalRows('/_api/cicapos_preapprovedproducts?$select=cicapos_preapprovedproductid,cicapos_name,cicapos_code,cicapos_status,cicapos_unitprice,cicapos_origin,cicapos_listedon,_cicapos_schemeid_value,_cicapos_vendorid_value&$top=500'),
-      portalRows('/_api/cicapos_palapplications?$select=cicapos_palapplicationid,cicapos_name,cicapos_productname,cicapos_status,cicapos_kind,cicapos_proposedprice,cicapos_note,cicapos_submittedon,createdon,_cicapos_applicantid_value,_cicapos_schemeid_value&$orderby=createdon desc&$top=200'),
+      portalRows('/_api/cicapos_palapplications?$select=cicapos_palapplicationid,cicapos_name,cicapos_productname,cicapos_status,cicapos_kind,cicapos_proposedprice,cicapos_note,cicapos_submittedon,_cicapos_applicantid_value,_cicapos_schemeid_value&$orderby=cicapos_submittedon desc&$top=200'),
       portalRows('/_api/cicapos_fundingschemes?$select=cicapos_fundingschemeid,cicapos_code,cicapos_name&$top=50')
     ]);
     if (opts.requests && !Array.isArray(reqs)) return false;
@@ -8213,7 +8339,7 @@ async function portalHydratePal(opts) {
     const palApps = (reqs || []).map(r => {
       const applicantName = r['_cicapos_applicantid_value@OData.Community.Display.V1.FormattedValue'] || '';
       return {
-        id: r.cicapos_palapplicationid, ref: r.cicapos_name || '', companyId: dvCompanyKey(r._cicapos_applicantid_value, applicantName) || r._cicapos_applicantid_value,
+        id: r.cicapos_palapplicationid, ref: r.cicapos_name || '', _dvId: r.cicapos_palapplicationid, companyId: dvCompanyKey(r._cicapos_applicantid_value, applicantName) || r._cicapos_applicantid_value,
         name: r.cicapos_productname || r.cicapos_name || '', scheme: palCatFromNote(r.cicapos_note, schemes[r._cicapos_schemeid_value] || r['_cicapos_schemeid_value@OData.Community.Display.V1.FormattedValue'] || ''),
         price: r.cicapos_proposedprice == null ? null : +r.cicapos_proposedprice,
         status: r['cicapos_status@OData.Community.Display.V1.FormattedValue'] || DV_PAL_ST[dvOpt(r, 'cicapos_status')] || '',
@@ -8224,6 +8350,7 @@ async function portalHydratePal(opts) {
     });
     if (!Array.isArray(rows) && !Array.isArray(reqs)) return false;
     dvApplyPalLive(pal, Array.isArray(reqs) ? palApps : null);
+    try { repairPalRefs(); } catch (eRef) {}
     try { save(); } catch (eSave) {}
     return true;
   } catch (e) {
@@ -8235,9 +8362,9 @@ async function portalHydrateInternal() {
   if (dvAvailable() || !dvCanWrite()) return false;
   if (UI.portalAppsLoaded) return true;
   try {
-    var simple = '/_api/cicapos_fundingapplications?$select=cicapos_fundingapplicationid,cicapos_name,cicapos_status,cicapos_submittedon,cicapos_amountapplied,cicapos_projectname,createdon&$orderby=createdon desc&$top=200';
-    var full = '/_api/cicapos_fundingapplications?$select=cicapos_fundingapplicationid,cicapos_name,cicapos_status,cicapos_submittedon,cicapos_amountapplied,cicapos_projectname,cicapos_aisummary,createdon,_cicapos_casehandlerid_value,_cicapos_applicantid_value&$orderby=createdon desc&$top=200';
-    var apps = await portalRows(full);
+    var simple = '/_api/cicapos_fundingapplications?$select=cicapos_fundingapplicationid,cicapos_name,cicapos_status,cicapos_submittedon,cicapos_amountapplied,cicapos_projectname,cicapos_aisummary&$orderby=cicapos_submittedon desc&$top=200';
+    var full = '/_api/cicapos_fundingapplications?$select=cicapos_fundingapplicationid,cicapos_name,cicapos_status,cicapos_submittedon,cicapos_amountapplied,cicapos_projectname,cicapos_aisummary,_cicapos_applicantid_value,_cicapos_casehandlerid_value&$orderby=cicapos_submittedon desc&$top=200';
+    var apps = await portalRows(full), handlerKnown = !!apps;
     if (!apps) apps = await portalRows(simple);
     if (!apps) return false;
     var itemRows = await portalRows('/_api/cicapos_fundingitems?$select=cicapos_name,cicapos_unitprice,cicapos_quantity,_cicapos_fundingapplicationid_value,_cicapos_schemeid_value&$top=500') || [];
@@ -8255,7 +8382,7 @@ async function portalHydrateInternal() {
     apps.forEach(function (a) {
       var ref = a.cicapos_name || '';
       var id = a.cicapos_fundingapplicationid;
-      var existing = (S.apps || []).find(function (x) { return x._dvId === id || x.ref === ref || x.id === id; });
+      var existing = (S.apps || []).find(function (x) { return x._dvId === id || x.id === id; }) || (ref ? (S.apps || []).find(function (x) { return !x._dvId && x.ref === ref; }) : null);
       if (existing) {
         existing._dvId = id;
         existing._live = true;
@@ -8265,8 +8392,7 @@ async function portalHydrateInternal() {
         if (a.cicapos_submittedon || a.createdon) existing.submittedOn = a.cicapos_submittedon || a.createdon;
         var stUp = DV_APP_ST[dvOpt(a, 'cicapos_status')] || dvFmt(a, 'cicapos_status');
         if (stUp) existing.status = stUp;
-        var ofc = a['_cicapos_casehandlerid_value@OData.Community.Display.V1.FormattedValue'] || existing.officer || '';
-        if (ofc) existing.officer = ofc;
+        if (handlerKnown) existing.officer = a['_cicapos_casehandlerid_value@OData.Community.Display.V1.FormattedValue'] || '';
         if (a.cicapos_aisummary && (isPlaceholderAiSummary(existing.ai && existing.ai.summary) || !(existing.ai && existing.ai.officerSummary))) {
           var kept = aiFromStored(parseStoredAiSummary(a.cicapos_aisummary));
           if (kept && (kept.summary || kept.officerSummary) && !isPlaceholderAiSummary(kept.summary)) {
@@ -8279,8 +8405,7 @@ async function portalHydrateInternal() {
       if (!ref) ref = String(a.cicapos_projectname || 'Application').trim() || ('CITF-' + String(id).slice(0, 8));
       var st = DV_APP_ST[dvOpt(a, 'cicapos_status')] || dvFmt(a, 'cicapos_status') || 'Submitted';
       if (st === 'Withdrawn') return;
-      var officer = a['_cicapos_casehandlerid_value@OData.Community.Display.V1.FormattedValue'] || '';
-      if (!officer && typeof internalOfficerName === 'function') officer = internalOfficerName() || '';
+      var officer = handlerKnown ? (a['_cicapos_casehandlerid_value@OData.Community.Display.V1.FormattedValue'] || '') : '';
       var coId = a._cicapos_applicantid_value || ('live-' + id);
       var coName = a['_cicapos_applicantid_value@OData.Community.Display.V1.FormattedValue'] || '';
       if (!coName && who.accountId && String(coId).toLowerCase() === String(who.accountId).toLowerCase()) coName = who.accountName || '';
@@ -8327,7 +8452,6 @@ async function portalSyncSubmitted() {
   return wrote || added;
 }
 
-/* Internal user view — funding officer workspace, not the CRM operations dashboard. */
 (function () {
   var css = document.createElement('style');
   css.textContent = '#app .internal-head{background:#085669;color:#fff;border-bottom:4px solid #109B9D}#app .internal-head .in{max-width:1200px;margin:0 auto;min-height:92px;padding:20px 24px;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}#app .internal-head .logo b{display:block;font-size:24px;line-height:1.25}#app .internal-head .logo small{display:block;color:#CFE9E6;font-size:14px;line-height:1.5;margin-top:4px}#app .internal-head .p-nav a{color:#fff;text-decoration:none;padding:8px 0;border-bottom:3px solid transparent;font-size:16px}#app .internal-head .p-nav a.on{font-weight:600;border-bottom-color:#CFE9E6}#app .internal-main{max-width:1280px;gap:20px}#app .internal-main h1{font-size:28px;line-height:1.25;font-weight:700;color:#085669}#app .internal-main h2{font-size:20px;color:#085669}#app .internal-eyebrow{font-size:12px;letter-spacing:.08em;color:var(--muted);margin:0 0 6px;font-weight:600}#app .internal-filters{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:20px}#app .internal-money{white-space:nowrap}#app .internal-empty{padding:32px 16px;text-align:center}#app .internal-main .tbl th{background:#CFE9E6;color:#085669}#app .internal-main .tbl td span,#app .internal-main .tbl td small{color:var(--muted);font-weight:400}#app .internal-detail-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}#app .internal-content,#app .internal-side{display:flex;flex-direction:column;gap:20px;min-width:0}#app .internal-ai{border-top:4px solid #007971}#app .internal-summary{font-size:16px;margin:0}#app .internal-ai-footer{border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--muted)}#app .internal-facts{display:flex;flex-direction:column;gap:5px}#app .internal-facts>span:nth-child(odd){color:var(--muted);font-size:13px;margin-top:9px}#app .internal-item{border:1px solid var(--line);border-radius:6px;padding:16px}#app .internal-item summary{cursor:pointer;font-weight:600}#app .internal-item summary span{color:#085669}#app .internal-history{padding-left:20px;margin:0}#app .internal-history li{padding:0 0 16px}#app .internal-history small{color:var(--muted)}#app .internal-main .row>*{width:auto!important;max-width:none!important;flex-shrink:1;padding-left:0;padding-right:0}#app .internal-list-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:nowrap}#app .internal-list-head>div{min-width:0;flex:1 1 auto}#app .internal-list-head>.pill{flex:0 0 auto;width:auto!important;align-self:flex-start}#app .internal-head .p-nav .who{color:#CFE9E6;font-size:16px}#app .chat-workspace{display:grid;grid-template-columns:280px minmax(0,1fr);background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;min-height:620px}#app .chat-sidebar{background:#f5f8f8;border-right:1px solid var(--line);padding:16px;min-width:0}#app .chat-sidebar-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}#app .chat-sidebar-heading h2{font-size:18px;margin:0}#app .chat-tabs{display:flex;flex-direction:column;gap:8px}#app .chat-tab{display:flex;flex-direction:column;gap:7px;padding:15px;text-align:left;font:inherit;background:transparent;border:1px solid transparent;border-radius:7px;cursor:pointer;min-width:0;color:inherit}#app .chat-tab[aria-selected=true]{background:#CFE9E6;border-color:#007971}#app .chat-tab-title{font-weight:600}#app .chat-preview{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--muted)}#app .chat-tab-status{font-size:12px;color:#085669}#app .chat-panel{min-width:0;display:flex;flex-direction:column}#app .chat-heading{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;flex-wrap:wrap;gap:12px}#app .chat-heading>div{flex:1}#app .chat-log{padding:24px;display:flex;flex-direction:column;gap:20px;max-height:520px;min-height:240px;overflow-y:auto;background:#fafbfc}#app .chat-bubble{padding:16px 18px;border-radius:12px;max-width:88%;background:#fff;border:1px solid var(--line)}#app .chat-outgoing{align-self:flex-end;background:#CFE9E6;border-color:#CFE9E6}#app .chat-incoming{align-self:flex-start}#app .chat-message-meta{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted)}#app .chat-bubble p{white-space:pre-wrap;line-height:1.6;margin:10px 0 0}#app .chat-request{margin-top:12px;padding:12px;background:#ffffffb3;border-radius:6px}#app .chat-composer{padding:20px 24px;display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);margin-top:auto}#app .chat-composer>label{font-weight:600}#app .chat-composer textarea{width:100%;font:inherit;padding:12px;border:1px solid var(--field);border-radius:6px;resize:vertical}#app .chat-composer summary{cursor:pointer;color:#085669}#app .chat-empty{padding:60px 30px;text-align:center;margin:auto}#app .chat-empty h2{color:#085669}@media(max-width:900px){#app .internal-detail-grid,#app .internal-filters{grid-template-columns:1fr}#app .chat-workspace{grid-template-columns:220px minmax(0,1fr)}}@media(max-width:600px){#app .internal-list-head{flex-wrap:wrap}#app .chat-workspace{grid-template-columns:1fr}}';
@@ -8363,6 +8487,7 @@ function internalPortalSubmission(a) {
 function internalOfficerMatch(a, name) {
   if (!a) return false;
   if (a.status === 'Withdrawn') return false;
+  if (UI.portalAppsLoaded && a._demo && !a._dvId && !a._live) return false;
   if (!(a._live || a._dvId) && preSubmit(a)) return false;
   if (internalSeesAll()) return true;
   var officer = String(a.officer || '').trim();
@@ -8399,24 +8524,64 @@ function internalOwned(id) { return internalAssigned().find(function (a) { retur
 function internalShell(body) {
   var name = internalOfficerName();
   var account = name ? '<span class="who">| ' + esc(name) + '</span><a href="/flow/#/p/home" data-act="internalSignOut">Sign out</a>' : '';
-  return '<header class="p-head internal-head"><div class="in"><div class="logo"><div><b>CITF portal</b><small>Internal workspace · Funding applications</small></div></div><nav class="p-nav" aria-label="Internal navigation"><a href="#/p/internal" class="on">My Assigned Applications</a>' + account + '</nav></div></header><main class="p-main internal-main">' + body + '</main>';
+  var palOnly = internalIsPalOfficer() && !internalSeesAll(), both = internalSeesAll();
+  var sub = palOnly ? 'Pre-approved List' : both ? 'Funding and Pre-approved List' : 'Funding applications';
+  var nav = palOnly ? 'PAL applications' : both ? 'Applications' : 'My Assigned Applications';
+  return '<header class="p-head internal-head"><div class="in"><div class="logo"><div><b>CITF portal</b><small>Internal workspace · ' + sub + '</small></div></div><nav class="p-nav" aria-label="Internal navigation"><a href="#/p/internal" class="on">' + nav + '</a>' + account + '</nav></div></header><main class="p-main internal-main">' + body + '</main>';
 }
 function internalSignIn() {
   return internalShell('<div><p class="internal-eyebrow">FUNDING APPLICATIONS</p><h1>Sign in</h1><p class="sub">Sign in with your officer account. Applications assigned to that account open after sign-in.</p></div><form class="card" data-form style="max-width:560px">' + (UI.internalLoginErr ? '<div class="note err">' + esc(UI.internalLoginErr) + '</div>' : '') + '<div class="f"><label for="internal-email">Email</label><input id="internal-email" name="email" type="email" value="' + esc(UI.internalLoginEmail || '') + '"></div><div class="f"><label for="internal-password">Password</label><input id="internal-password" name="password" type="password" value=""></div><div class="row"><button class="btn pri" type="button" data-act="internalSignIn">Sign in</button></div></form>');
+}
+function palCaseRef(p) { var ref = String(p && p.ref || '').trim(); return ref && ref !== 'PAL' ? ref : '—'; }
+function internalIsPalOfficer() { return /PAL Application/i.test(String(UI.d365User || '') + ' ' + String(UI.internalOfficer || '')); }
+function internalPalApps() { return (S.palApps || []).filter(function (p) { return p && p.status && p.status !== 'Draft' && p.status !== 'Withdrawn' && !(UI.palAppsLive && p._demo && !p._dvId && !p._live); }); }
+function ensureInternalPal() {
+  if (typeof portalHydratePal !== 'function' || UI.palAppsLive || UI._palHydrating || (UI._palHydrateTries || 0) > 3) return;
+  if (typeof dvCanWrite === 'function' && !dvCanWrite()) return;
+  UI._palHydrateTries = (UI._palHydrateTries || 0) + 1; UI._palHydrating = true;
+  Promise.resolve(portalHydratePal({force:true, requests:true})).then(function () { UI._palHydrating = false; render(); }).catch(function () { UI._palHydrating = false; });
+}
+function internalPalTable() {
+  try { ensureInternalPal(); } catch (e) {}
+  var rows = internalPalApps(), body = rows.map(function (p) {
+    var href = '#/p/internal/pal/' + p.id, co = (company(p.companyId) || {}).nameEn || '';
+    return '<tr><td><a href="' + href + '"><b>' + esc(palCaseRef(p)) + '</b></a><br><span>' + esc(co) + '</span></td><td>' + esc(p.kind || 'New listing') + '<br><small>' + esc(p.name || '') + '</small></td><td class="internal-money">' + money(p.price) + '</td><td>' + pill(p.status) + '</td><td>' + (p.submittedOn ? fmtD(p.submittedOn) : '') + '</td><td><a class="btn sm" href="' + href + '">View details</a></td></tr>';
+  }).join('');
+  return '<div class="card"><div class="row between"><h2>PAL applications</h2><span class="pill info">' + rows.length + '</span></div>' + (UI._palHydrating ? '<p class="hint">Loading PAL applications from Dataverse…</p>' : '') + '<div class="scroll"><table class="tbl"><thead><tr><th>Application / vendor</th><th>Type / item</th><th>Proposed price</th><th>Status</th><th>Submitted</th><th></th></tr></thead><tbody>' + (body || '<tr><td colspan="6">No PAL applications yet.</td></tr>') + '</tbody></table></div></div>';
+}
+function internalPalSummary(p) {
+  try { palApplyStoredAi(p); } catch (e0) {}
+  var hasItems = p.items && p.items.length;
+  if (hasItems) { try { ensurePalAiSummary(p); } catch (e1) {} }
+  var officer = hasItems && p.ai && typeof isDetailedPalSummary === 'function' && isDetailedPalSummary(p.ai.officerSummary) ? p.ai.officerSummary : '';
+  if (!officer) { try { officer = palAnalysisFromForm(p); } catch (e2) { officer = ''; } }
+  if (!officer) return '';
+  var body = typeof renderAiSummary === 'function' ? renderAiSummary(officer, [], null, { palDoc: true }) : '';
+  if (!body) body = '<p style="white-space:pre-wrap">' + esc(officer) + '</p>';
+  return '<section class="card internal-ai"><div class="row between"><h2>AI submission summary</h2><span class="pill info">PAL Analysis Template v2</span></div><p class="hint">Facts taken from the application. A blank field is not a compliance error. AI has not made a decision.</p>' + body + '</section>';
+}
+function internalPalDetail(id) {
+  var p = (S.palApps || []).find(function (x) { return x && (x.id === id || x._dvId === id); });
+  if (!p) return internalShell('<a href="#/p/internal">Back</a><div class="card"><h1>PAL application unavailable</h1></div>');
+  var co = (company(p.companyId) || {}).nameEn || '';
+  var note = String(typeof stripPalAiNote === 'function' ? stripPalAiNote(p.note || '') : (p.note || '')).replace(/\[PALCAT:[A-Z0-9]+\]\s*/ig, '').trim();
+  var body = internalPalSummary(p) + ((p.items && p.items.length) ? palReqBody(p) : '<div class="card"><h2>' + esc(p.name || '') + '</h2><p>' + esc(note) + '</p></div>');
+  return internalShell('<a href="#/p/internal">Back</a><div class="row between"><div><p class="internal-eyebrow">PAL APPLICATION</p><h1>' + esc(palCaseRef(p)) + '</h1><p class="sub">' + esc(p.kind || '') + ' · ' + esc(p.name || '') + ' · ' + esc(co) + '</p></div>' + pill(p.status) + '</div>' + body);
 }
 function internalList() {
   var name = internalOfficerName();
   if (!name) return internalSignIn();
   var officer = Object.values(PORTAL_OFFICER_ACCOUNTS).find(function (user) { return user.split(' (')[0] === name; });
-  var destination = portalOfficerRoute(officer || '');
+  var destination = portalOfficerRoute(officer || UI.d365User || '');
   if (destination !== '#/p/internal') { go(destination); return ''; }
+  if (internalIsPalOfficer() && !internalSeesAll()) return internalShell('<div class="internal-list-head"><div><p class="internal-eyebrow">PRE-APPROVED LIST</p><h1>PAL applications</h1><p class="sub">Welcome, ' + esc(name) + '. Submitted listings and change requests.</p></div></div>' + internalPalTable());
   try { ensureInternalApps(); } catch (eHyd) {}
   var assigned = internalAssigned(), query = String(UI.internalQuery || '').toLowerCase(), status = UI.internalStatus || '';
   var loading = UI._internalHydrating && !assigned.some(function (a) { return a._live || a._dvId; });
   var rows = assigned.filter(function (a) { var co = company(a.companyId) || {}; return (!status || a.status === status) && [a.ref, co.nameEn, a.project, (a.schemes || []).join(' ')].join(' ').toLowerCase().indexOf(query) !== -1; });
   var statuses = [...new Set(assigned.map(function (a) { return a.status; }))].sort();
   var allQ = internalSeesAll();
-  return internalShell('<div class="internal-list-head"><div><p class="internal-eyebrow">FUNDING APPLICATIONS</p><h1>' + (allQ ? 'All applications' : 'My Assigned Applications') + '</h1><p class="sub">Welcome, ' + esc(name) + '. ' + (allQ ? 'You can see every submitted application.' : 'This queue is cases assigned to you, and cases not yet assigned.') + '</p>' + (loading ? '<p class="hint">Loading submitted applications from Dataverse…</p>' : '') + '</div><span class="pill info">' + assigned.length + (allQ ? ' applications' : ' in your queue') + '</span></div><div class="card"><div class="internal-filters"><div class="f"><label for="internal-search">Search applications</label><input id="internal-search" value="' + esc(UI.internalQuery || '') + '" placeholder="Application reference, applicant or project" type="search"></div><div class="f"><label for="internal-status">Status</label><select id="internal-status" data-act="internalStatus"><option value="">All statuses</option>' + statuses.map(function (s) { return '<option value="' + esc(s) + '"' + (s === status ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></div></div><div class="row between"><span class="hint" role="status">Showing ' + rows.length + ' of ' + assigned.length + ' applications</span>' + (query || status ? '<button class="btn sm ghost" type="button" data-act="internalClear">Clear filters</button>' : '') + '</div><div class="scroll"><table class="tbl"><thead><tr><th>Application / applicant</th><th>Scheme / project</th><th>Amount applied</th><th>Status</th><th>Submitted</th><th></th></tr></thead><tbody>' + (rows.map(function (a) { var href = '#/p/internal/' + a.id; return '<tr><td><a href="' + href + '"><b>' + esc(a.ref) + '</b></a><br><span>' + esc((company(a.companyId) || {}).nameEn) + '</span></td><td>' + esc((a.schemes || []).join(', ')) + '<br><small>' + esc(a.project || 'Not provided') + '</small></td><td class="internal-money">' + money(appAmt(a)) + '</td><td>' + pill(a.status) + '</td><td>' + (a.submittedOn ? fmtD(a.submittedOn) : 'Not submitted') + '</td><td><a class="btn sm" href="' + href + '" aria-label="View application ' + esc(a.ref) + '">View details</a></td></tr>'; }).join('') || '<tr><td colspan="6"><div class="internal-empty"><h3>' + (assigned.length ? 'No matching applications' : 'No applications yet') + '</h3><p>' + (assigned.length ? 'Try a different search or clear the status filter.' : 'Submitted applications will appear here.') + '</p></div></td></tr>') + '</tbody></table></div></div>');
+  return internalShell('<div class="internal-list-head"><div><p class="internal-eyebrow">FUNDING APPLICATIONS</p><h1>' + (allQ ? 'All applications' : 'My Assigned Applications') + '</h1><p class="sub">Welcome, ' + esc(name) + '. ' + (allQ ? 'You can see every submitted application.' : 'This queue is cases assigned to you, and cases not yet assigned.') + '</p>' + (loading ? '<p class="hint">Loading submitted applications from Dataverse…</p>' : '') + '</div><span class="pill info">' + assigned.length + (allQ ? ' applications' : ' in your queue') + '</span></div><div class="card"><div class="internal-filters"><div class="f"><label for="internal-search">Search applications</label><input id="internal-search" value="' + esc(UI.internalQuery || '') + '" placeholder="Application reference, applicant or project" type="search"></div><div class="f"><label for="internal-status">Status</label><select id="internal-status" data-act="internalStatus"><option value="">All statuses</option>' + statuses.map(function (s) { return '<option value="' + esc(s) + '"' + (s === status ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></div></div><div class="row between"><span class="hint" role="status">Showing ' + rows.length + ' of ' + assigned.length + ' applications</span>' + (query || status ? '<button class="btn sm ghost" type="button" data-act="internalClear">Clear filters</button>' : '') + '</div><div class="scroll"><table class="tbl"><thead><tr><th>Application / applicant</th><th>Scheme / project</th><th>Amount applied</th><th>Status</th><th>Submitted</th><th></th></tr></thead><tbody>' + (rows.map(function (a) { var href = '#/p/internal/' + a.id; return '<tr><td><a href="' + href + '"><b>' + esc(a.ref) + '</b></a><br><span>' + esc((company(a.companyId) || {}).nameEn) + '</span></td><td>' + esc((a.schemes || []).join(', ')) + '<br><small>' + esc(a.project || 'Not provided') + '</small></td><td class="internal-money">' + money(appAmt(a)) + '</td><td>' + pill(a.status) + '</td><td>' + (a.submittedOn ? fmtD(a.submittedOn) : 'Not submitted') + '</td><td><a class="btn sm" href="' + href + '" aria-label="View application ' + esc(a.ref) + '">View details</a></td></tr>'; }).join('') || '<tr><td colspan="6"><div class="internal-empty"><h3>' + (assigned.length ? 'No matching applications' : 'No applications yet') + '</h3><p>' + (assigned.length ? 'Try a different search or clear the status filter.' : 'Submitted applications will appear here.') + '</p></div></td></tr>') + '</tbody></table></div></div>' + (internalSeesAll() ? internalPalTable() : ''));
 }
 function internalSummary(a) {
   var storedAi = parseStoredAiSummary(a.ai && (typeof a.ai.summary === 'string' && a.ai.summary.charAt(0) === '{' ? a.ai.summary : ''));
@@ -8660,7 +8825,7 @@ function applicantChat(a) {
   return '<div class="chat-workspace"><aside class="chat-sidebar"><div class="chat-sidebar-heading"><h2>Conversations</h2></div><div class="chat-tabs" role="tablist" aria-label="Application conversations">' + tabs + '</div></aside><section class="chat-panel">' + panel + '</section></div>';
 }
 var INTERNAL_PORTAL_RENDER = renderPortal;
-renderPortal = function (r) { if (r.parts[0] === 'internal') return r.parts[1] ? internalDetail(r.parts[1], r.parts[2]) : internalList(); if (r.parts[0] === 'notifications') return vNotifications(); return INTERNAL_PORTAL_RENDER(r); };
+renderPortal = function (r) { if (r.parts[0] === 'internal') { if (r.parts[1] === 'pal') return internalPalDetail(r.parts[2]); return r.parts[1] ? internalDetail(r.parts[1], r.parts[2]) : internalList(); } if (r.parts[0] === 'notifications') return vNotifications(); return INTERNAL_PORTAL_RENDER(r); };
 Object.assign(A, {
   internalStatus: function (el) { UI.internalStatus = el.value; render(); },
   internalClear: function () { UI.internalQuery = ''; UI.internalStatus = ''; render(); },
@@ -8834,7 +8999,6 @@ document.addEventListener('change', function (e) {
   if (!a) return;
   modal(internalRequestForm(a, collectInternalRequest(e.target)), true);
 });
-/* Portal shell: CITF bar, dashboard home, notifications inside Messages. */
 function companyInitials(c) {
   const words = String(c && c.nameEn || 'Co').replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(w => w && !/^(limited|ltd|company|co|the|and|of)$/i.test(w));
   return (((words[0] || 'C')[0]) + ((words[1] || '')[0] || '')).toUpperCase();
@@ -9011,7 +9175,7 @@ document.addEventListener('click', e => {
 const RENDER_WITHOUT_DASH = render;
 render = function () {
   const r = route();
-  if (r.area === 'd' && (!r.parts[0] || r.parts[0] === 'dash')) {
+  if ((r.area === 'd' && (!r.parts[0] || r.parts[0] === 'dash')) || (r.parts[0] === 'palreq' && internalIsPalOfficer())) {
     CUR = '#/p/internal';
     try { history.replaceState(null, '', CUR); } catch (e) {}
   }
@@ -9077,7 +9241,7 @@ function palGateCard() {
   return `<div class="card pal-gate"><h2>Company registration required</h2><p>A vendor must already be registered in the Company Portal and have a CompanyID before using the Pre-approved List.</p><p>${esc(g.why || '')}</p><a class="btn pri" href="#/p/company">Go to My Company</a></div>`;
 }
 function palExtractValues(p, it, type) {
-  const sample = (typeof PAL_SAMPLE !== 'undefined' && PAL_SAMPLE[palCat(p.scheme).kind]) || {};
+  const sample = (typeof PAL_SAMPLE !== 'undefined' && PAL_SAMPLE[palUiKind(p.scheme)]) || {};
   const co = myCo() || {nameEn:'', contact:{name:'', phone:'', email:''}};
   if (type === 'Catalogue') return {name: it.name || sample.name || '', functions: sample.functions || '', mf: sample.mf || ''};
   if (type === 'Specification') return {spec: sample.spec || '', model: it.model || sample.model || '', version: sample.version || ''};
@@ -9097,7 +9261,8 @@ function palStartChange(listed) {
   if (!ready.ok) { toast(ready.why, true); closeModal(); go('#/p/pal'); return; }
   const it = {id:uid('pi'), name:listed.name, model:listed.model || '', version:'', spec:listed.spec || '', mf:'', supplier:myCo().nameEn, origin:listed.origin || 'Hong Kong', local:'No', price:listed.price, unit:'per set', functions:'', innovation:'', merits:'', awards:'', files:{}, obj:[], jobs:[], hist:listed.price ? [{date:String(listed.listedOn || '').slice(0, 10), price:listed.price, note:'Approved list price'}] : []};
   S.seq = S.seq || {};
-  const draft = {id:uid('pp'), ref:'PAL-2027-00' + (S.seq.pal = (S.seq.pal || 88) + 1), companyId:myCo().id, scheme:listed.scheme || 'ACT', items:[it], decl:{}, status:'Draft', kind:'Change request', palId:listed.id, listedCode:listed.code, name:listed.name, price:listed.price, submittedOn:now().toISOString(), edited:now().toISOString(), history:[{on:now().toISOString(), status:'Draft', what:'Change request started from listed item ' + listed.code + '. The listing stays unchanged until CIC approves.', by:me().name}]};
+  const draft = {id:uid('pp'), ref:'', companyId:myCo().id, scheme:listed.scheme || 'ACT', items:[it], decl:{}, status:'Draft', kind:'Change request', palId:listed.id, listedCode:listed.code, name:listed.name, price:listed.price, submittedOn:now().toISOString(), edited:now().toISOString(), history:[{on:now().toISOString(), status:'Draft', what:'Change request started from listed item ' + listed.code + '. The listing stays unchanged until CIC approves.', by:me().name}]};
+  ensurePalRef(draft);
   S.palApps = S.palApps || [];
   S.palApps.push(draft); save(); closeModal(); go('#/p/palapp/' + draft.id + '/i-' + it.id); toast('Editing a change request from ' + listed.code + '. The listed product is unchanged.');
 }

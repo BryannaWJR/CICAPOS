@@ -18,7 +18,7 @@ function context() {
   return ctx;
 }
 for (const [email, name, route] of [
-  ['kelly.lau@cic.example.com', 'Kelly Lau', '#/d/palreq'],
+  ['kelly.lau@cic.example.com', 'Kelly Lau', '#/p/internal'],
   ['mandy.chan@cic.example.com', 'Mandy Chan', '#/p/internal'],
   ['tony.lee@cic.example.com', 'Tony Lee', '#/p/internal'],
   ['jason.ng@cic.example.com', 'Jason Ng', '#/p/internal'],
@@ -43,9 +43,9 @@ for (const [email, password] of [['kelly.lau@cic.example.com', 'bad'], ['kelly.l
   assert.match(ctx.UI.internalLoginErr, /not recognised/);
 }
 const ctx = context();
-ctx.UI.d365User = 'Kelly Lau (PAL Application Review Officer)';
-assert.equal(ctx.internalList(), '');
-assert.equal(ctx.destination, '#/d/palreq', 'Old internal URL routes Kelly to PAL');
+assert.equal(ctx.portalOfficerRoute('Kelly Lau (PAL Application Review Officer)'), '#/p/internal');
+assert.ok(html.includes('PRE-APPROVED LIST'));
+assert.ok(html.includes("internalSeesAll() ? internalPalTable()"));
 assert.ok(html.includes('enter(form, portalOfficerRoute(OFFICERS[email]))'));
 assert.ok(html.includes('CUR = portalOfficerRoute(bootName)'));
 console.log('PASS: inline syntax, both login paths, officer routes, invalid credentials, signed-out state, and Kelly internal-route recovery');
