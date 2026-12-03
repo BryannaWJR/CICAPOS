@@ -784,9 +784,7 @@ window.addEventListener('error', function (ev) {
   window.__citfErr = msg;
   try { sessionStorage.setItem('citf-boot-err', msg); } catch (e) {}
 });
-(function () {
-  var KEY = 'cic-apos-proto-v3';
-  var OFFICERS = {
+var PORTAL_OFFICER_ACCOUNTS = {
     'mandy.chan@cic.example.com': 'Mandy Chan (Funding Application Review Officer)',
     'kelly.lau@cic.example.com': 'Kelly Lau (PAL Application Review Officer)',
     'winnie.ho@cic.example.com': 'Winnie Ho (Disbursement Review Officer)',
@@ -796,6 +794,16 @@ window.addEventListener('error', function (ev) {
     'tony.lee@cic.example.com': 'Tony Lee (Funding Application Review Officer)',
     'jason.ng@cic.example.com': 'Jason Ng (Funding Application Review Officer)'
   };
+// Demo personas only; Microsoft/Power Pages authentication remains separate.
+function portalOfficerRoute(user) {
+  if (/PAL Application/.test(user)) return '#/d/palreq';
+  if (/Disbursement/.test(user)) return '#/d/drs';
+  if (/Finance Department/.test(user)) return '#/d/payments';
+  return '#/p/internal';
+}
+(function () {
+  var KEY = 'cic-apos-proto-v3';
+  var OFFICERS = PORTAL_OFFICER_ACCOUNTS;
   var DEMOS = [
     { email: 'carmen.lau@harbourbuild.example.com', pw: 'Passw0rd!', id: 'u-carmen', companyId: 'c1', kind: 'applicant', name: 'Carmen Lau', role: 'Company Admin' },
     { email: 'kenny.wong@harbourbuild.example.com', pw: 'Passw0rd!', id: 'u-kenny', companyId: 'c1', kind: 'applicant', name: 'Kenny Wong', role: 'Company User' },
@@ -858,9 +866,9 @@ window.addEventListener('error', function (ev) {
           window.UI.internalSignedOut = false;
           window.UI.internalLoginErr = '';
           window.UI.err = {};
-          try { go('#/p/internal'); try { sessionStorage.removeItem('citf-boot-once'); } catch (e0) {} return; } catch (eGo) {}
+          try { go(portalOfficerRoute(OFFICERS[email])); try { sessionStorage.removeItem('citf-boot-once'); } catch (e0) {} return; } catch (eGo) {}
         }
-        enter(form, '#/p/internal');
+        enter(form, portalOfficerRoute(OFFICERS[email]));
         return;
       }
       var S = readStore() || {};
@@ -4696,8 +4704,23 @@ function dPayments() { const rows = S.drs.filter(d => d.pay);
     `<div class="u-body">${viewHead('Payment instructions')}${grid('pay', cols, rows, {empty:'No approved DRs yet. Approve a DR to compile its payment instruction.'})}${nb('info', 'Finance signs off the DR approval package (DR form, approval record, letter, bank statement and machine-check results), sends the bank file and imports the paid list. Applicants then get a bulk “Paid” notice.')}</div>`); }
 
 /* ---------- PAL ---------- */
-function dPalReq() { const cols = [{h:'Ref', txt:p => (p.ref || '') + ' ' + (p.name || '') + ' ' + (company(p.companyId).nameEn || ''), v:p => `<a href="#" data-act="palReqOpen" data-id="${p.id}">${p.ref || '–'}</a>`}, {h:'Type', v:p => esc(p.kind || '–')}, {h:'Vendor', v:p => esc(company(p.companyId).nameEn || '–')}, {h:'Item', v:p => esc(p.name || '–')}, {h:'Submitted', v:p => fmtD(p.submittedOn)}, {h:'Status', v:p => dot(p.status)}];
-  return dShell('palreq', C('Run draft purge job', 'purgeRun', {}, {i:'ref'}) + C('Refresh', 'refresh', {}, {i:'ref'}), `<div class="u-body">${viewHead('PAL applications and change requests')}${grid('palreq', cols, S.palApps, {noSel:1, empty:'No PAL applications yet. A portal submission appears here after it is saved to Dataverse.'})}${subgrid('Draft purge log (unsubmitted drafts older than ' + rule('draftMonths') + ' months)', [{h:'Purged', v:x => fmtDT(x.on)}, {h:'Ref', v:x => esc(x.ref)}, {h:'Type', v:x => esc(x.what)}, {h:'Owner', v:x => esc(x.owner)}, {h:'Last edited', v:x => fmtD(x.last)}], S.purgeLog || [])}${nb('info', 'Only the latest submitted version of a request is kept: a resubmission replaces the earlier one. Drafts not submitted within ' + rule('draftMonths') + ' months are purged by a nightly job (period set in Funding Rules).')}</div>`); }
+function ensurePalRequests(force) {
+  if (UI.palRequestsLoading || (!force && UI.palRequestsLoaded)) return;
+  if (!dvAvailable() && !dvCanWrite()) return;
+  UI.palRequestsLoading = true;
+  UI.palRequestsError = '';
+  return Promise.resolve(dvAvailable() ? dvHydrate() : portalHydratePal({force:true, requests:true})).then(function (ok) {
+    UI.palRequestsLoaded = !!ok;
+    if (!ok) UI.palRequestsError = 'PAL cases could not be loaded. Check your Power Pages table permissions and try Refresh.';
+  }).catch(function () {
+    UI.palRequestsError = 'PAL cases could not be loaded. Try Refresh.';
+  }).finally(function () {
+    UI.palRequestsLoading = false;
+    render();
+  });
+}
+function dPalReq() { if (!UI.palRequestsError) ensurePalRequests(); const cols = [{h:'Ref', txt:p => (p.ref || '') + ' ' + (p.name || '') + ' ' + (company(p.companyId).nameEn || ''), v:p => `<a href="#" data-act="palReqOpen" data-id="${p.id}">${p.ref || '–'}</a>`}, {h:'Type', v:p => esc(p.kind || '–')}, {h:'Vendor', v:p => esc(company(p.companyId).nameEn || '–')}, {h:'Item', v:p => esc(p.name || '–')}, {h:'Submitted', v:p => fmtD(p.submittedOn)}, {h:'Status', v:p => dot(p.status)}];
+  return dShell('palreq', C('Run draft purge job', 'purgeRun', {}, {i:'ref'}) + C('Refresh', 'palRequestsRefresh', {}, {i:'ref'}), `<div class="u-body">${viewHead('PAL applications and change requests')}${UI.palRequestsLoading ? nb('info', 'Loading PAL cases…') : ''}${UI.palRequestsError ? nb('warn', UI.palRequestsError) : ''}${grid('palreq', cols, S.palApps, {noSel:1, empty:'No PAL applications yet. A portal submission appears here after it is saved to Dataverse.'})}${subgrid('Draft purge log (unsubmitted drafts older than ' + rule('draftMonths') + ' months)', [{h:'Purged', v:x => fmtDT(x.on)}, {h:'Ref', v:x => esc(x.ref)}, {h:'Type', v:x => esc(x.what)}, {h:'Owner', v:x => esc(x.owner)}, {h:'Last edited', v:x => fmtD(x.last)}], S.purgeLog || [])}${nb('info', 'Only the latest submitted version of a request is kept: a resubmission replaces the earlier one. Drafts not submitted within ' + rule('draftMonths') + ' months are purged by a nightly job (period set in Funding Rules).')}</div>`); }
 /* ---------- inspections ---------- */
 function dInspections() { const cols = [{h:'Case', txt:i => app(i.appId).ref, v:i => `<a href="#" data-act="inspOpen" data-id="${i.id}">${app(i.appId).ref}</a>`}, {h:'Applicant', v:i => esc(company(app(i.appId).companyId).nameEn)}, {h:'Method', v:i => esc(i.method)}, {h:'Visit date', v:i => fmtD(i.date)}, {h:'Officer', v:i => esc(i.officer)}, {h:'Result', v:i => (i.result ? dot(i.result) : '–') + (i.locked ? ' <small title="Locked in the audit trail">🔒</small>' : '')}, {h:'Status', v:i => dot(i.status)}];
   return dShell('inspections', C('Run sampling', 'sample', {}, {i:'ref'}) + C('Refresh', 'refresh', {}, {i:'ref'}), `<div class="u-body">${viewHead('Inspections')}${grid('insp', cols, S.inspections, {noSel:1})}${nb('info', 'Sampling rates per scheme are set in CITF Setup › Inspection Sampling (e.g. 5% of approved ACT cases). Officers can add cases manually. Results and photos are kept in immutable storage.')}</div>`); }
@@ -4942,6 +4965,7 @@ document.addEventListener('focusout', e => {
 window.addEventListener('hashchange', () => { const h = curHash(); if (h && h !== CUR) go(h); });
 
 var A = window.A = {
+  palRequestsRefresh() { return ensurePalRequests(true); },
   citfStatus(el){ UI.citfStatus=el.value; render(); },
   citfMetric(el){ UI.citfStatus=el.dataset.status||''; go('#/p/citf/'+el.dataset.tab); },
   exportViewXlsx() { const title = (document.querySelector('.u-vh h1') || {}).textContent || 'Export'; const rows = [['Exported', title, fmtDT(now())]];
@@ -4954,16 +4978,7 @@ var A = window.A = {
   login(el) { const d = formData(el); UI.login = d;
     try { ensureDemoPortalAccounts(); } catch (e0) {}
     const email = String(d.email || '').trim().toLowerCase();
-    const officers = {
-      'mandy.chan@cic.example.com': 'Mandy Chan (Funding Application Review Officer)',
-      'kelly.lau@cic.example.com': 'Kelly Lau (PAL Application Review Officer)',
-      'winnie.ho@cic.example.com': 'Winnie Ho (Disbursement Review Officer)',
-      'peter.yip@cic.example.com': 'Peter Yip (Approver / Reviewer)',
-      'eric.lam@cic.example.com': 'Eric Lam (Finance Department)',
-      'admin@cic.example.com': 'Admin (Administrator)',
-      'tony.lee@cic.example.com': 'Tony Lee (Funding Application Review Officer)',
-      'jason.ng@cic.example.com': 'Jason Ng (Funding Application Review Officer)'
-    };
+    const officers = PORTAL_OFFICER_ACCOUNTS;
     if (officers[email]) {
       UI.err = {};
       UI.d365User = officers[email];
@@ -4971,7 +4986,7 @@ var A = window.A = {
       UI.internalSignedOut = false;
       UI.internalLoginErr = '';
       toast('Signed in with Okta SSO');
-      return go('#/p/internal');
+      return go(portalOfficerRoute(officers[email]));
     }
     const u = (S.users || []).find(x => x.email.toLowerCase() === email && (!d.pw || x.pw === d.pw));
     if (!u) { UI.err = {login:'Email or password is incorrect.'}; return render(); }
@@ -7602,7 +7617,7 @@ function dvApplyPalLive(pal, palApps) {
     UI.palLive = true;
     try { palInit(); } catch (e0) {}
   }
-  if (palApps && palApps.length) {
+  if (Array.isArray(palApps)) {
     const prev = {};
     (S.palApps || []).forEach(function (p) {
       if (p && p.id) prev[p.id] = p;
@@ -7624,7 +7639,7 @@ function dvApplyPalLive(pal, palApps) {
     });
     (Object.keys(prev)).forEach(function (k) {
       const p = prev[k];
-      if (p && p.status === 'Draft' && !p._live && !seen[p.id] && !seen[p._dvId]) S.palApps.push(p);
+      if (p && p.status === 'Draft' && !p._live && !seen[p.id] && !seen[p._dvId]) { S.palApps.push(p); seen[p.id] = true; }
     });
   }
   try {
@@ -8171,14 +8186,16 @@ async function portalRows(path) {
   const data = await res.json();
   return data.value || [];
 }
-async function portalHydratePal() {
-  if (dvAvailable() || UI.palLive || !dvCanWrite()) return false;
+async function portalHydratePal(opts) {
+  opts = opts || {};
+  if (dvAvailable() || (UI.palLive && !opts.force) || !dvCanWrite()) return false;
   try {
     const [rows, reqs, schemeRows] = await Promise.all([
       portalRows('/_api/cicapos_preapprovedproducts?$select=cicapos_preapprovedproductid,cicapos_name,cicapos_code,cicapos_status,cicapos_unitprice,cicapos_origin,cicapos_listedon,_cicapos_schemeid_value,_cicapos_vendorid_value&$top=500'),
       portalRows('/_api/cicapos_palapplications?$select=cicapos_palapplicationid,cicapos_name,cicapos_productname,cicapos_status,cicapos_kind,cicapos_proposedprice,cicapos_note,cicapos_submittedon,createdon,_cicapos_applicantid_value,_cicapos_schemeid_value&$orderby=createdon desc&$top=200'),
       portalRows('/_api/cicapos_fundingschemes?$select=cicapos_fundingschemeid,cicapos_code,cicapos_name&$top=50')
     ]);
+    if (opts.requests && !Array.isArray(reqs)) return false;
     const schemes = {};
     (schemeRows || []).forEach(s => { schemes[s.cicapos_fundingschemeid] = s.cicapos_code || s.cicapos_name || ''; });
     if (schemeRows && schemeRows.length) {
@@ -8205,8 +8222,8 @@ async function portalHydratePal() {
         note: r.cicapos_note || '', items: [], decl: {}, queries: [], history: [], _live: true
       };
     });
-    if (!pal.length && !palApps.length && !(schemeRows && schemeRows.length)) return false;
-    dvApplyPalLive(pal, palApps);
+    if (!Array.isArray(rows) && !Array.isArray(reqs)) return false;
+    dvApplyPalLive(pal, Array.isArray(reqs) ? palApps : null);
     try { save(); } catch (eSave) {}
     return true;
   } catch (e) {
@@ -8334,10 +8351,11 @@ function portalSignOutHome() {
 }
 function internalOfficerName() {
   if (UI.internalSignedOut) return '';
-  if (OFFICERS.includes(UI.internalOfficer)) return UI.internalOfficer;
+  var names = Object.values(PORTAL_OFFICER_ACCOUNTS).map(function (user) { return user.split(' (')[0]; });
+  if (names.includes(UI.internalOfficer)) return UI.internalOfficer;
   var u = String(UI.d365User || '');
   if (internalSeesAll()) return (UI.internalOfficer && UI.internalOfficer.trim()) || u.split(' (')[0] || 'Admin';
-  return OFFICERS.find(function (n) { return u.indexOf(n) === 0; }) || '';
+  return names.find(function (n) { return u.indexOf(n) === 0; }) || '';
 }
 function internalPortalSubmission(a) {
   return (a.history || []).some(function (h) { return /snapshot saved|Submitted via the company portal|submitted to Dataverse/i.test(String(h && h.what || '')); });
@@ -8389,6 +8407,9 @@ function internalSignIn() {
 function internalList() {
   var name = internalOfficerName();
   if (!name) return internalSignIn();
+  var officer = Object.values(PORTAL_OFFICER_ACCOUNTS).find(function (user) { return user.split(' (')[0] === name; });
+  var destination = portalOfficerRoute(officer || '');
+  if (destination !== '#/p/internal') { go(destination); return ''; }
   try { ensureInternalApps(); } catch (eHyd) {}
   var assigned = internalAssigned(), query = String(UI.internalQuery || '').toLowerCase(), status = UI.internalStatus || '';
   var loading = UI._internalHydrating && !assigned.some(function (a) { return a._live || a._dvId; });
@@ -8647,10 +8668,10 @@ Object.assign(A, {
   internalSignIn: function (el) {
     var d = formData(el);
     var email = String(d.email || '').trim().toLowerCase();
-    var accounts = { 'mandy.chan@cic.example.com': 'Mandy Chan', 'tony.lee@cic.example.com': 'Tony Lee', 'jason.ng@cic.example.com': 'Jason Ng', 'admin@cic.example.com': 'Admin', 'peter.yip@cic.example.com': 'Peter Yip' };
+    var accounts = PORTAL_OFFICER_ACCOUNTS;
     UI.internalLoginEmail = email;
     if (!accounts[email] || d.password !== 'Passw0rd!') { UI.internalLoginErr = 'That email or password is not recognised. Use an officer account.'; render(); return; }
-    UI.internalLoginErr = ''; UI.internalSignedOut = false; UI.internalOfficer = accounts[email]; UI.d365User = accounts[email]; UI.internalQuery = ''; UI.internalStatus = ''; go('#/p/internal');
+    UI.internalLoginErr = ''; UI.internalSignedOut = false; UI.internalOfficer = accounts[email].split(' (')[0]; UI.d365User = accounts[email]; UI.internalQuery = ''; UI.internalStatus = ''; go(portalOfficerRoute(accounts[email]));
   },
   internalRequestNew: function (el) { var a = internalOwned(el.dataset.id); if (a) modal(internalRequestForm(a, a.internalRequestDraft || {}), true); },
   internalRequestDraft: function (el) { var a = internalOwned(el.dataset.id); if (!a) return; var d = collectInternalRequest(el); if (d.requestType === 'Approval request') d.subject = approvalCaseTitle(a); a.internalRequestDraft = d; save(); closeModal(); go('#/p/internal/' + a.id + '/correspondence'); toast('Request saved as a draft. It has not been sent.'); },
@@ -9168,7 +9189,7 @@ try {
     UI.d365User = bootName;
     UI.internalOfficer = bootName.split(' (')[0];
     UI.internalSignedOut = false;
-    if (!CUR || CUR === '#/p/home' || CUR === DEFAULT_ROUTE) CUR = '#/p/internal';
+    if (!CUR || CUR === '#/p/home' || CUR === DEFAULT_ROUTE) CUR = portalOfficerRoute(bootName);
     sessionStorage.removeItem('citf-boot-user');
   }
 } catch (eBoot) {}
