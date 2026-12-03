@@ -92,7 +92,7 @@ h3{margin:0;font-size:15px}
 .f .hint{font-size:12px;color:var(--muted)}
 .f .er{font-size:12px;color:var(--err)}
 #aiObjStatus .er,[data-plan-ai] .er,.hint .er{color:var(--err);font-weight:600}
-.f.bad input:not([type=checkbox]):not([type=radio]),.f.bad select,.f.bad textarea{border-color:var(--err)}
+.f.bad input:not([type=checkbox]):not([type=radio]),.f.bad select,.f.bad textarea,#app .f.bad .project-select{border-color:var(--err)!important}
 .opts{display:flex;flex-wrap:wrap;gap:8px 20px}
 .opts label,.chk{display:flex;gap:8px;align-items:center;font-weight:400}
 .btn{height:40px;padding:0 18px;border-radius:4px;border:1px solid var(--navy);background:#fff;color:var(--navy);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
@@ -122,6 +122,8 @@ h3{margin:0;font-size:15px}
 .steps li.cur{color:var(--navy);font-weight:700}.steps li.cur i{background:var(--navy)}
 .steps li a{color:inherit;text-decoration:none}
 @media(max-width:700px){.steps{grid-template-columns:repeat(3,1fr)}}
+#app .p-main ol.case-steps{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important}
+@media(max-width:760px){#app .p-main ol.case-steps{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--field);background:#fff;cursor:pointer}
 .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
@@ -157,7 +159,7 @@ h3{margin:0;font-size:15px}
 .modal-x{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;z-index:2}
 .modal-x:hover{color:var(--ink);background:var(--line-2)}
 #modalRoot .modal>h2:first-of-type,.scrim>.modal>h2:first-of-type{padding-right:36px;margin-right:8px}
-.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:100000;background:var(--ok);color:#fff;border-radius:6px;padding:12px 18px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:520px}
+.toast{position:fixed!important;right:20px!important;bottom:20px!important;left:auto!important;top:auto!important;transform:none!important;z-index:100000;background:var(--ok);color:#fff;border-radius:6px;padding:12px 18px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:360px}
 .toast.err{background:var(--err)}
 .phone{width:340px;max-width:100%;border:10px solid #1F2933;border-radius:32px;overflow:hidden;background:var(--bg);margin:0 auto}
 .phone .top{background:var(--navy);color:#fff;padding:14px;font-weight:700}
@@ -643,9 +645,125 @@ body.citf-flow #app .badge-n,#app .badge-n{background:#CFE9E6!important;color:#1
 .site-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .site-deleted{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
+/* Portal shell: green CITF bar, dashboard boards, notification pinned in Messages. */
+body.citf-flow #app header.p-head.citf-bar,
+#app header.p-head.citf-bar{position:sticky;top:0;z-index:40;background:#007971!important;color:#fff!important;border-bottom:0!important}
+.citf-bar .in{align-items:center;min-height:72px;padding:12px 24px;gap:20px;max-width:1200px}
+.citf-brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff!important;min-width:0}
+.citf-brand:hover{color:#fff!important}
+.citf-mark{width:52px;height:52px;flex:none;border-radius:8px;background:#fff;color:#007971;display:grid;place-items:center;font-weight:700;letter-spacing:.04em;font-size:13px}
+.citf-word{display:flex;flex-direction:column;min-width:0}
+.citf-word b{font-size:20px;line-height:1.15;color:#fff!important}
+.citf-word small{color:#e7f6f3!important;font-size:12px;line-height:1.35;margin-top:2px}
+#app header.p-head.citf-bar .p-nav.citf-nav{margin-left:auto;align-items:center;gap:12px 24px}
+body.citf-flow #app .citf-bar .p-nav a.nav-link,
+#app .citf-bar .p-nav a.nav-link{font-size:16px!important;line-height:1.5!important;font-weight:600;color:#fff!important;border-bottom:3px solid transparent!important;padding:8px 0;text-decoration:none}
+body.citf-flow #app .citf-bar .p-nav a.nav-link.on,
+body.citf-flow #app .citf-bar .p-nav a.nav-link:hover,
+#app .citf-bar .p-nav a.nav-link.on,
+#app .citf-bar .p-nav a.nav-link:hover{color:#fff!important;border-bottom-color:#fff!important}
+.citf-bar .btn{background:transparent!important;color:#fff!important;border-color:rgba(255,255,255,.75)!important}
+.citf-bar .btn:hover{background:rgba(255,255,255,.14)!important;border-color:#fff!important;color:#fff!important}
+.nav-sep{color:rgba(255,255,255,.55);font-weight:400;padding:0 4px;user-select:none;line-height:1}
+#app .citf-bar .p-nav a.nav-ico{position:relative;width:42px;height:42px;display:inline-grid;place-items:center;border-radius:50%;color:#3E4C59!important;background:transparent;border-bottom:0!important;padding:0!important;text-decoration:none;font-size:16px;font-weight:400;line-height:24px}
+#app .citf-bar .p-nav a.nav-ico:hover,
+#app .citf-bar .p-nav a.nav-ico.on{background:rgba(255,255,255,.16)!important;color:#007971!important;border-bottom-color:transparent!important}
+body.citf-flow #app .nav-ico .badge-n,#app .nav-ico .badge-n{position:absolute;top:-2px;right:-2px;margin:0;background:#fff!important;color:#007971!important}
+.co-menu{position:relative}
+.co-logo{width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:#007971;font-weight:700;font-size:13px;letter-spacing:.03em;display:grid;place-items:center;cursor:pointer;padding:0}
+.co-logo:hover,.co-menu.open .co-logo,.co-menu:focus-within .co-logo{background:#e7f6f3;color:#085669}
+.co-drop{display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:220px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px #08566924;padding:8px;z-index:60;flex-direction:column;gap:4px}
+.co-drop::before{content:'';position:absolute;left:0;right:0;top:-10px;height:10px}
+.co-menu:hover .co-drop,.co-menu:focus-within .co-drop,.co-menu.open .co-drop{display:flex}
+.co-drop strong{display:block;padding:8px 10px 6px;color:var(--cic-deep);font-size:13px;line-height:1.4}
+.co-drop a,.co-drop button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:10px 12px;font:inherit;font-weight:600;color:var(--ink);text-decoration:none;cursor:pointer}
+.co-drop a:hover,.co-drop button:hover{background:var(--cic-pale);color:var(--cic-deep)}
+.p-main.dash-main,.p-main:has(.messages-workspace){max-width:1240px;padding-bottom:100px;gap:20px;font-family:'Fira Sans','Noto Sans TC','Segoe UI',system-ui,sans-serif}
+.dash-hello{align-items:flex-end}
+.dash-back{display:inline-block;margin-bottom:6px;font-size:13px;font-weight:600;text-decoration:none;color:var(--cic-emerald)}
+.stage-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.stage-link{display:flex;flex-direction:column;gap:3px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;text-decoration:none;background:#fff;color:inherit;min-width:0}
+.stage-link span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#e7efee;color:var(--cic-deep);font-weight:700;font-size:13px}
+.stage-link b{color:var(--cic-deep);font-size:15px}
+.stage-link small{color:var(--muted);font-size:12px;line-height:1.35}
+.stage-link.on{border-color:var(--cic-emerald);background:#f3faf8;box-shadow:inset 0 0 0 1px var(--cic-emerald)}
+.stage-link.on span{background:var(--cic-emerald);color:#fff}
+.audit-log td{vertical-align:top;font-size:13px}
+.audit-log td:first-child{white-space:nowrap}
+.ai-facts{margin:0;padding-left:22px;font-size:14px;line-height:1.45}.ai-facts li{margin:0 0 8px}
+.ai-review-notes{list-style:none;margin:8px 0 0;padding:0}.ai-review-notes li{display:flex;gap:10px;align-items:flex-start;margin:0 0 8px;line-height:1.45}
+.ai-note-cat{flex:0 0 auto;min-width:76px;font-size:12px;font-weight:700;color:#085669}
+@media(max-width:800px){.stage-nav{grid-template-columns:1fr}}
+.dash-board{display:flex;flex-direction:column;gap:18px}
+.dash-top{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr);gap:16px;align-items:stretch}
+.dash-bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+.dash-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px #0856690a}
+#app .dash-card h2{margin:0!important;font-size:16px!important;line-height:1.3!important;font-weight:600!important;color:#085669!important}
+.dash-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dash-card-head a{font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+.note-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto}
+#app .note-list a{display:block!important;text-decoration:none!important;color:#1F2933!important;padding:10px 12px!important;border-radius:8px!important;background:#f7fbfa!important;border:0!important;border-left:3px solid #007971!important;box-shadow:none!important}
+#app .note-list a.read{border-left-color:#d5e0de!important;background:#fff!important}
+#app .note-list a:hover{background:#eef6f4!important}
+#app .note-list strong{color:#085669!important;line-height:1.35;font-weight:700}
+.cap-remain{margin:0;display:flex;flex-direction:column;gap:2px}
+.cap-remain b{font-size:28px;line-height:1.1;color:var(--cic-deep)}
+.cap-remain span{color:var(--muted);font-size:13px}
+.cap-track{display:flex;height:16px;border-radius:8px;overflow:hidden;background:#e7efee}
+.cap-track i{display:block;height:100%}
+.cap-track .approved{background:#007971}
+.cap-track .provisional{background:#109B9D}
+.cap-track.thin{height:8px;flex:1;min-width:80px}
+.cap-track .s4{background:#085669}
+.cap-legend{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;color:var(--ink-2)}
+.cap-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.cap-legend .approved{background:#007971}
+.cap-legend .provisional{background:#109B9D}
+.cap-legend .remaining{background:#d5e3e1}
+.cap-sub{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+.cap-sub span:first-child{white-space:nowrap;color:var(--cic-deep);font-weight:600}
+.site-list{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto}
+.site-row{display:flex;flex-direction:column;gap:3px;padding:12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:inherit}
+.site-row:hover{border-color:var(--cic-emerald);background:#f7fbfa}
+.site-row strong{color:var(--cic-deep)}
+.site-row small{color:var(--muted)}
+.dash-empty{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.message-topic.pinned{display:flex;flex-direction:row;align-items:flex-start;gap:12px;background:#fff1d6;border-left:4px solid #c4841d;position:sticky;top:0;z-index:2;padding-left:16px}
+.message-topic.pinned.on{background:#ffe4b0;border-left-color:#8a5a10}
+.message-topic.pinned:hover{background:#ffe8bc}
+.pin-bell{width:36px;height:36px;border-radius:50%;background:#085669;color:#fff;display:grid;place-items:center;flex:none;margin-top:2px}
+.pin-bell svg{display:block}
+.pin-copy{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.note-feed{gap:12px}
+.note-card p{margin:6px 0 0}
+.note-unread{box-shadow:inset 3px 0 0 var(--cic-emerald)}
+.note-tools{display:flex;gap:6px;flex-wrap:wrap}
+#app .message-mobile-back{display:none!important}
+#app .note-tools{background:transparent}
+#app .note-tools button{appearance:none!important;-webkit-appearance:none!important;height:auto!important;min-height:0!important;width:auto!important;padding:8px 12px!important;border-radius:6px!important;border:1px solid transparent!important;background:transparent!important;color:#52606D!important;font:inherit!important;font-weight:400!important;font-size:14px!important;line-height:1.45!important;box-shadow:none!important;cursor:pointer}
+#app .note-tools button[aria-pressed="true"]{background:#CFE9E6!important;color:#085669!important;font-weight:600!important}
+#app .message-conversation{background:#eeeae2!important}
+#app .message-conversation .chat-log{display:flex!important;flex-direction:column!important;flex:1;width:100%!important;max-width:none!important;max-height:none!important;padding:24px!important;gap:12px!important;border:0!important;background:radial-gradient(#c7cec340 1px,transparent 1px) 0 0/20px 20px,#efeee7!important}
+#app .message-conversation .chat-bubble{width:auto!important;max-width:85%!important;align-self:flex-start!important;border:0!important;box-shadow:0 1px 2px #223a3414!important;border-radius:9px!important;background:#fff!important;padding:14px 16px!important}
+#app .message-conversation .chat-incoming{border-top-left-radius:0!important;background:#fff!important}
+#app .message-conversation .chat-outgoing{align-self:flex-end!important;border-top-right-radius:0!important;background:#d9f2dc!important}
+#app .message-conversation .chat-bubble.note-unread{box-shadow:inset 3px 0 0 #007971,0 1px 2px #223a3414!important}
+#app .messages-workspace .topic-unread{background:#007971!important;color:#fff!important;border-radius:9px!important;font-size:11px!important;font-weight:700!important;padding:0 6px!important;min-width:18px;text-align:center;line-height:18px}
+body.citf-flow #app .dash-main .btn.citf-new-application,
+#app .dash-main .btn.citf-new-application{height:58px!important;min-height:58px!important;padding:0 28px!important;font-size:17px!important;font-weight:600!important;line-height:1.45!important;border-radius:4px!important;border:1px solid #007971!important;background:#007971!important;color:#fff!important;box-shadow:0 5px 14px #007b7524!important}
+body.citf-flow #app .dash-main .btn.sm,
+body.citf-flow #app .messages-workspace .btn.sm,
+body.citf-flow #app .message-conversation .btn.sm,
+#app .dash-main .btn.sm,
+#app .messages-workspace .btn.sm,
+#app .message-conversation .btn.sm{height:32px!important;min-height:32px!important;padding:0 12px!important;font-size:13px!important;font-weight:600!important;line-height:1.45!important;border-radius:4px!important}
+@media(max-width:980px){.dash-top,.dash-bottom{grid-template-columns:1fr}.citf-word small{display:none}}
+@media(max-width:650px){#app .messages-workspace.has-selection .message-mobile-back{display:inline-flex!important}}
+@media(max-width:640px){#app header.p-head.citf-bar .in{padding:12px 16px;min-height:64px;gap:10px}#app .citf-mark{width:44px;height:44px;font-size:11px}#app header.p-head.citf-bar .p-nav.citf-nav{width:100%;justify-content:flex-start;gap:8px 14px}#app .citf-bar .p-nav a.nav-link{font-size:14px!important}.cap-remain b{font-size:24px}}
+
 </style>
 <div id="app">
-<header class="p-head"><div class="in"><div class="logo"><div><b>CITF portal</b><small>Funding applications &amp; Pre-approved List</small></div></div><nav class="p-nav" aria-label="Main"><a href="#/p/home" class="on">Sign in</a><a href="#/p/register">Register company</a></nav></div></header>
+<header class="p-head citf-bar"><div class="in"><a class="citf-brand" href="#/p/home"><span class="citf-mark" aria-hidden="true">CITF</span><span class="citf-word"><b>CITF</b><small>Construction Innovation and Technology Fund</small></span></a><nav class="p-nav citf-nav" aria-label="Main"><a class="nav-link on" href="#/p/home">Sign in</a><a class="nav-link" href="#/p/register">Register company</a></nav></div></header>
 <main class="p-main"><div><h1>CITF Portal</h1><p class="sub">One company account and one sign-in for CITF and other CIC services.</p></div>
 <form class="card body" data-form onsubmit="return false" style="max-width:560px"><h2>Sign in</h2>
 <div class="note info">Sign in with your company account. New users can register below.</div>
@@ -2594,13 +2712,13 @@ function fld(label, name, val, opt) { opt = opt || {}; const req = opt.req ? ' *
   const ph = opt.ph ? (typeof locText === 'function' ? locText(opt.ph) : opt.ph) : '';
   const blank = typeof locText === 'function' ? locText('– Select –') : '– Select –';
   if (opt.type === 'select') input = `<select id="f_${name}" name="${name}" ${opt.dis ? 'disabled' : ''}>${opt.blank !== false ? '<option value="">' + esc(blank) + '</option>' : ''}${opt.options.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; const ll = typeof locText === 'function' ? locText(l) : l; return `<option value="${esc(v)}" ${String(v) === String(val ?? '') ? 'selected' : ''}>${esc(ll)}</option>`; }).join('')}</select>`;
-  else if (opt.type === 'textarea') input = `<textarea id="f_${name}" name="${name}" rows="${opt.rows || 3}" ${opt.ro ? 'readonly' : ''} ${opt.attrs || ''}>${esc(val)}</textarea>`;
+  else if (opt.type === 'textarea') input = `<textarea id="f_${name}" name="${name}" rows="${opt.rows || 3}" ${ph ? `placeholder="${esc(ph)}"` : ''} ${opt.ro ? 'readonly' : ''} ${opt.attrs || ''}>${esc(val)}</textarea>`;
   else input = `<input id="f_${name}" type="${opt.type || 'text'}" name="${name}" value="${esc(val)}" ${opt.ro ? 'readonly' : ''} ${opt.dis ? 'disabled' : ''} ${ph ? `placeholder="${esc(ph)}"` : ''} ${opt.attrs || ''}>`;
-  return `<div class="f${bad(name)}"><label for="f_${name}">${esc(lab)}${req}${opt.ai ? ' <span class="pill info" title="Pre-filled by AI from the uploaded document">AI</span>' : ''}</label>${input}${hint ? `<span class="hint">${esc(hint)}</span>` : ''}${err(name)}</div>`; }
+  return `<div class="f${bad(name)}"><label for="f_${name}">${esc(lab)}${req}${opt.ai ? ' <span class="pill info" title="Pre-filled by AI from the uploaded document">AI</span>' : ''}</label>${input}${hint ? `<span class="hint">${esc(hint)}</span>` : ''}${opt.extraHint || ''}${err(name)}</div>`; }
 const pill = (t) => { const m = {Verified:'ok', Approved:'ok', Paid:'ok', Listed:'ok', Active:'ok', Sent:'ok', Done:'ok', Pass:'ok', 'Finance signed off':'ok', 'DR approved – pending transfer':'info',
   'Pending Vetting':'warn', 'Pending information':'warn', 'RFI':'warn', Draft:'', Queued:'warn', 'Pending committee':'info', 'Pending approval':'warn', 'Pending endorsement':'warn', Invited:'warn', Acknowledged:'info', 'Under review':'warn', 'With committee':'warn', Withdrawn:'', Delisted:'', 'Reply needed':'warn', 'Awaiting CIC':'info', Closed:'', Open:'warn', Overdue:'err', Upcoming:'', 'Under review':'warn', 'Follow-up':'warn', Accepted:'ok', Acknowledged:'ok', 'Justification accepted':'ok', 'Remedial action required':'warn', 'Referred for recovery':'err', Reviewed:'ok', Submitted:'info', 'Pre-approved':'ok', Endorsed:'ok', Circulated:'warn', 'Pending review':'warn', Completed:'ok', 'Invitations sent':'info', 'Under review':'info', 'Vetting in progress':'info', Submitted:'info', 'Under internal review':'info', Scheduled:'info', 'In progress':'info',
   Rejected:'err', Suspended:'err', Withdrawn:'', Returned:'err', Fail:'err', Delisted:'err', 'Not started':''}[t];
-  const label = {'Vetting in progress':'Under review','Pending Vetting':'Under review','In vetting':'In review',Vetting:'Under review'}[t] || t; return `<span class="pill ${m || ''}">${esc(label)}</span>`; };
+  const label = {'Pending Vetting':'Under review','In vetting':'In review',Vetting:'Under review'}[t] || t; return `<span class="pill ${m || ''}">${esc(label)}</span>`; };
 
 /* ---- router ---- */
 let CUR = '';
@@ -2623,473 +2741,473 @@ L.SC = L.TC;
 const T = k => (L[UI.lang] || L.EN)[k] || L.EN[k];
 /* Visible copy follows the computer language: English or Traditional Chinese. */
 const I18N_ROWS = [
-  ["CIC Company Portal","建造業議會公司入口網站","建造業議會公司入口網站"],
-  ["CITF Application Portal & Pre-approved List · Power Pages","CITF 申請入口及預先批核清單 · Power Pages","CITF 申請入口及預先批核清單 · Power Pages"],
-  ["Messages","訊息","訊息"],["Notifications","通知","通知"],["Sign in","登入","登入"],["Sign out","登出","登出"],
-  ["My Company","我的公司","我的公司"],["CITF Applications","CITF 申請","CITF 申請"],["Pre-approved List","預先批核清單","預先批核清單"],
-  ["Register company","公司登記","公司登記"],["Register your company","登記你的公司","登記你的公司"],
-  ["One company account and one sign-in for CITF and other CIC services.","一個公司帳戶，即可登入 CITF 及其他建造業議會服務。","一個公司帳戶，即可登入 CITF 及其他建造業議會服務。"],
-  ["Sign-in is handled by CIC’s Okta (OpenID Connect). MFA and password reset run in Okta.","登入由建造業議會的 Okta（OpenID Connect）處理。雙重驗證和重設密碼在 Okta 進行。","登入由建造業議會的 Okta（OpenID Connect）處理。雙重驗證和重設密碼在 Okta 進行。"],
-  ["Sign-in is handled by CIC's Okta (OpenID Connect). MFA and password reset run in Okta.","登入由建造業議會的 Okta（OpenID Connect）處理。雙重驗證和重設密碼在 Okta 進行。","登入由建造業議會的 Okta（OpenID Connect）處理。雙重驗證和重設密碼在 Okta 進行。"],
-  ["Email","電郵","電郵"],["Password","密碼","密碼"],["Sign in with Okta","使用 Okta 登入","使用 Okta 登入"],
-  ["– Select –","請選擇","請選擇"],["Loading…","載入中…","載入中…"],
-  ["Sign in with iAM Smart","使用智方便登入","使用智方便登入"],["(optional)","（可選）","（可選）"],
-  ["Demo: Okta / iAM Smart are simulated — no live IdP call.","示範：Okta／智方便為模擬，不會連接真實身份平台。","示範：Okta／智方便為模擬，不會連接真實身份平台。"],
-  ["New company?","新公司？","新公司？"],["Already registered, waiting for approval?","已經登記、正在等候審批？","已經登記、正在等候審批？"],
-  ["Track my registration","查詢登記進度","查詢登記進度"],["Demo accounts","示範帳戶","示範帳戶"],
-  ["Password for all:","所有帳戶密碼：","所有帳戶密碼："],
-  ["Main contractor · Company Admin · applications, Q&A, DR","總承建商 · 公司管理員 · 申請、問答、發放","總承建商 · 公司管理員 · 申請、問答、發放"],
-  ["Same company · Company User","同一公司 · 公司用戶","同一公司 · 公司用戶"],
-  ["Vendor · Pre-approved List","供應商 · 預先批核清單","供應商 · 預先批核清單"],
-  ["← CITF Applications","← CITF 申請","← CITF 申請"],["← Messages","← 訊息","← 訊息"],
-  ["Saved automatically as a draft. Unsubmitted drafts older than 6 months are purged.","已自動儲存為草稿。超過 6 個月未提交的草稿會被清除。","已自動儲存為草稿。超過 6 個月未提交的草稿會被清除。"],
-  ["1. Scheme & project","1. 計劃及項目","1. 計劃及項目"],["2. Items","2. 項目","2. 項目"],["3. Documents","3. 文件","3. 文件"],["4. Declaration & submit","4. 聲明及提交","4. 聲明及提交"],
-  ["Scheme & project","計劃及項目","計劃及項目"],["Declaration & submit","聲明及提交","聲明及提交"],
-  ["ACT + BIM funding cap","ACT + BIM 資助上限","ACT + BIM 資助上限"],
-  ["Per applicant · CITF Application Framework","每名申請人 · 建造業創新及科技基金申請框架","每名申請人 · 建造業創新及科技基金申請框架"],
-  ["Supporting documents","證明文件","證明文件"],
-  [") and filed to SharePoint. AI reads each file and flags gaps before you submit.","），並存檔至 SharePoint。人工智能會閱讀每份文件，並在提交前標示缺漏。","），並存檔至 SharePoint。人工智能會閱讀每份文件，並在提交前標示缺漏。"],
-  ["Document","文件","文件"],["For","適用對象","適用對象"],["File","檔案","檔案"],["AI check","人工智能檢查","人工智能檢查"],
-  ["Applicant","申請人","申請人"],["Not uploaded","未上載","未上載"],["Upload sample","上載範例","上載範例"],["Upload","上載","上載"],["Reading…","讀取中…","讀取中…"],["Replace","更換","更換"],
-  ["Blurred scan","模糊掃描","模糊掃描"],["Back","返回","返回"],["Continue","繼續","繼續"],["Continue to documents","繼續到文件","繼續到文件"],
-  ["Ask CIC Buddy","詢問 CIC Buddy","詢問 CIC Buddy"],["Open AI assistant","打開人工智能助手","打開人工智能助手"],
-  ["Close","關閉","關閉"],["Ask","發送","發送"],["Cancel","取消","取消"],["Save","儲存","儲存"],["Edit","編輯","編輯"],
-  ["Draft","草稿","草稿"],["Submitted","已提交","已提交"],["Review","審核","審核"],["Approval","審批","審批"],["Result","結果","結果"],
-  ["Under internal review","內部審核中","內部審核中"],["Under review","審核中","審核中"],["Pending committee","待委員會","待委員會"],["Pending approval","待審批","待審批"],["Approved","已批核","已批核"],["Rejected","不獲批","不獲批"],["Pending endorsement","待加簽","待加簽"],
-  ["Pending information","待補充資料","待補充資料"],["Withdrawn","已撤回","已撤回"],["Suspended","已暫停","已暫停"],["Paid","已支付","已支付"],
-  ["Reply needed","需要回覆","需要回覆"],["Invited","已邀請","已邀請"],["Pass","通過","通過"],["Verified","已核實","已核實"],
-  ["Listed","已列入","已列入"],["Active","有效","有效"],["Sent","已發送","已發送"],["Done","完成","完成"],["Queued","待發送","待發送"],
-  ["Closed","已關閉","已關閉"],["Open","待處理","待處理"],["Overdue","已逾期","已逾期"],["Pre-approved","預先批核","預先批核"],
-  ["Non-PA","非預先批核","非預先批核"],["Justified","已說明","已說明"],["Not signed","未簽署","未簽署"],
-  ["Funding schemes","資助計劃","資助計劃"],
-  ["One application can cover several categories unless they are not eligible together.","一份申請可以涵蓋多個類別，除非這些類別不能一併申請。","一份申請可以涵蓋多個類別，除非這些類別不能一併申請。"],
-  ["Project / site","工程／地盤","工程／地盤"],["Sites come from your CITF profile.","地盤來自你的 CITF 資料。","地盤來自你的 CITF 資料。"],
-  ["Project objective, expected benefits and cost-effective implementation plan (max 250 words)","項目目標、預期效益及具成本效益的實施方案（最多 250 字）","項目目標、預期效益及具成本效益的實施方案（最多 250 字）"],
-  ["Project objective, expected benefits and cost-effective implementation plan (12–250 words)","項目目標、預期效益及具成本效益的實施方案（12–250 詞）","項目目標、預期效益及具成本效益的實施方案（12–250 詞）"],
-  ["AI quality check runs on Save and continue, and again when you Submit.","人工智能會在「儲存並繼續」和最後「提交申請」時校驗字數與內容。","人工智能會在「儲存並繼續」和最後「提交申請」時校驗字數與內容。"],
-  ["AI quality check runs on Save and continue","人工智能質素檢查會在「儲存並繼續」時運行","人工智能質素檢查會在「儲存並繼續」時運行"],
-  ["Save and continue","儲存並繼續","儲存並繼續"],["Save as draft","儲存為草稿","儲存為草稿"],
-  ["Draft saved. You can continue later.","草稿已儲存。你可以稍後打開繼續填寫。","草稿已儲存。你可以稍後打開繼續填寫。"],
-  ["AI quality check","人工智能質素檢查","人工智能質素檢查"],
-  ["AI quality issues found","發現人工智能質素問題","發現人工智能質素問題"],
-  ["AI completeness check passed","人工智能完整性檢查已通過","人工智能完整性檢查已通過"],
-  ["AI automatic check passed","人工智能自動檢查已通過","人工智能自動檢查已通過"],
-  ["AI checking this application…","人工智能正在檢查本申請…","人工智能正在檢查本申請…"],
-  ["AI checking project objective (12–250 words)…","人工智能正在檢查項目目標（12–250 詞）…","人工智能正在檢查項目目標（12–250 詞）…"],
-  ["AI checking implementation plan…","人工智能正在檢查實施方案…","人工智能正在檢查實施方案…"],
-  ["AI writing submission summary…","人工智能正在撰寫提交摘要…","人工智能正在撰寫提交摘要…"],
-  ["AI writing listing summary…","人工智能正在撰寫上架摘要…","人工智能正在撰寫上架摘要…"],
-  ["AI submission summary","人工智能提交摘要","人工智能提交摘要"],
-  ["Text analysis for this PAL listing","本預先批核清單申請的文本分析","本預先批核清單申請的文本分析"],
-  ["uploaded, all renamed by the system","份已上載，並由系統重新命名","份已上載，並由系統重新命名"],
-  ["AI checking signature, company chop and form match…","人工智能正在檢查簽署、公司印章及表格是否相符…","人工智能正在檢查簽署、公司印章及表格是否相符…"],
-  ["AI checking required fields…","人工智能正在檢查必填欄位…","人工智能正在檢查必填欄位…"],
-  ["AI checking · scanning document and filling the form…","人工智能檢查中 · 正在掃描文件並填寫表格…","人工智能檢查中 · 正在掃描文件並填寫表格…"],
-  ["AI checking · reading product webpage…","人工智能檢查中 · 正在閱讀產品網頁…","人工智能檢查中 · 正在閱讀產品網頁…"],
-  ["AI checking · choose a catalogue PDF…","人工智能檢查中 · 請選擇產品目錄 PDF…","人工智能檢查中 · 請選擇產品目錄 PDF…"],
-  ["AI check timed out","人工智能檢查逾時","人工智能檢查逾時"],
-  ["AI check used local rules","人工智能檢查已改用本地規則","人工智能檢查已改用本地規則"],
-  ["Project objective and expected benefits are missing","缺少項目目標及預期效益","缺少項目目標及預期效益"],
-  ["Choose the project / site","請選擇工程／地盤","請選擇工程／地盤"],
-  ["Add at least one item","請至少加入一個項目","請至少加入一個項目"],
-  ["Tick all three declarations","請勾選全部三項聲明","請勾選全部三項聲明"],
-  ["Sign the application form first (company chop or iAM Smart)","請先簽署申請表（公司印章或智方便）","請先簽署申請表（公司印章或智方便）"],
-  ["Attach the signed application form first","請先上載已簽署的申請表","請先上載已簽署的申請表"],
-  ["Item saved and complete","項目已儲存且資料齊全","項目已儲存且資料齊全"],
-  ["Item saved · AI check passed","項目已儲存 · 人工智能檢查通過","項目已儲存 · 人工智能檢查通過"],
-  ["Readable; matches the form","可讀取；與表格相符","可讀取；與表格相符"],
-  ["Readable; fields match the form","可讀取；欄位與表格相符","可讀取；欄位與表格相符"],
-  ["Image is blurred – text cannot be read. Please upload a clearer copy.","影像模糊，無法讀取文字。請上載更清晰的副本。","影像模糊，無法讀取文字。請上載更清晰的副本。"],
-  ["AI quality check: blurred scan rejected","人工智能質素檢查：模糊掃描已拒絕","人工智能質素檢查：模糊掃描已拒絕"],
-  ["No signature detected on the uploaded application form (AI quality check)","上載的申請表未偵測到簽署（人工智能質素檢查）","上載的申請表未偵測到簽署（人工智能質素檢查）"],
-  ["No company chop detected on the uploaded application form (AI quality check)","上載的申請表未偵測到公司印章（人工智能質素檢查）","上載的申請表未偵測到公司印章（人工智能質素檢查）"],
-  ["Quotation amount could not be read (AI quality check)","無法讀取報價金額（人工智能質素檢查）","無法讀取報價金額（人工智能質素檢查）"],
-  ["Form amount is missing for quotation comparison","缺少表格金額，無法與報價比對","缺少表格金額，無法與報價比對"],
-  ["1 · name","1 · 名稱","1 · 名稱"],["1 · model number","1 · 型號","1 · 型號"],["1 · technical specification","1 · 技術規格","1 · 技術規格"],
-  ["2 · training provider","2 · 培訓機構","2 · 培訓機構"],["2 · manufacturer","2 · 製造商","2 · 製造商"],["2 · supplier / local agent","2 · 供應商／本地代理","2 · 供應商／本地代理"],
-  ["3 · first launch date","3 · 首次推出日期","3 · 首次推出日期"],["3 · origin","3 · 產地","3 · 產地"],["3 · local development proof","3 · 本地研發證明","3 · 本地研發證明"],
-  ["4 · core functions","4 · 核心功能","4 · 核心功能"],["5 · core innovation","5 · 核心創新","5 · 核心創新"],
-  ["6 · merits against CITF objectives","6 · 相對 CITF 目標的效益","6 · 相對 CITF 目標的效益"],
-  ["8 · at least one job reference","8 · 至少一項工程參考","8 · 至少一項工程參考"],["9 · current unit rate","9 · 現行單價","9 · 現行單價"],
-  ["project objective","項目目標","項目目標"],["expected benefits","預期效益","預期效益"],["cost-effective implementation","具成本效益的實施方案","具成本效益的實施方案"],
-  ["implementation plan","實施方案","實施方案"],["required field(s) missing","項必填欄位未填","項必填欄位未填"],
-  ["Messages","訊息","訊息"],["Notifications","通知","通知"],["unknown","未知","未知"],
-  ["Last exported:","上次匯出：","上次匯出："],["Uploaded:","已上載：","已上載："],
-  ["Generate and export PDF","產生並匯出 PDF","產生並匯出 PDF"],
-  ["Upload signed and chopped file","上載已簽署及蓋章的文件","上載已簽署及蓋章的文件"],
-  ["Download signed sample","下載已簽署樣本","下載已簽署樣本"],
-  ["Sign with iAM Smart","使用智方便簽署","使用智方便簽署"],
-  ["Check before you submit","提交前請核對","提交前請核對"],
-  ["Submission is blocked until these are fixed:","須先修正以下項目才能提交：","須先修正以下項目才能提交："],
-  ["Required fields and documents are in place. AI check runs when you click Submit.","必填欄位及文件已齊備。點擊提交時會進行人工智能檢查。","必填欄位及文件已齊備。點擊提交時會進行人工智能檢查。"],
-  ["AI does not approve the application.","人工智能不會批核申請。","人工智能不會批核申請。"],
-  ["A CIC officer reviews the findings.","建造業議會人員會覆核結果。","建造業議會人員會覆核結果。"],
-  ["Continue to declarations","繼續到聲明","繼續到聲明"],
-  ["Submit application","提交申請","提交申請"],
-  ["Submit for endorsement","提交加簽","提交加簽"],
-  ["Waiting for endorsement","等候加簽","等候加簽"],
-  ["Endorse and submit to CIC","加簽並提交予建造業議會","加簽並提交予建造業議會"],
-  ["Add at least one item","請至少加入一個項目","請至少加入一個項目"],
-  ["Other funding for the same items (ITF, PASS or other public funding)","同一項目的其他資助（ITF、PASS 或其他公帑）","同一項目的其他資助（ITF、PASS 或其他公帑）"],
-  ["None","無","無"],["Innovation and Technology Fund (ITF)","創新及科技基金（ITF）","創新及科技基金（ITF）"],
-  ["Pilot Subsidy Scheme (PASS)","先導補貼計劃（PASS）","先導補貼計劃（PASS）"],["Other public funding","其他公帑資助","其他公帑資助"],
-  ["MPD only: activity start date","僅 MPD：活動開始日期","僅 MPD：活動開始日期"],
-  ["Submit before committing any expenditure. You may start procurement after submitting, at your own risk, before the approval notice is issued.","在承擔任何開支之前提交。提交後、批核通知發出前可以開始採購，風險由你自行承擔。","在承擔任何開支之前提交。提交後、批核通知發出前可以開始採購，風險由你自行承擔。"],
-  ["Items applied for","申請項目","申請項目"],["+ Pre-approved product","+ 預先批核產品","+ 預先批核產品"],
-  ["+ Non-pre-approved item (Form 1)","+ 非預先批核項目（表格 1）","+ 非預先批核項目（表格 1）"],
-  ["Type","類型","類型"],["Qty","數量","數量"],["Unit price","單價","單價"],["Amount","金額","金額"],
-  ["Funding","資助","資助"],["Quotations","報價","報價"],["Implementation plan","實施方案","實施方案"],
-  ["Quantity","數量","數量"],["How will it meet CITF objectives on this project?","這項技術將如何在本工程達到 CITF 的目標？","這項技術將如何在本工程達到 CITF 的目標？"],
-  ["Use quotation amount","採用報價金額","採用報價金額"],["price list","價目表","價目表"],["needed","份","份"],
-  ["Justify","說明原因","說明原因"],["Not the lowest bid, or fewer quotations than needed","不是最低報價，或報價數目不足","不是最低報價，或報價數目不足"],
-  ["Contact vendors","聯絡供應商","聯絡供應商"],["Remove","刪除","刪除"],
-  ["No items yet. Add pre-approved products or a non-pre-approved item.","尚未加入項目。請加入預先批核產品或非預先批核項目。","尚未加入項目。請加入預先批核產品或非預先批核項目。"],
-  ["Tick ACT or BIM on step 1 to see the demo catalogue, or add a non-pre-approved item (Form 1).","可在第 1 步勾選 ACT 或 BIM 查看示範目錄，或加入非預先批核項目（表格 1）。","可在第 1 步勾選 ACT 或 BIM 查看示範目錄，或加入非預先批核項目（表格 1）。"],
-  ["AI checking project objective (12–250 words)…","人工智能正在檢查項目目標（12–250 詞）…","人工智能正在檢查項目目標（12–250 詞）…"],
-  ["AI checking implementation plan…","人工智能正在檢查實施方案…","人工智能正在檢查實施方案…"],
-  ["AI checks this plan when you continue","按「繼續」時由人工智能檢查實施方案","按「繼續」時由人工智能檢查實施方案"],
+  ["CIC Company Portal","建造業議會公司入口網站"],
+  ["CITF Application Portal & Pre-approved List · Power Pages","CITF 申請入口及預先批核清單 · Power Pages"],
+  ["Messages","訊息"],["Notifications","通知"],["Sign in","登入"],["Sign out","登出"],
+  ["My Company","我的公司"],["CITF Applications","CITF 申請"],["Pre-approved List","預先批核清單"],
+  ["Register company","公司登記"],["Register your company","登記你的公司"],
+  ["One company account and one sign-in for CITF and other CIC services.","一個公司帳戶，即可登入 CITF 及其他建造業議會服務。"],
+  ["Sign-in is handled by CIC’s Okta (OpenID Connect). MFA and password reset run in Okta.","登入由建造業議會的 Okta（OpenID Connect）處理。雙重驗證和重設密碼在 Okta 進行。"],
+  ["Sign-in is handled by CIC's Okta (OpenID Connect). MFA and password reset run in Okta.","登入由建造業議會的 Okta（OpenID Connect）處理。雙重驗證和重設密碼在 Okta 進行。"],
+  ["Email","電郵"],["Password","密碼"],["Sign in with Okta","使用 Okta 登入"],
+  ["– Select –","請選擇"],["Loading…","載入中…"],
+  ["Sign in with iAM Smart","使用智方便登入"],["(optional)","（可選）"],
+  ["Demo: Okta / iAM Smart are simulated — no live IdP call.","示範：Okta／智方便為模擬，不會連接真實身份平台。"],
+  ["New company?","新公司？"],["Already registered, waiting for approval?","已經登記、正在等候審批？"],
+  ["Track my registration","查詢登記進度"],["Demo accounts","示範帳戶"],
+  ["Password for all:","所有帳戶密碼："],
+  ["Main contractor · Company Admin · applications, Q&A, DR","總承建商 · 公司管理員 · 申請、問答、發放"],
+  ["Same company · Company User","同一公司 · 公司用戶"],
+  ["Vendor · Pre-approved List","供應商 · 預先批核清單"],
+  ["← CITF Applications","← CITF 申請"],["← Messages","← 訊息"],
+  ["Saved automatically as a draft. Unsubmitted drafts older than 6 months are purged.","已自動儲存為草稿。超過 6 個月未提交的草稿會被清除。"],
+  ["1. Scheme & project","1. 計劃及項目"],["2. Items","2. 項目"],["3. Documents","3. 文件"],["4. Declaration & submit","4. 聲明及提交"],
+  ["Scheme & project","計劃及項目"],["Declaration & submit","聲明及提交"],
+  ["ACT + BIM funding cap","ACT + BIM 資助上限"],
+  ["Per applicant · CITF Application Framework","每名申請人 · 建造業創新及科技基金申請框架"],
+  ["Supporting documents","證明文件"],
+  [") and filed to SharePoint. AI reads each file and flags gaps before you submit.","），並存檔至 SharePoint。人工智能會閱讀每份文件，並在提交前標示缺漏。"],
+  ["Document","文件"],["For","適用對象"],["File","檔案"],["AI check","人工智能檢查"],
+  ["Applicant","申請人"],["Not uploaded","未上載"],["Upload sample","上載範例"],["Upload","上載"],["Reading…","讀取中…"],["Replace","更換"],
+  ["Blurred scan","模糊掃描"],["Back","返回"],["Continue","繼續"],["Continue to documents","繼續到文件"],
+  ["Ask CIC Buddy","詢問 CIC Buddy"],["Open AI assistant","打開人工智能助手"],
+  ["Close","關閉"],["Ask","發送"],["Cancel","取消"],["Save","儲存"],["Edit","編輯"],
+  ["Draft","草稿"],["Submitted","已提交"],["Review","審核"],["Approval","審批"],["Result","結果"],
+  ["Under internal review","內部審核中"],["Under review","審核中"],["Pending committee","待委員會"],["Pending approval","待審批"],["Approved","已批核"],["Rejected","不獲批"],["Pending endorsement","待加簽"],
+  ["Pending information","待補充資料"],["Withdrawn","已撤回"],["Suspended","已暫停"],["Paid","已支付"],
+  ["Reply needed","需要回覆"],["Invited","已邀請"],["Pass","通過"],["Verified","已核實"],
+  ["Listed","已列入"],["Active","有效"],["Sent","已發送"],["Done","完成"],["Queued","待發送"],
+  ["Closed","已關閉"],["Open","待處理"],["Overdue","已逾期"],["Pre-approved","預先批核"],
+  ["Non-PA","非預先批核"],["Justified","已說明"],["Not signed","未簽署"],
+  ["Funding schemes","資助計劃"],
+  ["One application can cover several categories unless they are not eligible together.","一份申請可以涵蓋多個類別，除非這些類別不能一併申請。"],
+  ["Project / site","工程／地盤"],["Sites come from your CITF profile.","地盤來自你的 CITF 資料。"],
+  ["Project objective, expected benefits and cost-effective implementation plan (max 250 words)","項目目標、預期效益及具成本效益的實施方案（最多 250 字）"],
+  ["Project objective, expected benefits and cost-effective implementation plan (12–250 words)","項目目標、預期效益及具成本效益的實施方案（12–250 詞）"],
+  ["AI quality check runs on Save and continue, and again when you Submit.","人工智能會在「儲存並繼續」和最後「提交申請」時校驗字數與內容。"],
+  ["AI quality check runs on Save and continue","人工智能質素檢查會在「儲存並繼續」時運行"],
+  ["Save and continue","儲存並繼續"],["Save as draft","儲存為草稿"],
+  ["Draft saved. You can continue later.","草稿已儲存。你可以稍後打開繼續填寫。"],
+  ["AI quality check","人工智能質素檢查"],
+  ["AI quality issues found","發現人工智能質素問題"],
+  ["AI completeness check passed","人工智能完整性檢查已通過"],
+  ["AI automatic check passed","人工智能自動檢查已通過"],
+  ["AI checking this application…","人工智能正在檢查本申請…"],
+  ["AI checking project objective (12–250 words)…","人工智能正在檢查項目目標（12–250 詞）…"],
+  ["AI checking implementation plan…","人工智能正在檢查實施方案…"],
+  ["AI writing submission summary…","人工智能正在撰寫提交摘要…"],
+  ["AI writing listing summary…","人工智能正在撰寫上架摘要…"],
+  ["AI submission summary","人工智能提交摘要"],
+  ["Text analysis for this PAL listing","本預先批核清單申請的文本分析"],
+  ["uploaded, all renamed by the system","份已上載，並由系統重新命名"],
+  ["AI checking signature, company chop and form match…","人工智能正在檢查簽署、公司印章及表格是否相符…"],
+  ["AI checking required fields…","人工智能正在檢查必填欄位…"],
+  ["AI checking · scanning document and filling the form…","人工智能檢查中 · 正在掃描文件並填寫表格…"],
+  ["AI checking · reading product webpage…","人工智能檢查中 · 正在閱讀產品網頁…"],
+  ["AI checking · choose a catalogue PDF…","人工智能檢查中 · 請選擇產品目錄 PDF…"],
+  ["AI check timed out","人工智能檢查逾時"],
+  ["AI check used local rules","人工智能檢查已改用本地規則"],
+  ["Project objective and expected benefits are missing","缺少項目目標及預期效益"],
+  ["Choose the project / site","請選擇工程／地盤"],
+  ["Add at least one item","請至少加入一個項目"],
+  ["Tick all three declarations","請勾選全部三項聲明"],
+  ["Sign the application form first (company chop or iAM Smart)","請先簽署申請表（公司印章或智方便）"],
+  ["Attach the signed application form first","請先上載已簽署的申請表"],
+  ["Item saved and complete","項目已儲存且資料齊全"],
+  ["Item saved · AI check passed","項目已儲存 · 人工智能檢查通過"],
+  ["Readable; matches the form","可讀取；與表格相符"],
+  ["Readable; fields match the form","可讀取；欄位與表格相符"],
+  ["Image is blurred – text cannot be read. Please upload a clearer copy.","影像模糊，無法讀取文字。請上載更清晰的副本。"],
+  ["AI quality check: blurred scan rejected","人工智能質素檢查：模糊掃描已拒絕"],
+  ["No signature detected on the uploaded application form (AI quality check)","上載的申請表未偵測到簽署（人工智能質素檢查）"],
+  ["No company chop detected on the uploaded application form (AI quality check)","上載的申請表未偵測到公司印章（人工智能質素檢查）"],
+  ["Quotation amount could not be read (AI quality check)","無法讀取報價金額（人工智能質素檢查）"],
+  ["Form amount is missing for quotation comparison","缺少表格金額，無法與報價比對"],
+  ["1 · name","1 · 名稱"],["1 · model number","1 · 型號"],["1 · technical specification","1 · 技術規格"],
+  ["2 · training provider","2 · 培訓機構"],["2 · manufacturer","2 · 製造商"],["2 · supplier / local agent","2 · 供應商／本地代理"],
+  ["3 · first launch date","3 · 首次推出日期"],["3 · origin","3 · 產地"],["3 · local development proof","3 · 本地研發證明"],
+  ["4 · core functions","4 · 核心功能"],["5 · core innovation","5 · 核心創新"],
+  ["6 · merits against CITF objectives","6 · 相對 CITF 目標的效益"],
+  ["8 · at least one job reference","8 · 至少一項工程參考"],["9 · current unit rate","9 · 現行單價"],
+  ["project objective","項目目標"],["expected benefits","預期效益"],["cost-effective implementation","具成本效益的實施方案"],
+  ["implementation plan","實施方案"],["required field(s) missing","項必填欄位未填"],
+  ["Messages","訊息"],["Notifications","通知"],["unknown","未知"],
+  ["Last exported:","上次匯出："],["Uploaded:","已上載："],
+  ["Generate and export PDF","產生並匯出 PDF"],
+  ["Upload signed and chopped file","上載已簽署及蓋章的文件"],
+  ["Download signed sample","下載已簽署樣本"],
+  ["Sign with iAM Smart","使用智方便簽署"],
+  ["Check before you submit","提交前請核對"],
+  ["Submission is blocked until these are fixed:","須先修正以下項目才能提交："],
+  ["Required fields and documents are in place. AI check runs when you click Submit.","必填欄位及文件已齊備。點擊提交時會進行人工智能檢查。"],
+  ["AI does not approve the application.","人工智能不會批核申請。"],
+  ["A CIC officer reviews the findings.","建造業議會人員會覆核結果。"],
+  ["Continue to declarations","繼續到聲明"],
+  ["Submit application","提交申請"],
+  ["Submit for endorsement","提交加簽"],
+  ["Waiting for endorsement","等候加簽"],
+  ["Endorse and submit to CIC","加簽並提交予建造業議會"],
+  ["Add at least one item","請至少加入一個項目"],
+  ["Other funding for the same items (ITF, PASS or other public funding)","同一項目的其他資助（ITF、PASS 或其他公帑）"],
+  ["None","無"],["Innovation and Technology Fund (ITF)","創新及科技基金（ITF）"],
+  ["Pilot Subsidy Scheme (PASS)","先導補貼計劃（PASS）"],["Other public funding","其他公帑資助"],
+  ["MPD only: activity start date","僅 MPD：活動開始日期"],
+  ["Submit before committing any expenditure. You may start procurement after submitting, at your own risk, before the approval notice is issued.","在承擔任何開支之前提交。提交後、批核通知發出前可以開始採購，風險由你自行承擔。"],
+  ["Items applied for","申請項目"],["+ Pre-approved product","+ 預先批核產品"],
+  ["+ Non-pre-approved item (Form 1)","+ 非預先批核項目（表格 1）"],
+  ["Type","類型"],["Qty","數量"],["Unit price","單價"],["Amount","金額"],
+  ["Funding","資助"],["Quotations","報價"],["Implementation plan","實施方案"],
+  ["Quantity","數量"],["How will it meet CITF objectives on this project?","這項技術將如何在本工程達到 CITF 的目標？"],
+  ["Use quotation amount","採用報價金額"],["price list","價目表"],["needed","份"],
+  ["Justify","說明原因"],["Not the lowest bid, or fewer quotations than needed","不是最低報價，或報價數目不足"],
+  ["Contact vendors","聯絡供應商"],["Remove","刪除"],
+  ["No items yet. Add pre-approved products or a non-pre-approved item.","尚未加入項目。請加入預先批核產品或非預先批核項目。"],
+  ["Tick ACT or BIM on step 1 to see the demo catalogue, or add a non-pre-approved item (Form 1).","可在第 1 步勾選 ACT 或 BIM 查看示範目錄，或加入非預先批核項目（表格 1）。"],
+  ["AI checking project objective (12–250 words)…","人工智能正在檢查項目目標（12–250 詞）…"],
+  ["AI checking implementation plan…","人工智能正在檢查實施方案…"],
+  ["AI checks this plan when you continue","按「繼續」時由人工智能檢查實施方案"],
   ["Must say how this item will be used on this project (place, method, numbers). AI checks when you continue.","须说明如何在本工程使用（地点、做法、数量），不能只填几个字。点继续时由人工智能检查。","須說明如何在本工程使用（地點、做法、數量），不能只填幾個字。點繼續時由人工智能檢查。"],
   ["How will it be used on this project? (where, how, with numbers)","这项技术将如何在本工程使用？（地点、做法、数量）","這項技術將如何在本工程使用？（地點、做法、數量）"],
-  ["AI checked implementation plan","人工智能已檢查實施方案","人工智能已檢查實施方案"],
-  ["Need at least 12 words (now 2)","至少需要 12 個詞（現在 2 個）","至少需要 12 個詞（現在 2 個）"],
-  ["Keep it to 250 words or fewer","請控制在 250 詞以內","請控制在 250 詞以內"],
-  ["Not sure what to apply for?","不確定可以申請什麼？","不確定可以申請什麼？"],
-  ["Describe your project in one sentence, e.g. tower crane site needing safety monitoring","用一句話描述工程，例如：需要安全監察的天秤地盤","用一句話描述工程，例如：需要安全監察的天秤地盤"],
-  ["Suggest","建議","建議"],["optional","可選","可選"],
-  ["Check before you submit","提交前檢查","提交前檢查"],
-  ["Submission is blocked until these are fixed:","須先處理以下事項才能提交：","須先處理以下事項才能提交："],
-  ["✓ AI completeness check passed. All required data and documents are present.","✓ 人工智能完整性檢查已通過。所需資料和文件齊全。","✓ 人工智能完整性檢查已通過。所需資料和文件齊全。"],
-  ["Schemes","計劃","計劃"],["Project","工程","工程"],["Amount applied","申請金額","申請金額"],
-  ["Estimated grant","估計資助額","估計資助額"],["Pledged result date","承諾結果日期","承諾結果日期"],
-  ["Approval route","審批途徑","審批途徑"],["Information deadline","資料限期","資料限期"],
-  ["Application form","申請表格","申請表格"],["Generate form","生成表格","生成表格"],
-  ["Generate and export PDF","產生並匯出PDF","產生並匯出PDF"],
-  ["Upload signed and chopped form","上載已簽署及蓋章的表格","上載已簽署及蓋章的表格"],
-  ["Upload signed and chopped file","上載已簽署及蓋章的文件","上載已簽署及蓋章的文件"],
-  ["Download signed sample","下載測試用已簽署PDF","下載測試用已簽署PDF"],
-  ["Upload Signed Application Form","上載已簽署申請表","上載已簽署申請表"],
-  ["Confirm the scanned PDF contains the management representative's signature and company chop.","請確認掃描的 PDF 載有管理代表的簽署及公司印章。","請確認掃描的 PDF 載有管理代表的簽署及公司印章。"],
-  ["Choose signed PDF (maximum 2 MB)","選擇已簽署 PDF（最大 2 MB）","選擇已簽署 PDF（最大 2 MB）"],
-  ["Download link for a larger signed PDF","較大已簽署 PDF 的下載連結","較大已簽署 PDF 的下載連結"],
-  ["Local demo: the filename is retained in this browser; no file is sent to CIC. You can also use the sample below.","本地示範：檔名只保留在此瀏覽器，不會把檔案傳送給建造業議會。你也可以使用下方的樣本。","本地示範：檔名只保留在此瀏覽器，不會把檔案傳送給建造業議會。你也可以使用下方的樣本。"],
-  ["Use signed sample","使用已簽署樣本","使用已簽署樣本"],
-  ["Confirm upload","確認上載","確認上載"],
-  ["Choose either a file or a download link.","請只選擇檔案或下載連結其中一項。","請只選擇檔案或下載連結其中一項。"],
-  ["Enter a valid HTTP or HTTPS download link.","請輸入有效的 HTTP 或 HTTPS 下載連結。","請輸入有效的 HTTP 或 HTTPS 下載連結。"],
-  ["Choose a signed PDF file or provide a download link.","請選擇已簽署的 PDF，或提供下載連結。","請選擇已簽署的 PDF，或提供下載連結。"],
-  ["Choose a PDF no larger than 2 MB, or provide a download link.","請選擇不大於 2 MB 的 PDF，或提供下載連結。","請選擇不大於 2 MB 的 PDF，或提供下載連結。"],
-  ["Set your management representative in the CITF profile first.","請先在 CITF 資料中設定管理代表。","請先在 CITF 資料中設定管理代表。"],
-  ["Signed form uploaded. Complete declarations, then submit.","已上載簽署表格。請完成聲明，然後提交。","已上載簽署表格。請完成聲明，然後提交。"],
-  ["Sign with iAM Smart","以智方便簽署","以智方便簽署"],
-  ["Declarations","聲明","聲明"],
-  ["I declare the information is true and complete, and I accept the CITF Terms and Conditions.","我聲明資料真實完整，並接受 CITF 條款及條件。","我聲明資料真實完整，並接受 CITF 條款及條件。"],
-  ["I have read the Personal Information Collection Statement and consent to its terms.","我已閱讀收集個人資料聲明並同意其條款。","我已閱讀收集個人資料聲明並同意其條款。"],
-  ["No expenditure was committed before this submission. Any procurement before the approval notice is at our own risk.","本次提交前沒有承擔開支。批核通知發出前的任何採購，風險由我們自行承擔。","本次提交前沒有承擔開支。批核通知發出前的任何採購，風險由我們自行承擔。"],
-  ["Submit application","提交申請","提交申請"],["Submit for endorsement","送交加簽","送交加簽"],
-  ["Endorse and submit to CIC","加簽並提交予建造業議會","加簽並提交予建造業議會"],
-  ["Waiting for endorsement","等候加簽","等候加簽"],
-  ["As a Company User you prepare the application; your Company Admin endorses it and submits it to CIC.","公司用戶負責填寫申請；公司管理員加簽後提交予建造業議會。","公司用戶負責填寫申請；公司管理員加簽後提交予建造業議會。"],
-  ["Welcome back, ","歡迎回來，","歡迎回來，"],
-  ["Here is where your CITF applications stand today","以下是你的 CITF 申請目前的進度","以下是你的 CITF 申請目前的進度"],
-  ["+ New funding application","+ 新建資助申請","+ 新建資助申請"],
-  ["Your funding journey","資助進程","資助進程"],["Needs your action","需要你處理","需要你處理"],
-  ["No active applications yet.","目前沒有進行中的申請。","目前沒有進行中的申請。"],
-  ["Nothing to do right now.","目前沒有待辦事項。","目前沒有待辦事項。"],
-  ["Pre-award","批核前","批核前"],["Award","批核","批核"],["Post-award","批核後","批核後"],
-  ["Apply and review","申請及審核","申請及審核"],["Approved, letter issued","已批核，信函已發出","已批核，信函已發出"],
-  ["Claims and compliance","申領及合規","申領及合規"],
-  ["Active applications","進行中的申請","進行中的申請"],["Claims in progress","申領進行中","申領進行中"],
-  ["Need your action","需要你處理","需要你處理"],["Remaining ACT + BIM cap","ACT + BIM 尚餘上限","ACT + BIM 尚餘上限"],
-  ["CITF profile","CITF 資料","CITF 資料"],["Eligibility","資格","資格"],
-  ["Checked against CIC Data Management Platform","已對照建造業議會數據管理平台","已對照建造業議會數據管理平台"],
-  ["Shareholders","股東","股東"],["Projects / sites","工程／地盤","工程／地盤"],
-  ["Disbursement bank account","發放款項銀行帳戶","發放款項銀行帳戶"],["Not provided","未提供","未提供"],
-  ["Complete your CITF profile before submitting.","提交前請先填妥 CITF 資料。","提交前請先填妥 CITF 資料。"],
-  ["My applications","我的申請","我的申請"],["Application","申請","申請"],["Status","狀態","狀態"],
-  ["Pledged result","承諾結果日期","承諾結果日期"],["Disbursement requests","發放申請","發放申請"],
-  ["DR","發放","發放"],["Claimed","申領金額","申領金額"],["No disbursement requests yet.","尚未有發放申請。","尚未有發放申請。"],
-  ["Overview","概覽","概覽"],["Q&A","問答","問答"],["Disbursement","發放","發放"],
-  ["Changes & withdrawal","更改及撤回","更改及撤回"],["Compliance","合規","合規"],
-  ["Item","項目","項目"],["Approved grant","已批資助額","已批資助額"],["History","記錄","記錄"],
-  ["Queries from CIC","建造業議會的查詢","建造業議會的查詢"],
-  ["Answer each query here; email replies are not accepted. If no reply is received within 90 days, processing is suspended.","請在此回答每項查詢；不接受電郵回覆。若 90 日內未收到回覆，處理會暫停。","請在此回答每項查詢；不接受電郵回覆。若 90 日內未收到回覆，處理會暫停。"],
-  ["Your answer","你的回覆","你的回覆"],["Attach supporting file (sample)","附上證明文件（範例）","附上證明文件（範例）"],
-  ["No queries.","沒有查詢。","沒有查詢。"],["Submit answers","提交回覆","提交回覆"],
-  ["Letters from CIC","建造業議會信函","建造業議會信函"],["View / download","查看／下載","查看／下載"],
-  ["AI quality check source:","人工智能質素檢查來源：","人工智能質素檢查來源："],
-  ["A CIC officer reviews the findings. AI does not approve the application.","建造業議會人員會審閱結果。人工智能不會批核申請。","建造業議會人員會審閱結果。人工智能不會批核申請。"],
-  ["CIC needs more information.","建造業議會需要更多資料。","建造業議會需要更多資料。"],["Answer the queries","回答查詢","回答查詢"],
-  ["submitted","提交日期","提交日期"],["pledged result","承諾結果日期","承諾結果日期"],
-  ["Change requests and withdrawals are available after approval.","批核後才可申請更改或撤回。","批核後才可申請更改或撤回。"],
-  ["Request a change or withdraw","申請更改或撤回","申請更改或撤回"],
-  ["Approved qty","已批數量","已批數量"],["Proposed qty","擬議數量","擬議數量"],
-  ["Approved unit price","已批單價","已批單價"],["Proposed unit price","擬議單價","擬議單價"],
-  ["Reason and justification","原因及理由","原因及理由"],
-  ["Withdraw the whole application instead","改為撤回整份申請","改為撤回整份申請"],
-  ["Withdrawing means you lose the right to submit further disbursement requests for this application.","撤回後不能再就此申請提交發放款項申請。","撤回後不能再就此申請提交發放款項申請。"],
-  ["Submit request","提交申請","提交申請"],
-  ["Ask CIC a question","向建造業議會提問","向建造業議會提問"],
-  ["Your questions to CIC, each linked to an application or disbursement request.","你向建造業議會提出的問題，每條都連結到一份申請或發放申請。","你向建造業議會提出的問題，每條都連結到一份申請或發放申請。"],
-  ["+ Ask CIC a question","+ 向建造業議會提問","+ 向建造業議會提問"],["+ Ask CIC","+ 詢問建造業議會","+ 詢問建造業議會"],
-  ["Ticket","查詢編號","查詢編號"],["Linked to","關聯個案","關聯個案"],["Subject","主題","主題"],
-  ["Last update","最後更新","最後更新"],["No messages yet.","尚未有訊息。","尚未有訊息。"],
-  ["CIC replied","建造業議會已回覆","建造業議會已回覆"],["You wrote","你發出","你發出"],
-  ["Every message is linked to an application or disbursement request, so the officer handling it sees the full history.","每條訊息都連結到申請或發放申請，負責人員可以看到完整記錄。","每條訊息都連結到申請或發放申請，負責人員可以看到完整記錄。"],
-  ["About","關於","關於"],["Topic","類別","類別"],["Your question","你的問題","你的問題"],
-  ["Attach a file (sample)","附上檔案（範例）","附上檔案（範例）"],["Send to CIC","發送予建造業議會","發送予建造業議會"],
-  ["Reply","回覆","回覆"],["Message","訊息內容","訊息內容"],["Send","發送","發送"],
-  ["My question is answered – close","問題已獲解答，關閉","問題已獲解答，關閉"],
-  ["This ticket is closed.","此查詢已關閉。","此查詢已關閉。"],["Reopen","重新打開","重新打開"],["Not found","找不到","找不到"],
-  ["Messages about this application","關於本申請的訊息","關於本申請的訊息"],
-  ["Messages about this request","關於本發放申請的訊息","關於本發放申請的訊息"],
-  ["CIC Buddy","CIC Buddy","CIC Buddy"],["AI assistant · CITF rules","人工智能助手 · CITF 規則","人工智能助手 · CITF 規則"],
-  ["Hi! I can explain CITF rules, why an item was not funded, and where your applications stand. Pick a question or type your own.","你好！我可以解釋 CITF 規則、項目為何不獲資助，以及申請進度。請選擇問題或自行輸入。","你好！我可以解釋 CITF 規則、項目為何不獲資助，以及申請進度。請選擇問題或自行輸入。"],
-  ["Why was my item not funded?","為什麼我的項目不獲資助？","為什麼我的項目不獲資助？"],
-  ["Which documents do I need?","我需要哪些文件？","我需要哪些文件？"],
-  ["How much funding is left?","還剩多少資助額？","還剩多少資助額？"],
-  ["How do disbursements work?","發放款項怎樣運作？","發放款項怎樣運作？"],
-  ["Ask about CITF rules…","詢問 CITF 規則…","詢問 CITF 規則…"],
-  ["Company profile","公司資料","公司資料"],["Users & access","用戶及權限","用戶及權限"],["Document vault","文件庫","文件庫"],
-  ["Your CIC services","你的建造業議會服務","你的建造業議會服務"],
-  ["CITF Application Portal","CITF 申請入口網站","CITF 申請入口網站"],
-  ["Apply for CITF funding, claim disbursements, Q&A","申請 CITF 資助、申領發放、問答","申請 CITF 資助、申領發放、問答"],
-  ["Pre-approved List Portal","預先批核清單入口網站","預先批核清單入口網站"],
-  ["Apply to list products and courses; annual review","申請把產品及課程列入清單；周年覆核","申請把產品及課程列入清單；周年覆核"],
-  ["CIC CompanyID","建造業議會公司編號","建造業議會公司編號"],["Not issued yet","尚未發出","尚未發出"],
-  ["Profile completeness","資料完整度","資料完整度"],["BR expiry","商業登記證到期日","商業登記證到期日"],
-  ["Only the Company Admin can edit.","只有公司管理員可以修改。","只有公司管理員可以修改。"],
-  ["Changes are logged in the audit trail.","更改會記入審計記錄。","更改會記入審計記錄。"],
-  ["Save changes","儲存更改","儲存更改"],["Resubmit to CIC","重新提交予建造業議會","重新提交予建造業議會"],
-  ["Users and application access","用戶及應用權限","用戶及應用權限"],["+ Invite user","+ 邀請用戶","+ 邀請用戶"],
-  ["Name","姓名","姓名"],["Role","角色","角色"],["Last sign-in","上次登入","上次登入"],
-  ["Upload renewed BR","上載已續期的商業登記證","上載已續期的商業登記證"],
-  ["Version","版本","版本"],["Uploaded","上載時間","上載時間"],["Virus scan","病毒掃描","病毒掃描"],
-  ["Building Information Modelling (incl. BIM training)","建築信息模擬（包括 BIM 培訓）","建築信息模擬（包括 BIM 培訓）"],
-  ["Advanced Construction Technology","先進建造技術","先進建造技術"],
-  ["Prefabricated Steel Rebar","預製鋼筋","預製鋼筋"],
-  ["Modular Integrated Construction","組裝合成建築法","組裝合成建築法"],
-  ["Multi-trade Integrated MEP","機電裝備合成法","機電裝備合成法"],
-  ["Manpower Development","人力發展","人力發展"],
-  ["Client / Employer","客戶／僱主","客戶／僱主"],["Main Contractor","總承建商","總承建商"],
-  ["Specialist Subcontractor","專門分包商","專門分包商"],["Consultant","顧問","顧問"],
-  ["Materials / Product Supplier","材料／產品供應商","材料／產品供應商"],["Training Provider","培訓機構","培訓機構"],
-  ["NAR1 (Annual Return)","周年申報表（NAR1）","周年申報表（NAR1）"],["Shareholder BR","股東商業登記證","股東商業登記證"],
-  ["Quotation","報價","報價"],["Catalogue / user manual","目錄／使用手冊","目錄／使用手冊"],
-  ["Comparison sheet","比較表","比較表"],["Budget","預算","預算"],
-  ["Applicant capability evidence","申請人能力證明","申請人能力證明"],
-  ["Timeline with milestones and KPIs","含里程碑及關鍵指標的時間表","含里程碑及關鍵指標的時間表"],
-  ["Choose at least one scheme","請至少選擇一個計劃","請至少選擇一個計劃"],
-  ["Choose at least one scheme.","請至少選擇一個計劃。","請至少選擇一個計劃。"],
-  ["Warn:","警告：","警告："],["Error:","錯誤：","錯誤："],
-  ["Great","優秀","優秀"],["Nice","不錯","不錯"],["Good","良好","良好"],
-  ["Choose the project / site","請選擇工程／地盤","請選擇工程／地盤"],
-  ["Add at least one item","請至少加入一個項目","請至少加入一個項目"],
-  ["Project objective and expected benefits are missing","尚未填寫項目目標及預期效益","尚未填寫項目目標及預期效益"],
-  ["Project objective is over 250 words","項目目標超過 250 字","項目目標超過 250 字"],
-  ["Missing document: ","缺少文件：","缺少文件："],
-  ["Application not found.","找不到該申請。","找不到該申請。"],
-  ["Finish draft ","完成草稿 ","完成草稿 "],
-  ["Answer CIC’s query on ","回答建造業議會對以下申請的查詢：","回答建造業議會對以下申請的查詢："],
-  ["Request the first disbursement for ","申請首次發放：","申請首次發放："],
-  ["After payment by bank transfer","以銀行轉賬付款後","以銀行轉賬付款後"],
-  ["Deposit (first instalment)","首期（第一期發放）","首期（第一期發放）"],
-  ["Progress payment","進度發放","進度發放"],["Final payment","最後一期發放","最後一期發放"],
-  ["First instalment","第一期發放","第一期發放"],["Progress instalment","進度發放","進度發放"],["Final instalment","最後一期發放","最後一期發放"],
-  ["Eligibility and funding rules","資格及資助規則","資格及資助規則"],
-  ["Documents and quotations","文件及報價","文件及報價"],
-  ["Disbursement and payment","發放及付款","發放及付款"],
-  ["Change of application","更改申請","更改申請"],
-  ["Portal or technical issue","入口網站或技術問題","入口網站或技術問題"],["Other","其他","其他"],
-  ["Company","公司","公司"],["Individual","個人","個人"],
-  ["rental","租賃","租賃"],["locally developed","本地研發","本地研發"],["general","一般","一般"],
-  ["Secretariat approval","秘書處審批","秘書處審批"],["review","審核","審核"],
-  ["Total applied ","申請總額 ","申請總額 "],["estimated grant ","估計資助額 ","估計資助額 "],
-  ["Last AI quality check:","上次人工智能質素檢查：","上次人工智能質素檢查："],
-  ["Warn:","警示：","警示："],["Error:","錯誤：","錯誤："],["Reading…","讀取中…","讀取中…"],
-  ["✓ Read","✓ 已讀取","✓ 已讀取"],["Readable","清晰可讀","清晰可讀"],
-  ["Quotation matches the form","報價與表格金額相符","報價與表格金額相符"],
-  ["Document is a NAR1 annual return with all required sections clearly legible.","此檔為周年申報表（NAR1），所需部分清晰可讀。","此檔為周年申報表（NAR1），所需部分清晰可讀。"],
-  ["The document is a Form NAR1 Annual Return filed with the Companies Registry, not a catalogue or user manual.","此檔為公司註冊處存檔的周年申報表（NAR1），不是產品目錄或使用手冊。","此檔為公司註冊處存檔的周年申報表（NAR1），不是產品目錄或使用手冊。"],
-  ["Great","很好","很好"],["Nice","不錯","不錯"],["Good","良好","良好"],["Flag","標記","標記"],
+  ["AI checked implementation plan","人工智能已檢查實施方案"],
+  ["Need at least 12 words (now 2)","至少需要 12 個詞（現在 2 個）"],
+  ["Keep it to 250 words or fewer","請控制在 250 詞以內"],
+  ["Not sure what to apply for?","不確定可以申請什麼？"],
+  ["Describe your project in one sentence, e.g. tower crane site needing safety monitoring","用一句話描述工程，例如：需要安全監察的天秤地盤"],
+  ["Suggest","建議"],["optional","可選"],
+  ["Check before you submit","提交前檢查"],
+  ["Submission is blocked until these are fixed:","須先處理以下事項才能提交："],
+  ["✓ AI completeness check passed. All required data and documents are present.","✓ 人工智能完整性檢查已通過。所需資料和文件齊全。"],
+  ["Schemes","計劃"],["Project","工程"],["Amount applied","申請金額"],
+  ["Estimated grant","估計資助額"],["Pledged result date","承諾結果日期"],
+  ["Approval route","審批途徑"],["Information deadline","資料限期"],
+  ["Application form","申請表格"],["Generate form","生成表格"],
+  ["Generate and export PDF","產生並匯出PDF"],
+  ["Upload signed and chopped form","上載已簽署及蓋章的表格"],
+  ["Upload signed and chopped file","上載已簽署及蓋章的文件"],
+  ["Download signed sample","下載測試用已簽署PDF"],
+  ["Upload Signed Application Form","上載已簽署申請表"],
+  ["Confirm the scanned PDF contains the management representative's signature and company chop.","請確認掃描的 PDF 載有管理代表的簽署及公司印章。"],
+  ["Choose signed PDF (maximum 2 MB)","選擇已簽署 PDF（最大 2 MB）"],
+  ["Download link for a larger signed PDF","較大已簽署 PDF 的下載連結"],
+  ["Local demo: the filename is retained in this browser; no file is sent to CIC. You can also use the sample below.","本地示範：檔名只保留在此瀏覽器，不會把檔案傳送給建造業議會。你也可以使用下方的樣本。"],
+  ["Use signed sample","使用已簽署樣本"],
+  ["Confirm upload","確認上載"],
+  ["Choose either a file or a download link.","請只選擇檔案或下載連結其中一項。"],
+  ["Enter a valid HTTP or HTTPS download link.","請輸入有效的 HTTP 或 HTTPS 下載連結。"],
+  ["Choose a signed PDF file or provide a download link.","請選擇已簽署的 PDF，或提供下載連結。"],
+  ["Choose a PDF no larger than 2 MB, or provide a download link.","請選擇不大於 2 MB 的 PDF，或提供下載連結。"],
+  ["Set your management representative in the CITF profile first.","請先在 CITF 資料中設定管理代表。"],
+  ["Signed form uploaded. Complete declarations, then submit.","已上載簽署表格。請完成聲明，然後提交。"],
+  ["Sign with iAM Smart","以智方便簽署"],
+  ["Declarations","聲明"],
+  ["I declare the information is true and complete, and I accept the CITF Terms and Conditions.","我聲明資料真實完整，並接受 CITF 條款及條件。"],
+  ["I have read the Personal Information Collection Statement and consent to its terms.","我已閱讀收集個人資料聲明並同意其條款。"],
+  ["No expenditure was committed before this submission. Any procurement before the approval notice is at our own risk.","本次提交前沒有承擔開支。批核通知發出前的任何採購，風險由我們自行承擔。"],
+  ["Submit application","提交申請"],["Submit for endorsement","送交加簽"],
+  ["Endorse and submit to CIC","加簽並提交予建造業議會"],
+  ["Waiting for endorsement","等候加簽"],
+  ["As a Company User you prepare the application; your Company Admin endorses it and submits it to CIC.","公司用戶負責填寫申請；公司管理員加簽後提交予建造業議會。"],
+  ["Welcome back, ","歡迎回來，"],
+  ["Here is where your CITF applications stand today","以下是你的 CITF 申請目前的進度"],
+  ["+ New funding application","+ 新建資助申請"],
+  ["Your funding journey","資助進程"],["Needs your action","需要你處理"],
+  ["No active applications yet.","目前沒有進行中的申請。"],
+  ["Nothing to do right now.","目前沒有待辦事項。"],
+  ["Pre-award","批核前"],["Award","批核"],["Post-award","批核後"],
+  ["Apply and review","申請及審核"],["Approved, letter issued","已批核，信函已發出"],
+  ["Claims and compliance","申領及合規"],
+  ["Active applications","進行中的申請"],["Claims in progress","申領進行中"],
+  ["Need your action","需要你處理"],["Remaining ACT + BIM cap","ACT + BIM 尚餘上限"],
+  ["CITF profile","CITF 資料"],["Eligibility","資格"],
+  ["Checked against CIC Data Management Platform","已對照建造業議會數據管理平台"],
+  ["Shareholders","股東"],["Projects / sites","工程／地盤"],
+  ["Disbursement bank account","發放款項銀行帳戶"],["Not provided","未提供"],
+  ["Complete your CITF profile before submitting.","提交前請先填妥 CITF 資料。"],
+  ["My applications","我的申請"],["Application","申請"],["Status","狀態"],
+  ["Pledged result","承諾結果日期"],["Disbursement requests","發放申請"],
+  ["DR","發放"],["Claimed","申領金額"],["No disbursement requests yet.","尚未有發放申請。"],
+  ["Overview","概覽"],["Q&A","問答"],["Disbursement","發放"],
+  ["Changes & withdrawal","更改及撤回"],["Compliance","合規"],
+  ["Item","項目"],["Approved grant","已批資助額"],["History","記錄"],
+  ["Queries from CIC","建造業議會的查詢"],
+  ["Answer each query here; email replies are not accepted. If no reply is received within 90 days, processing is suspended.","請在此回答每項查詢；不接受電郵回覆。若 90 日內未收到回覆，處理會暫停。"],
+  ["Your answer","你的回覆"],["Attach supporting file (sample)","附上證明文件（範例）"],
+  ["No queries.","沒有查詢。"],["Submit answers","提交回覆"],
+  ["Letters from CIC","建造業議會信函"],["View / download","查看／下載"],
+  ["AI quality check source:","人工智能質素檢查來源："],
+  ["A CIC officer reviews the findings. AI does not approve the application.","建造業議會人員會審閱結果。人工智能不會批核申請。"],
+  ["CIC needs more information.","建造業議會需要更多資料。"],["Answer the queries","回答查詢"],
+  ["submitted","提交日期"],["pledged result","承諾結果日期"],
+  ["Change requests and withdrawals are available after approval.","批核後才可申請更改或撤回。"],
+  ["Request a change or withdraw","申請更改或撤回"],
+  ["Approved qty","已批數量"],["Proposed qty","擬議數量"],
+  ["Approved unit price","已批單價"],["Proposed unit price","擬議單價"],
+  ["Reason and justification","原因及理由"],
+  ["Withdraw the whole application instead","改為撤回整份申請"],
+  ["Withdrawing means you lose the right to submit further disbursement requests for this application.","撤回後不能再就此申請提交發放款項申請。"],
+  ["Submit request","提交申請"],
+  ["Ask CIC a question","向建造業議會提問"],
+  ["Your questions to CIC, each linked to an application or disbursement request.","你向建造業議會提出的問題，每條都連結到一份申請或發放申請。"],
+  ["+ Ask CIC a question","+ 向建造業議會提問"],["+ Ask CIC","+ 詢問建造業議會"],
+  ["Ticket","查詢編號"],["Linked to","關聯個案"],["Subject","主題"],
+  ["Last update","最後更新"],["No messages yet.","尚未有訊息。"],
+  ["CIC replied","建造業議會已回覆"],["You wrote","你發出"],
+  ["Every message is linked to an application or disbursement request, so the officer handling it sees the full history.","每條訊息都連結到申請或發放申請，負責人員可以看到完整記錄。"],
+  ["About","關於"],["Topic","類別"],["Your question","你的問題"],
+  ["Attach a file (sample)","附上檔案（範例）"],["Send to CIC","發送予建造業議會"],
+  ["Reply","回覆"],["Message","訊息內容"],["Send","發送"],
+  ["My question is answered – close","問題已獲解答，關閉"],
+  ["This ticket is closed.","此查詢已關閉。"],["Reopen","重新打開"],["Not found","找不到"],
+  ["Messages about this application","關於本申請的訊息"],
+  ["Messages about this request","關於本發放申請的訊息"],
+  ["CIC Buddy","CIC Buddy"],["AI assistant · CITF rules","人工智能助手 · CITF 規則"],
+  ["Hi! I can explain CITF rules, why an item was not funded, and where your applications stand. Pick a question or type your own.","你好！我可以解釋 CITF 規則、項目為何不獲資助，以及申請進度。請選擇問題或自行輸入。"],
+  ["Why was my item not funded?","為什麼我的項目不獲資助？"],
+  ["Which documents do I need?","我需要哪些文件？"],
+  ["How much funding is left?","還剩多少資助額？"],
+  ["How do disbursements work?","發放款項怎樣運作？"],
+  ["Ask about CITF rules…","詢問 CITF 規則…"],
+  ["Company profile","公司資料"],["Users & access","用戶及權限"],["Document vault","文件庫"],
+  ["Your CIC services","你的建造業議會服務"],
+  ["CITF Application Portal","CITF 申請入口網站"],
+  ["Apply for CITF funding, claim disbursements, Q&A","申請 CITF 資助、申領發放、問答"],
+  ["Pre-approved List Portal","預先批核清單入口網站"],
+  ["Apply to list products and courses; annual review","申請把產品及課程列入清單；周年覆核"],
+  ["CIC CompanyID","建造業議會公司編號"],["Not issued yet","尚未發出"],
+  ["Profile completeness","資料完整度"],["BR expiry","商業登記證到期日"],
+  ["Only the Company Admin can edit.","只有公司管理員可以修改。"],
+  ["Changes are logged in the audit trail.","更改會記入審計記錄。"],
+  ["Save changes","儲存更改"],["Resubmit to CIC","重新提交予建造業議會"],
+  ["Users and application access","用戶及應用權限"],["+ Invite user","+ 邀請用戶"],
+  ["Name","姓名"],["Role","角色"],["Last sign-in","上次登入"],
+  ["Upload renewed BR","上載已續期的商業登記證"],
+  ["Version","版本"],["Uploaded","上載時間"],["Virus scan","病毒掃描"],
+  ["Building Information Modelling (incl. BIM training)","建築信息模擬（包括 BIM 培訓）"],
+  ["Advanced Construction Technology","先進建造技術"],
+  ["Prefabricated Steel Rebar","預製鋼筋"],
+  ["Modular Integrated Construction","組裝合成建築法"],
+  ["Multi-trade Integrated MEP","機電裝備合成法"],
+  ["Manpower Development","人力發展"],
+  ["Client / Employer","客戶／僱主"],["Main Contractor","總承建商"],
+  ["Specialist Subcontractor","專門分包商"],["Consultant","顧問"],
+  ["Materials / Product Supplier","材料／產品供應商"],["Training Provider","培訓機構"],
+  ["NAR1 (Annual Return)","周年申報表（NAR1）"],["Shareholder BR","股東商業登記證"],
+  ["Quotation","報價"],["Catalogue / user manual","目錄／使用手冊"],
+  ["Comparison sheet","比較表"],["Budget","預算"],
+  ["Applicant capability evidence","申請人能力證明"],
+  ["Timeline with milestones and KPIs","含里程碑及關鍵指標的時間表"],
+  ["Choose at least one scheme","請至少選擇一個計劃"],
+  ["Choose at least one scheme.","請至少選擇一個計劃。"],
+  ["Warn:","警告："],["Error:","錯誤："],
+  ["Great","優秀"],["Nice","不錯"],["Good","良好"],
+  ["Choose the project / site","請選擇工程／地盤"],
+  ["Add at least one item","請至少加入一個項目"],
+  ["Project objective and expected benefits are missing","尚未填寫項目目標及預期效益"],
+  ["Project objective is over 250 words","項目目標超過 250 字"],
+  ["Missing document: ","缺少文件："],
+  ["Application not found.","找不到該申請。"],
+  ["Finish draft ","完成草稿 "],
+  ["Answer CIC’s query on ","回答建造業議會對以下申請的查詢："],
+  ["Request the first disbursement for ","申請首次發放："],
+  ["After payment by bank transfer","以銀行轉賬付款後"],
+  ["Deposit (first instalment)","首期（第一期發放）"],
+  ["Progress payment","進度發放"],["Final payment","最後一期發放"],
+  ["First instalment","第一期發放"],["Progress instalment","進度發放"],["Final instalment","最後一期發放"],
+  ["Eligibility and funding rules","資格及資助規則"],
+  ["Documents and quotations","文件及報價"],
+  ["Disbursement and payment","發放及付款"],
+  ["Change of application","更改申請"],
+  ["Portal or technical issue","入口網站或技術問題"],["Other","其他"],
+  ["Company","公司"],["Individual","個人"],
+  ["rental","租賃"],["locally developed","本地研發"],["general","一般"],
+  ["Secretariat approval","秘書處審批"],["review","審核"],
+  ["Total applied ","申請總額 "],["estimated grant ","估計資助額 "],
+  ["Last AI quality check:","上次人工智能質素檢查："],
+  ["Warn:","警示："],["Error:","錯誤："],["Reading…","讀取中…"],
+  ["✓ Read","✓ 已讀取"],["Readable","清晰可讀"],
+  ["Quotation matches the form","報價與表格金額相符"],
+  ["Document is a NAR1 annual return with all required sections clearly legible.","此檔為周年申報表（NAR1），所需部分清晰可讀。"],
+  ["The document is a Form NAR1 Annual Return filed with the Companies Registry, not a catalogue or user manual.","此檔為公司註冊處存檔的周年申報表（NAR1），不是產品目錄或使用手冊。"],
+  ["Great","很好"],["Nice","不錯"],["Good","良好"],["Flag","標記"],
   ["AI judgment (indoor / outdoor) — not an error","人工智能判断（室内／室外）— 不是错误","人工智能判斷（室內／室外）— 不是錯誤"],
-  ["Pre-filled by AI from the uploaded document","由人工智能根據上載文件預填","由人工智能根據上載文件預填"],
-  ["Main","主導航","主導航"],["Required","必填","必填"],
-  ["Pre-approved List application","預先批核清單申請","預先批核清單申請"],
-  ["category not chosen","尚未選擇類別","尚未選擇類別"],
-  ["BIM software","BIM 軟件","BIM 軟件"],["BIM training","BIM 培訓","BIM 培訓"],
-  ["Advanced Construction Technologies (ACT)","先進建造技術（ACT）","先進建造技術（ACT）"],
-  ["BIM training courses for construction practitioners.","面向建造業從業人員的 BIM 培訓課程。","面向建造業從業人員的 BIM 培訓課程。"],
-  ["BIM authoring, coordination, CDE and field software.","BIM 建模、協調、通用數據環境及現場軟件。","BIM 建模、協調、通用數據環境及現場軟件。"],
-  ["Equipment and systems that raise productivity, safety, quality or sustainability.","提升生產力、安全、質量或可持續性的設備及系統。","提升生產力、安全、質量或可持續性的設備及系統。"],
-  ["e.g. Revit for site engineers, BIM coordinator course","例如：地盤工程師 Revit、BIM 協調員課程","例如：地盤工程師 Revit、BIM 協調員課程"],
-  ["e.g. BIM authoring, common data environment, clash detection","例如：BIM 建模、通用數據環境、碰撞檢測","例如：BIM 建模、通用數據環境、碰撞檢測"],
-  ["e.g. rebar tying robot, AI safety camera, smart site monitoring","例如：綁紮鋼筋機械人、人工智能安全攝像頭、智慧地盤監測","例如：綁紮鋼筋機械人、人工智能安全攝像頭、智慧地盤監測"],
-  ["Category","類別","類別"],["Declarations and uploads","聲明及上載","聲明及上載"],["Review and submit","覆核及提交","覆核及提交"],
-  ["New software","新軟件","新軟件"],["New course","新課程","新課程"],["New technology","新技術","新技術"],
-  ["Not started","尚未填寫","尚未填寫"],
-  ["✨ Fill this form from your documents","✨ 根據你的文件填寫此表格","✨ 根據你的文件填寫此表格"],
-  ["Fill this form from your documents","根據你的文件填寫此表格","根據你的文件填寫此表格"],
-  ["Upload the catalogue or data sheet and AI fills all 9 sections. You check and edit before saving.","上載產品目錄或規格書，人工智能會填寫全部 9 個部分。儲存前請核對並修改。","上載產品目錄或規格書，人工智能會填寫全部 9 個部分。儲存前請核對並修改。"],
-  ["Upload the course outline and AI fills all 9 sections. You check and edit before saving.","上載課程大綱，人工智能會填寫全部 9 個部分。儲存前請核對並修改。","上載課程大綱，人工智能會填寫全部 9 個部分。儲存前請核對並修改。"],
-  ["✨ One-click prefill","✨ 一鍵預填","✨ 一鍵預填"],["One-click prefill","一鍵預填","一鍵預填"],
+  ["Pre-filled by AI from the uploaded document","由人工智能根據上載文件預填"],
+  ["Main","主導航"],["Required","必填"],
+  ["Pre-approved List application","預先批核清單申請"],
+  ["category not chosen","尚未選擇類別"],
+  ["BIM software","BIM 軟件"],["BIM training","BIM 培訓"],
+  ["Advanced Construction Technologies (ACT)","先進建造技術（ACT）"],
+  ["BIM training courses for construction practitioners.","面向建造業從業人員的 BIM 培訓課程。"],
+  ["BIM authoring, coordination, CDE and field software.","BIM 建模、協調、通用數據環境及現場軟件。"],
+  ["Equipment and systems that raise productivity, safety, quality or sustainability.","提升生產力、安全、質量或可持續性的設備及系統。"],
+  ["e.g. Revit for site engineers, BIM coordinator course","例如：地盤工程師 Revit、BIM 協調員課程"],
+  ["e.g. BIM authoring, common data environment, clash detection","例如：BIM 建模、通用數據環境、碰撞檢測"],
+  ["e.g. rebar tying robot, AI safety camera, smart site monitoring","例如：綁紮鋼筋機械人、人工智能安全攝像頭、智慧地盤監測"],
+  ["Category","類別"],["Declarations and uploads","聲明及上載"],["Review and submit","覆核及提交"],
+  ["New software","新軟件"],["New course","新課程"],["New technology","新技術"],
+  ["Not started","尚未填寫"],
+  ["✨ Fill this form from your documents","✨ 根據你的文件填寫此表格"],
+  ["Fill this form from your documents","根據你的文件填寫此表格"],
+  ["Upload the catalogue or data sheet and AI fills all 9 sections. You check and edit before saving.","上載產品目錄或規格書，人工智能會填寫全部 9 個部分。儲存前請核對並修改。"],
+  ["Upload the course outline and AI fills all 9 sections. You check and edit before saving.","上載課程大綱，人工智能會填寫全部 9 個部分。儲存前請核對並修改。"],
+  ["✨ One-click prefill","✨ 一鍵預填"],["One-click prefill","一鍵預填"],
   ["Prefill from a product webpage","從產品網頁預填","从产品网页预填"],
   ["Paste a public product URL, then click Confirm. AI reads the page and fills all 9 sections.","貼上公開產品網頁，然後按「確認」。人工智能會讀取頁面並填寫全部 9 部分。","贴上公开产品网页，然后按「确认」。人工智能会读取页面并填写全部 9 部分。"],
   ["Confirm","確認","确认"],
   ["Paste a product URL, then click Confirm","請先貼上產品網址，再按「確認」","请先贴上产品网址，再按「确认」"],
-  ["Pre-filled by AI from the webpage. Please check every section – you are responsible for the information submitted.","已由人工智能根據產品網頁預填。請核對每一部分 — 提交資料由你負責。","已由人工智能根據產品網頁預填。請核對每一部分 — 提交資料由你負責。"],
-  ["Pre-filled by AI from your documents. Please check every section – you are responsible for the information submitted.","已由人工智能根據你的文件預填。請核對每一部分，你須對所提交資料負責。","已由人工智能根據你的文件預填。請核對每一部分，你須對所提交資料負責。"],
-  ["Fields marked * are needed to submit. CIC sets the final list of required fields; the form is configured in D365, not coded.","標有 * 的欄位為提交所需。建造業議會決定必填欄位清單；表格在 D365 配置，並非寫死在程式裡。","標有 * 的欄位為提交所需。建造業議會決定必填欄位清單；表格在 D365 配置，並非寫死在程式裡。"],
-  ["Technical specifications and versions","技術規格及版本","技術規格及版本"],
-  ["Manufacturer and supplier","製造商及供應商","製造商及供應商"],
-  ["Launch, origin and local development","推出日期、原產地及本地研發","推出日期、原產地及本地研發"],
-  ["Core functions","核心功能","核心功能"],["Core innovation","核心創新","核心創新"],
-  ["Core merits against CITF objectives","對照 CITF 目標的主要優點","對照 CITF 目標的主要優點"],
-  ["Awards or patents","獎項或專利","獎項或專利"],["Job references","工程參考","工程參考"],["Price details","價格資料","價格資料"],
-  ["Product / system name","產品／系統名稱","產品／系統名稱"],["Course name","課程名稱","課程名稱"],
-  ["Model number","型號","型號"],["Course code","課程編號","課程編號"],
-  ["Current version / firmware","當前版本／韌體","當前版本／韌體"],
-  ["Course version / syllabus year","課程版本／大綱年份","課程版本／大綱年份"],
-  ["Technical specifications (key parameters, capacity, accuracy, power, compatibility)","技術規格（關鍵參數、能力、精度、功率、兼容性）","技術規格（關鍵參數、能力、精度、功率、兼容性）"],
-  ["Course outline (duration, mode, entry level, assessment)","課程大綱（課時、形式、入讀程度、評核）","課程大綱（課時、形式、入讀程度、評核）"],
-  ["Version updates (what changed in each version and when)","版本更新（各版本的改動及時間）","版本更新（各版本的改動及時間）"],
-  ["e.g. v5.0 (03/2026): adds PPE detection; v4.2 (09/2025): night mode","例如：v5.0（2026/03）新增個人防護裝備檢測；v4.2（2025/09）夜間模式","例如：v5.0（2026/03）新增個人防護裝備檢測；v4.2（2025/09）夜間模式"],
-  ["Manufacturer","製造商","製造商"],["Training provider","培訓機構","培訓機構"],
-  ["Country / place","國家／地區","國家／地區"],["Website","網站","網站"],
-  ["Supplier / local agent in Hong Kong","香港供應商／本地代理","香港供應商／本地代理"],
-  ["Supplier contact (name, phone, email)","供應商聯絡人（姓名、電話、電郵）","供應商聯絡人（姓名、電話、電郵）"],
-  ["Sole agent in Hong Kong?","是否香港獨家代理？","是否香港獨家代理？"],
-  ["First launch date","首次推出日期","首次推出日期"],
-  ["Origin (country / place of manufacture)","原產地（製造國家／地區）","原產地（製造國家／地區）"],
-  ["Developed in","研發地","研發地"],
-  ["Locally developed in Hong Kong?","是否於香港本地研發？","是否於香港本地研發？"],
-  ["Local development proof","本地研發證明","本地研發證明"],
-  ["Choose “Yes” above to upload local development proof.","在上方選擇「是」以上載本地研發證明。","在上方選擇「是」以上載本地研發證明。"],
-  ["Core functions – what it does on site","核心功能 — 它在地盤上做什麼","核心功能 — 它在地盤上做什麼"],
-  ["Learning outcomes – what participants can do after the course","學習成果 — 學員完成課程後能做什麼","學習成果 — 學員完成課程後能做什麼"],
-  ["Core innovation / innovative features – what is new compared with current practice or similar products","核心創新／創新特點 — 相對現行做法或同類產品的新之處","核心創新／創新特點 — 相對現行做法或同類產品的新之處"],
-  ["How it improves the construction process against these objectives (with figures if available)","它如何按這些目標改善建造工序（如有數據請列明）","它如何按這些目標改善建造工序（如有數據請列明）"],
-  ["Productivity","生產力","生產力"],["Safety","安全","安全"],["Quality","質量","質量"],
-  ["Environmental performance","環保表現","環保表現"],["Cost-effectiveness","成本效益","成本效益"],
-  ["Industry capability (manpower)","行業能力（人力）","行業能力（人力）"],
-  ["Awards and patents (name, number, year, issuing body)","獎項及專利（名稱、編號、年份、頒發機構）","獎項及專利（名稱、編號、年份、頒發機構）"],
-  ["e.g. Patent HK30012345 (2024); CIC Construction Innovation Award 2025 – Merit","例如：專利 HK30012345（2024）；建造業議會建造創新獎 2025 — 優異獎","例如：專利 HK30012345（2024）；建造業議會建造創新獎 2025 — 優異獎"],
-  ["Projects where it has been used","曾使用該產品的工程","曾使用該產品的工程"],
-  ["At least one is needed.","至少需要一項。","至少需要一項。"],
-  ["Client / main contractor","客戶／總承建商","客戶／總承建商"],["Year","年份","年份"],
-  ["Contact for reference","參考聯絡人","參考聯絡人"],
-  ["Current unit rate (HK$)","現時單價（港元）","現時單價（港元）"],
-  ["Rental rate (HK$ / month, if offered)","租金（港元／月，如有提供）","租金（港元／月，如有提供）"],
-  ["Duration (hours)","課時（小時）","課時（小時）"],
-  ["Minimum licence term (months)","最短許可期（月）","最短許可期（月）"],
-  ["per user licence per year","每用戶每年許可","每用戶每年許可"],
-  ["per participant","每名學員","每名學員"],["per set","每套","每套"],
-  ["Price history – previous rates for the same item (helps CIC compare prices at listing and annual review).","價格記錄 — 同一項目以往價格（便於建造業議會在列入清單及周年覆核時比較）。","價格記錄 — 同一項目以往價格（便於建造業議會在列入清單及周年覆核時比較）。"],
-  ["Effective from","生效日期","生效日期"],["Unit rate (HK$)","單價（港元）","單價（港元）"],["Remarks","備註","備註"],
-  ["Document matrix (AI / OCR)","文件清單（人工智能／文字識別）","文件清單（人工智能／文字識別）"],
-  ["Save item","儲存項目","儲存項目"],["Back to items","返回項目","返回項目"],
-  ["Which category are you applying for?","你申請哪個類別？","你申請哪個類別？"],
-  ["Categories follow the current CITF categorisation. One application covers one category; it can include several items.","類別按現行 CITF 分類。一份申請只涵蓋一個類別，可包含多個項目。","類別按現行 CITF 分類。一份申請只涵蓋一個類別，可包含多個項目。"],
-  ["Save and continue","儲存並繼續","儲存並繼續"],["Save as draft","儲存為草稿","儲存為草稿"],
-  ["Items in this application","本申請的項目","本申請的項目"],
-  ["+ Add item","+ 添加項目","+ 添加項目"],["+ Add course","+ 添加課程","+ 添加課程"],
-  ["Complete?","是否完整？","是否完整？"],
-  ["No items yet. Add the first product.","尚未有項目。請添加第一個產品。","尚未有項目。請添加第一個產品。"],
-  ["No items yet. Add the first course.","尚未有項目。請添加第一個課程。","尚未有項目。請添加第一個課程。"],
-  ["Continue to declarations","繼續到聲明","繼續到聲明"],
-  ["Technical declarations","技術聲明","技術聲明"],
-  ["✨ Prefill from company profile","✨ 從公司資料預填","✨ 從公司資料預填"],
-  ["Prefill from company profile","從公司資料預填","從公司資料預填"],
-  ["Full Compliance with Statutory Requirements","完全符合法定要求","完全符合法定要求"],
-  ["We declare that every item in this application complies with all applicable Hong Kong statutory requirements (including safety, electrical, radio-frequency and environmental regulations), and that we hold the licences and certificates needed to supply it.","我們聲明本申請的每個項目均符合所有適用的香港法定要求（包括安全、電氣、射頻及環保規例），並持有供應所需的牌照及證書。","我們聲明本申請的每個項目均符合所有適用的香港法定要求（包括安全、電氣、射頻及環保規例），並持有供應所需的牌照及證書。"],
-  ["Local Development","本地研發","本地研發"],
-  ["Intellectual property and pricing","知識產權及定價","知識產權及定價"],
-  ["We have the right to supply the items, and the unit rates offered to CITF applicants will not exceed those quoted here during the listing period.","我們有權供應這些項目，且在列明期間向 CITF 申請人提供的單價不會高於此處報價。","我們有權供應這些項目，且在列明期間向 CITF 申請人提供的單價不會高於此處報價。"],
-  ["Authorised signatory – name","獲授權簽署人姓名","獲授權簽署人姓名"],["Title","職銜","職銜"],
-  ["Technical information submitted","已提交的技術資料","已提交的技術資料"],
-  ["Upload or replace files on each item’s page. AI/OCR reads the document matrix (authorisation, specification, catalogue, patent, price list, performance comparison) and checks they match the details entered.","請在每個項目的頁面上載或更換檔案。人工智能／文字識別會閱讀文件清單（授權書、規格、目錄、專利、價目表、性能比較）並核對是否與所填資料一致。","請在每個項目的頁面上載或更換檔案。人工智能／文字識別會閱讀文件清單（授權書、規格、目錄、專利、價目表、性能比較）並核對是否與所填資料一致。"],
-  ["Complete these before submitting:","提交前請完成以下各項：","提交前請完成以下各項："],
-  ["✓ All required information, declarations and files are in place.","✓ 所需資料、聲明及檔案已齊備。","✓ 所需資料、聲明及檔案已齊備。"],
-  ["Submit application","提交申請","提交申請"],
-  ["Signed by","簽署人","簽署人"],["Files","文件","文件"],
-  ["products and courses listed for CITF","已列入 CITF 的產品及課程","已列入 CITF 的產品及課程"],
-  ["+ Apply to list a product","+ 申請把產品列入清單","+ 申請把產品列入清單"],
-  ["Reply now","立即回覆","立即回覆"],["My listed items","我已列入的項目","我已列入的項目"],
-  ["PA code","預先批核編號","預先批核編號"],["Approved price","批核價格","批核價格"],
-  ["Funding applications","資助申請","資助申請"],["Change / delist","更改／除名","更改／除名"],
-  ["My requests","我的申請","我的申請"],["Not submitted","尚未提交","尚未提交"],
-  ["Reply to query","回覆查詢","回覆查詢"],["Withdraw","撤回","撤回"],
-  ["Acknowledgement","確認書","確認書"],["(no items yet)","（尚無項目）","（尚無項目）"],
-  ["None","無","無"],["New listing","新列入","新列入"],["Change request","更改申請","更改申請"],
-  ["Yes","是","是"],["No","否","否"],
-  ["Authorisation letter","授權書","授權書"],["Specification","規格","規格"],["Catalogue","目錄","目錄"],
-  ["Patent documents","專利文件","專利文件"],["Price list","價目表","價目表"],
-  ["Performance comparison","性能比較","性能比較"],["Photos","照片","照片"],["Video","視頻","視頻"],
-  ["Reference letter","推薦信","推薦信"],["Test report","測試報告","測試報告"],
-  ["Not uploaded","未上載","未上載"],["Upload sample","上載示例","上載示例"],
-  ["Project","工程","工程"],["Client","客戶","客戶"],["Contact","聯絡人","聯絡人"],
-  ["Scheme","計劃","計劃"],["Status","狀態","狀態"],["Submitted","已提交","已提交"],["Type","類型","類型"],["Ref","編號","編號"],
-  ["Unit","單位","單位"],["AI / OCR","人工智能／文字識別","人工智能／文字識別"],["Pending AI","待人工智能檢查","待人工智能檢查"],
-  ["PDF matrix: authorisation letter, specification, catalogue, patent, price list and performance comparison are AI-read on upload. Files are renamed, e.g.","PDF 清單：授權書、規格、目錄、專利、價目表及性能比較會在上載時由人工智能閱讀。檔案會重新命名，例如","PDF 清單：授權書、規格、目錄、專利、價目表及性能比較會在上載時由人工智能閱讀。檔案會重新命名，例如"],
-  ["Levy Assessment & Collection","徵款評估及收取","徵款評估及收取"],
-  ["Specialist Trade Contractors scheme","專門行業承建商計劃","專門行業承建商計劃"],
-  ["External CIC system (SSO)","建造業議會外部系統（單一登入）","建造業議會外部系統（單一登入）"],
-  ["Levy-paying contractor (DMP match)","繳付徵款的承建商（與徵款記錄相符）","繳付徵款的承建商（與徵款記錄相符）"],
-  ["Levy-paying contractor","繳付徵款的承建商","繳付徵款的承建商"],
-  ["Legal name (English) 🔒 re-vetted by CIC","英文法定名稱 🔒 須由建造業議會覆核","英文法定名稱 🔒 須由建造業議會覆核"],
-  ["Legal name (Chinese) 🔒 re-vetted by CIC","中文法定名稱 🔒 須由建造業議會覆核","中文法定名稱 🔒 須由建造業議會覆核"],
-  ["BR number 🔒","商業登記號碼 🔒","商業登記號碼 🔒"],
-  ["Company type","公司類型","公司類型"],
-  ["Registered address","註冊地址","註冊地址"],
-  ["Correspondence address","通訊地址","通訊地址"],
-  ["Contact person","聯絡人","聯絡人"],
-  ["Telephone","電話","電話"],
-  ["Mobile","手提電話","手提電話"],
-  ["Company profile","公司資料","公司資料"],
-  ["Document vault","文件庫","文件庫"],
-  ["Your CIC services","你的建造業議會服務","你的建造業議會服務"],
-  ["Active users","有效用戶","有效用戶"],
-  ["Change in review","更改審核中","更改審核中"],
-  ["Non-pre-approved item – Form 1","非預先批核項目 — 表格 1","非預先批核項目 — 表格 1"],
-  ["Non-pre-approved item - Form 1","非預先批核項目 — 表格 1","非預先批核項目 — 表格 1"],
-  ["Product / technology","產品／技術","產品／技術"],
-  ["Model","型號","型號"],
-  ["Manufacturer","製造商","製造商"],
-  ["Country of origin","原產地","原產地"],
-  ["Unit price (HK$, from quotation)","單價（港元，以報價為準）","單價（港元，以報價為準）"],
-  ["Core functions and innovation","核心功能與創新","核心功能與創新"],
-  ["Locally developed innovative technology / product (funding up to 80%, subject to VSC)","本地研發創新技術／產品（最高資助 80%，須經小組委員會）","本地研發創新技術／產品（最高資助 80%，須經小組委員會）"],
-  ["Rental (funding 50%)","租賃（資助 50%）","租賃（資助 50%）"],
-  ["Sole agent product without price comparison – apply at published approved price","獨家代理產品無需比價 — 按已公布的批核價格申請","獨家代理產品無需比價 — 按已公布的批核價格申請"],
-  ["Add item","添加項目","添加項目"],
-  ["Add","添加","添加"],
-  ["Pre-approved products and courses","預先批核產品及課程","預先批核產品及課程"],
-  ["Tick two or more to compare side by side.","勾選兩項或以上可並排比較。","勾選兩項或以上可並排比較。"],
-  ["all schemes","全部計劃","全部計劃"],
-  ["PA code","預先批核編號","預先批核編號"],
-  ["Item","項目","項目"],
-  ["Origin","產地","產地"],
-  ["Approved price","批核價格","批核價格"],
-  ["Compare selected","比較所選","比較所選"],
-  ["Compare","比較","比較"],
-  ["Funding applications","資助申請","資助申請"],
-  ["Vendors","供應商","供應商"],
-  ["Scheme","計劃","計劃"],
-  ["Tick at least two items.","請至少勾選兩個項目。","請至少勾選兩個項目。"],
-  ["Total applied","申請總額","申請總額"],
-  ["estimated grant","預估資助","預估資助"],
-  ["Secretariat approval","秘書處審批","秘書處審批"],
-  ["locally developed","本地研發","本地研發"],
-  ["general","一般","一般"],
-  ["rental","租賃","租賃"],
-  ["AI · optional","人工智能 · 可選","人工智能 · 可選"],
-  ["Not sure what to apply for?","不確定可以申請什麼？","不確定可以申請什麼？"],
-  ["Describe your project in one sentence, e.g. tower crane site needing safety monitoring","用一句話描述工程，例如：需要安全監察的塔吊地盤","用一句話描述工程，例如：需要安全監察的塔吊地盤"],
-  ["Suggest","建議","建議"],
-  ["Continue to documents","繼續到文件","繼續到文件"],
-  ["AI checks this plan when you continue","繼續時人工智能會檢查此方案","繼續時人工智能會檢查此方案"],
-  ["Product, quantity and unit price are required","必須填寫產品、數量和單價","必須填寫產品、數量和單價"],
-  ["Hong Kong","香港","香港"],
-  ["Mainland China","中國內地","中國內地"]
+  ["Pre-filled by AI from the webpage. Please check every section – you are responsible for the information submitted.","已由人工智能根據產品網頁預填。請核對每一部分 — 提交資料由你負責。"],
+  ["Pre-filled by AI from your documents. Please check every section – you are responsible for the information submitted.","已由人工智能根據你的文件預填。請核對每一部分，你須對所提交資料負責。"],
+  ["Fields marked * are needed to submit. CIC sets the final list of required fields; the form is configured in D365, not coded.","標有 * 的欄位為提交所需。建造業議會決定必填欄位清單；表格在 D365 配置，並非寫死在程式裡。"],
+  ["Technical specifications and versions","技術規格及版本"],
+  ["Manufacturer and supplier","製造商及供應商"],
+  ["Launch, origin and local development","推出日期、原產地及本地研發"],
+  ["Core functions","核心功能"],["Core innovation","核心創新"],
+  ["Core merits against CITF objectives","對照 CITF 目標的主要優點"],
+  ["Awards or patents","獎項或專利"],["Job references","工程參考"],["Price details","價格資料"],
+  ["Product / system name","產品／系統名稱"],["Course name","課程名稱"],
+  ["Model number","型號"],["Course code","課程編號"],
+  ["Current version / firmware","當前版本／韌體"],
+  ["Course version / syllabus year","課程版本／大綱年份"],
+  ["Technical specifications (key parameters, capacity, accuracy, power, compatibility)","技術規格（關鍵參數、能力、精度、功率、兼容性）"],
+  ["Course outline (duration, mode, entry level, assessment)","課程大綱（課時、形式、入讀程度、評核）"],
+  ["Version updates (what changed in each version and when)","版本更新（各版本的改動及時間）"],
+  ["e.g. v5.0 (03/2026): adds PPE detection; v4.2 (09/2025): night mode","例如：v5.0（2026/03）新增個人防護裝備檢測；v4.2（2025/09）夜間模式"],
+  ["Manufacturer","製造商"],["Training provider","培訓機構"],
+  ["Country / place","國家／地區"],["Website","網站"],
+  ["Supplier / local agent in Hong Kong","香港供應商／本地代理"],
+  ["Supplier contact (name, phone, email)","供應商聯絡人（姓名、電話、電郵）"],
+  ["Sole agent in Hong Kong?","是否香港獨家代理？"],
+  ["First launch date","首次推出日期"],
+  ["Origin (country / place of manufacture)","原產地（製造國家／地區）"],
+  ["Developed in","研發地"],
+  ["Locally developed in Hong Kong?","是否於香港本地研發？"],
+  ["Local development proof","本地研發證明"],
+  ["Choose “Yes” above to upload local development proof.","在上方選擇「是」以上載本地研發證明。"],
+  ["Core functions – what it does on site","核心功能 — 它在地盤上做什麼"],
+  ["Learning outcomes – what participants can do after the course","學習成果 — 學員完成課程後能做什麼"],
+  ["Core innovation / innovative features – what is new compared with current practice or similar products","核心創新／創新特點 — 相對現行做法或同類產品的新之處"],
+  ["How it improves the construction process against these objectives (with figures if available)","它如何按這些目標改善建造工序（如有數據請列明）"],
+  ["Productivity","生產力"],["Safety","安全"],["Quality","質量"],
+  ["Environmental performance","環保表現"],["Cost-effectiveness","成本效益"],
+  ["Industry capability (manpower)","行業能力（人力）"],
+  ["Awards and patents (name, number, year, issuing body)","獎項及專利（名稱、編號、年份、頒發機構）"],
+  ["e.g. Patent HK30012345 (2024); CIC Construction Innovation Award 2025 – Merit","例如：專利 HK30012345（2024）；建造業議會建造創新獎 2025 — 優異獎"],
+  ["Projects where it has been used","曾使用該產品的工程"],
+  ["At least one is needed.","至少需要一項。"],
+  ["Client / main contractor","客戶／總承建商"],["Year","年份"],
+  ["Contact for reference","參考聯絡人"],
+  ["Current unit rate (HK$)","現時單價（港元）"],
+  ["Rental rate (HK$ / month, if offered)","租金（港元／月，如有提供）"],
+  ["Duration (hours)","課時（小時）"],
+  ["Minimum licence term (months)","最短許可期（月）"],
+  ["per user licence per year","每用戶每年許可"],
+  ["per participant","每名學員"],["per set","每套"],
+  ["Price history – previous rates for the same item (helps CIC compare prices at listing and annual review).","價格記錄 — 同一項目以往價格（便於建造業議會在列入清單及周年覆核時比較）。"],
+  ["Effective from","生效日期"],["Unit rate (HK$)","單價（港元）"],["Remarks","備註"],
+  ["Document matrix (AI / OCR)","文件清單（人工智能／文字識別）"],
+  ["Save item","儲存項目"],["Back to items","返回項目"],
+  ["Which category are you applying for?","你申請哪個類別？"],
+  ["Categories follow the current CITF categorisation. One application covers one category; it can include several items.","類別按現行 CITF 分類。一份申請只涵蓋一個類別，可包含多個項目。"],
+  ["Save and continue","儲存並繼續"],["Save as draft","儲存為草稿"],
+  ["Items in this application","本申請的項目"],
+  ["+ Add item","+ 添加項目"],["+ Add course","+ 添加課程"],
+  ["Complete?","是否完整？"],
+  ["No items yet. Add the first product.","尚未有項目。請添加第一個產品。"],
+  ["No items yet. Add the first course.","尚未有項目。請添加第一個課程。"],
+  ["Continue to declarations","繼續到聲明"],
+  ["Technical declarations","技術聲明"],
+  ["✨ Prefill from company profile","✨ 從公司資料預填"],
+  ["Prefill from company profile","從公司資料預填"],
+  ["Full Compliance with Statutory Requirements","完全符合法定要求"],
+  ["We declare that every item in this application complies with all applicable Hong Kong statutory requirements (including safety, electrical, radio-frequency and environmental regulations), and that we hold the licences and certificates needed to supply it.","我們聲明本申請的每個項目均符合所有適用的香港法定要求（包括安全、電氣、射頻及環保規例），並持有供應所需的牌照及證書。"],
+  ["Local Development","本地研發"],
+  ["Intellectual property and pricing","知識產權及定價"],
+  ["We have the right to supply the items, and the unit rates offered to CITF applicants will not exceed those quoted here during the listing period.","我們有權供應這些項目，且在列明期間向 CITF 申請人提供的單價不會高於此處報價。"],
+  ["Authorised signatory – name","獲授權簽署人姓名"],["Title","職銜"],
+  ["Technical information submitted","已提交的技術資料"],
+  ["Upload or replace files on each item’s page. AI/OCR reads the document matrix (authorisation, specification, catalogue, patent, price list, performance comparison) and checks they match the details entered.","請在每個項目的頁面上載或更換檔案。人工智能／文字識別會閱讀文件清單（授權書、規格、目錄、專利、價目表、性能比較）並核對是否與所填資料一致。"],
+  ["Complete these before submitting:","提交前請完成以下各項："],
+  ["✓ All required information, declarations and files are in place.","✓ 所需資料、聲明及檔案已齊備。"],
+  ["Submit application","提交申請"],
+  ["Signed by","簽署人"],["Files","文件"],
+  ["products and courses listed for CITF","已列入 CITF 的產品及課程"],
+  ["+ Apply to list a product","+ 申請把產品列入清單"],
+  ["Reply now","立即回覆"],["My listed items","我已列入的項目"],
+  ["PA code","預先批核編號"],["Approved price","批核價格"],
+  ["Funding applications","資助申請"],["Change / delist","更改／除名"],
+  ["My requests","我的申請"],["Not submitted","尚未提交"],
+  ["Reply to query","回覆查詢"],["Withdraw","撤回"],
+  ["Acknowledgement","確認書"],["(no items yet)","（尚無項目）"],
+  ["None","無"],["New listing","新列入"],["Change request","更改申請"],
+  ["Yes","是"],["No","否"],
+  ["Authorisation letter","授權書"],["Specification","規格"],["Catalogue","目錄"],
+  ["Patent documents","專利文件"],["Price list","價目表"],
+  ["Performance comparison","性能比較"],["Photos","照片"],["Video","視頻"],
+  ["Reference letter","推薦信"],["Test report","測試報告"],
+  ["Not uploaded","未上載"],["Upload sample","上載示例"],
+  ["Project","工程"],["Client","客戶"],["Contact","聯絡人"],
+  ["Scheme","計劃"],["Status","狀態"],["Submitted","已提交"],["Type","類型"],["Ref","編號"],
+  ["Unit","單位"],["AI / OCR","人工智能／文字識別"],["Pending AI","待人工智能檢查"],
+  ["PDF matrix: authorisation letter, specification, catalogue, patent, price list and performance comparison are AI-read on upload. Files are renamed, e.g.","PDF 清單：授權書、規格、目錄、專利、價目表及性能比較會在上載時由人工智能閱讀。檔案會重新命名，例如"],
+  ["Levy Assessment & Collection","徵款評估及收取"],
+  ["Specialist Trade Contractors scheme","專門行業承建商計劃"],
+  ["External CIC system (SSO)","建造業議會外部系統（單一登入）"],
+  ["Levy-paying contractor (DMP match)","繳付徵款的承建商（與徵款記錄相符）"],
+  ["Levy-paying contractor","繳付徵款的承建商"],
+  ["Legal name (English) 🔒 re-vetted by CIC","英文法定名稱 🔒 須由建造業議會覆核"],
+  ["Legal name (Chinese) 🔒 re-vetted by CIC","中文法定名稱 🔒 須由建造業議會覆核"],
+  ["BR number 🔒","商業登記號碼 🔒"],
+  ["Company type","公司類型"],
+  ["Registered address","註冊地址"],
+  ["Correspondence address","通訊地址"],
+  ["Contact person","聯絡人"],
+  ["Telephone","電話"],
+  ["Mobile","手提電話"],
+  ["Company profile","公司資料"],
+  ["Document vault","文件庫"],
+  ["Your CIC services","你的建造業議會服務"],
+  ["Active users","有效用戶"],
+  ["Change in review","更改審核中"],
+  ["Non-pre-approved item – Form 1","非預先批核項目 — 表格 1"],
+  ["Non-pre-approved item - Form 1","非預先批核項目 — 表格 1"],
+  ["Product / technology","產品／技術"],
+  ["Model","型號"],
+  ["Manufacturer","製造商"],
+  ["Country of origin","原產地"],
+  ["Unit price (HK$, from quotation)","單價（港元，以報價為準）"],
+  ["Core functions and innovation","核心功能與創新"],
+  ["Locally developed innovative technology / product (funding up to 80%, subject to VSC)","本地研發創新技術／產品（最高資助 80%，須經小組委員會）"],
+  ["Rental (funding 50%)","租賃（資助 50%）"],
+  ["Sole agent product without price comparison – apply at published approved price","獨家代理產品無需比價 — 按已公布的批核價格申請"],
+  ["Add item","添加項目"],
+  ["Add","添加"],
+  ["Pre-approved products and courses","預先批核產品及課程"],
+  ["Tick two or more to compare side by side.","勾選兩項或以上可並排比較。"],
+  ["all schemes","全部計劃"],
+  ["PA code","預先批核編號"],
+  ["Item","項目"],
+  ["Origin","產地"],
+  ["Approved price","批核價格"],
+  ["Compare selected","比較所選"],
+  ["Compare","比較"],
+  ["Funding applications","資助申請"],
+  ["Vendors","供應商"],
+  ["Scheme","計劃"],
+  ["Tick at least two items.","請至少勾選兩個項目。"],
+  ["Total applied","申請總額"],
+  ["estimated grant","預估資助"],
+  ["Secretariat approval","秘書處審批"],
+  ["locally developed","本地研發"],
+  ["general","一般"],
+  ["rental","租賃"],
+  ["AI · optional","人工智能 · 可選"],
+  ["Not sure what to apply for?","不確定可以申請什麼？"],
+  ["Describe your project in one sentence, e.g. tower crane site needing safety monitoring","用一句話描述工程，例如：需要安全監察的塔吊地盤"],
+  ["Suggest","建議"],
+  ["Continue to documents","繼續到文件"],
+  ["AI checks this plan when you continue","繼續時人工智能會檢查此方案"],
+  ["Product, quantity and unit price are required","必須填寫產品、數量和單價"],
+  ["Hong Kong","香港"],
+  ["Mainland China","中國內地"]
 ];
 const I18N_RE = {
   SC: [
@@ -3317,7 +3435,7 @@ function i18nPack(lang) {
   if (I18N_PACK[lang]) return I18N_PACK[lang];
   const map = {}, phrases = [];
   I18N_ROWS.forEach(r => {
-    const zh = r[2];
+    const zh = r.length > 2 ? r[2] : r[1];
     if (!zh || zh === r[0]) return;
     map[r[0]] = zh;
     map[r[0].replace(/\u2019/g, "'")] = zh;
@@ -3480,11 +3598,11 @@ function vRegister() {
 const otpRow = (k, d) => { const ok = d['otp' + k]; const sent = d['sent' + k];
   return ok ? `<span class="pill ok" style="align-self:flex-start">✓ ${k === 'E' ? 'Email' : 'Mobile'} verified</span>` : `<div class="row" style="flex-wrap:nowrap">${sent ? `<input name="code${k}" placeholder="6-digit code" style="height:36px;border:1px solid var(--field);border-radius:4px;padding:0 8px;width:140px"><button class="btn sm" type="button" data-act="otpCheck" data-k="${k}">Verify</button>` : ''}<button class="btn sm ghost" type="button" data-act="otpSend" data-k="${k}">${sent ? 'Resend code' : 'Send one-time code'}</button></div>${err('otp' + k)}`; };
 function vRegDone() { const c = company(UI.newCo);
-  return pPage('reg', `<div class="card" style="align-items:flex-start"><h1>Registration received</h1><p style="margin:0">Thank you. <b>${esc(c ? c.nameEn : '')}</b> is now in review. AI review checks the registration automatically, then an officer confirms the findings. We emailed <b>${esc(c ? c.contact.email : '')}</b>.</p>
-    <ol class="steps" style="grid-template-columns:repeat(4,1fr);width:100%"><li class="done"><i></i>Submitted</li><li class="cur"><i></i>Review</li><li><i></i>CompanyID issued</li><li><i></i>Use CIC services</li></ol>
+  return pPage('reg', `<div class="card" style="align-items:flex-start"><h1>Registration Received</h1><p style="margin:0">Thank you. <b>${esc(c ? c.nameEn : '')}</b> is now in the CIC vetting queue. We emailed <b>${esc(c ? c.contact.email : '')}</b>.</p>
+    <ol class="steps" style="grid-template-columns:repeat(4,1fr);width:100%"><li class="done"><i></i>Submitted</li><li class="cur"><i></i>CIC vetting</li><li><i></i>CompanyID issued</li><li><i></i>Use CIC services</li></ol>
     <div class="kpis" style="width:100%"><div class="kpi"><small>Registration reference</small><b style="font-size:22px">${esc(c ? regRefOf(c) : '')}</b><small>Keep it – you need it to track progress</small></div></div>
     <div class="note info">Your account is activated after CIC approves the company. Until then, use <b>Track my registration</b> with this reference and your email or mobile (one-time code) to check progress and send any information CIC asks for.</div>
-    <div class="row"><a class="btn pri" href="#/p/track">Track my registration</a><a class="btn ghost" href="#/d/companies">Demo: open D365 review queue</a></div></div>`, true); }
+    <div class="row"><a class="btn pri" href="#/p/track">Track my registration</a><a class="btn ghost" href="#/d/companies">Demo: open D365 vetting queue</a></div></div>`, true); }
 
 /* ---------- company dashboard ---------- */
 function vCompany(tab) {
@@ -4013,6 +4131,50 @@ function fundingAiWarnings(a) {
   });
   return out;
 }
+function isObjectiveSummaryPoint(s) {
+  const t = String(s || '').trim();
+  if (!t || t.length < 8) return false;
+  if (/^(project setting|work setting|requested items do not|item \d+\b|項目\s*\d+|项目\s*\d+)/i.test(t)) return false;
+  if (/does not meet (indoor|outdoor)|不符合(?:室內|室外|室内|室外)|do not all suit (indoor|outdoor)|所申請物品並非全部符合|所申请物品并非全部符合/i.test(t)) return false;
+  if (/^warn\b|^error\b|^tip\b/i.test(t)) return false;
+  return true;
+}
+function reviewNoteKind(msg, code) {
+  const c = String(code || ''), m = String(msg || '');
+  if (c === 'plan_missing' || c === 'plan_too_brief' || c === 'plan_weak' || c === 'plan_no_quantity') return 'Item plan';
+  if (c === 'wrong_type' || c === 'flagged' || (typeof docSlotMismatchText === 'function' && docSlotMismatchText(m))) return 'Document';
+  if (c === 'work_setting' || c === 'scheme_mismatch' || /work setting|project setting|indoor|outdoor|does not meet (indoor|outdoor)|suit (indoor|outdoor)/i.test(m)) return 'Setting';
+  if (/implementation plan|item plan|lacks a quantity|plan for the item|number of (sensors|cables|devices)/i.test(m)) return 'Item plan';
+  if (/shareholder|annual return|\bNAR1\b|quotation|catalogue|user manual|business registration|document slot/i.test(m)) return 'Document';
+  if (c === 'too_brief' || c === 'too_long' || c === 'weak_content') return 'Objective';
+  if (/^item \d+/i.test(m)) return 'Item';
+  return 'Review';
+}
+function reviewCheckItems(a) {
+  const items = [];
+  function add(kind, text) {
+    text = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!text) return;
+    const key = text.toLowerCase();
+    if (items.some(function (x) { const k = x.text.toLowerCase(); if (k === key) return true; const s = k.length < key.length ? k : key, l = k.length < key.length ? key : k; return s.length > 24 && l.indexOf(s) >= 0; })) return;
+    items.push({ kind: kind || reviewNoteKind(text), text: text });
+  }
+  function seen(kind) { return items.some(function (x) { return x.kind === kind; }); }
+  ((a && a.aiQuality && a.aiQuality.issues) || []).forEach(function (i) {
+    if (!i || !i.message || i.severity === 'error') return;
+    if ((typeof isFundingAiWarn === 'function' && isFundingAiWarn(i.message, i.code)) || String(i.message).length > 80) add(reviewNoteKind(i.message, i.code), i.message);
+  });
+  ((a && a.ai && a.ai.risks) || []).forEach(function (r) {
+    if (!r || r.sev === 'tip' || r.severity === 'tip') return;
+    const t = r.text || r.message || '', kind = reviewNoteKind(t);
+    if (seen(kind)) return;
+    add(kind, t);
+  });
+  if (typeof summaryPoints === 'function') summaryPoints((a && a.ai && a.ai.summary) || '').forEach(function (p) { if (isObjectiveSummaryPoint(p)) return; const kind = reviewNoteKind(p); if (seen(kind)) return; add(kind, p); });
+  if (typeof docSlotWarnings === 'function') docSlotWarnings(a).forEach(function (t) { add('Document', t); });
+  const order = { Setting: 1, Scheme: 2, Objective: 3, 'Item plan': 4, Item: 5, Document: 6, Review: 7 };
+  return items.sort(function (x, y) { return (order[x.kind] || 9) - (order[y.kind] || 9); });
+}
 function reviewSoftNotes(a) {
   var out = [];
   function add(msg) {
@@ -4055,9 +4217,9 @@ function fundingAvailable(a){return Math.max(0,ceiling(a.companyId).left+(preSub
 function fundingEstimate(a){return Math.min(Math.max(0,grantOf(a)),fundingAvailable(a));}
 function fundingItemEstimate(a,it){const total=grantOf(a),limit=fundingEstimate(a);if(!total||limit>=total)return itemGrant(it);const index=a.items.findIndex(x=>x.id===it.id),before=sum(a.items.slice(0,index),itemGrant);return Math.floor((before+itemGrant(it))*limit/total)-Math.floor(before*limit/total);}
 function uxActivityDate(a){return `<div id="ux-activity-date" ${(a.schemes||[]).includes('MPD')?'':'hidden'}>${fld('Activity start date','mpdDate',a.mpdDate||'',{type:'date',req:1,hint:'For Manpower Development funding, submit your application with the budget and all supporting documents at least '+rule('mpdLead')+' calendar days before the activity starts.'})}</div>`;}
-function fundingProjectField(a,c){return `<div class="f"><label>Project / site <span class="req">*</span></label><input type="hidden" name="project" value="${esc(a.project||'')}"><button type="button" class="btn project-select" data-act="projectPicker" data-id="${a.id}" aria-label="Choose project or site" aria-haspopup="dialog"><span>${esc(a.project||'Select a project / site')}</span><span aria-hidden="true">⌄</span></button><small class="hint">Choose a registered site or create a new project / site.</small>${err('project')}</div>`;}
+function fundingProjectField(a,c){return `<div class="f${bad('project')}"><label>Project / site <span class="req">*</span></label><input type="hidden" name="project" value="${esc(a.project||'')}"><button type="button" class="btn project-select" data-act="projectPicker" data-id="${a.id}" aria-label="Choose project or site" aria-haspopup="dialog"><span>${esc(a.project||'Select a project / site')}</span><span aria-hidden="true">⌄</span></button><small class="hint">Choose a registered site or create a new project / site.</small>${err('project')}</div>`;}
 function fundingSchemesForm(a){const schemes=((S.masters&&S.masters.schemes)||[]).filter(s=>s.active==='Active');return `<form class="card" data-form onsubmit="return false"><h2>Select Funding Schemes</h2><p class="hint">Select one or more categories. You can review your selection before submitting.</p><div class="scheme-choices">${schemes.map(s=>`<label class="scheme-choice"><input type="checkbox" name="schemes" data-multi="1" value="${s.code}" ${(a.schemes||[]).includes(s.code)?'checked':''}><span><strong>${esc(s.code)}</strong>${esc(s.name)}</span></label>`).join('')}</div>${err('schemes')}<div class="funding-actions"><a class="btn ghost" href="#/p/apply/${a.id}/before">Back</a><div><button class="btn ghost" type="button" data-act="uxSaveDraft" data-kind="funding" data-id="${a.id}">Save as draft</button><button class="btn pri" type="button" data-act="fundingSchemeContinue" data-id="${a.id}">Continue to Project Details →</button></div></div></form>`;}
-function fundingCostSummary(a){return `<section class="portal-section funding-summary" aria-labelledby="funding-cost-summary-title"><h2 id="funding-cost-summary-title" class="portal-section-title">Application Cost Summary</h2><div class="card"><p>${a.items.length} ${a.items.length===1?'item':'items'} in this application</p><dl><div><dt>Total cost of items</dt><dd>${money(appAmt(a))}</dd></div><div><dt>Estimated CITF funding</dt><dd>${money(grantOf(a))}</dd></div></dl></div></section>`;}
+function fundingCostSummary(a){return `<section class="portal-section funding-summary" aria-labelledby="funding-cost-summary-title"><h2 id="funding-cost-summary-title" class="portal-section-title">Application Cost Summary</h2><div class="card"><p>${a.items.length} ${a.items.length===1?'item':'items'} in this application</p><p class="cap-reminder">Remaining ACT + BIM funding cap available: <strong>${money(fundingAvailable(a))}</strong></p><dl><div><dt>Total cost of items</dt><dd>${money(appAmt(a))}</dd></div><div><dt>Estimated CITF funding</dt><dd>${money(fundingEstimate(a))}</dd></div></dl>${grantOf(a)>fundingAvailable(a)?'<div class="note warn">Calculated funding exceeds your remaining cap. Reduce the item quantities or costs before continuing.</div>':''}</div></section>`;}
 function fundingReviewSummary(a){const rows=[['Schemes',(a.schemes||[]).join(', ')],['Project / site',a.project||''],['Application items',`${a.items.length} (${a.items.filter(i=>i.type==='NPA').length} non-pre-approved)`],['Amount applied',money(appAmt(a)),'amount'],['Remaining ACT + BIM cap available',money(fundingAvailable(a)),'amount'],['Estimated CITF grant',money(fundingEstimate(a)),'amount emphasis'],['Pledged result date',`${typeof pledgeDays==='function'?pledgeDays(a):''} days after submission`],['Approval route',routeOf(a)==='Approver'?'CITF Secretariat':routeOf(a)==='VSC'?'Vetting Sub-committee (grant above '+money(rule('vsc'))+')':'Steering Committee (grant above '+money(rule('sc'))+')'],['Information deadline',`All information within ${rule('infoMonths')} months of submission`]];return `<table class="tbl funding-review-table"><caption>Application Summary</caption><thead><tr><th scope="col">Detail</th><th scope="col">Your application</th></tr></thead><tbody>${rows.map(([label,value,style])=>`<tr class="${style||''}"><th scope="row">${esc(label)}</th><td>${esc(value)}</td></tr>`).join('')}</tbody></table>`;}
 function uxRoleNote(a){return `<div class="ux-role"><b>${isAdmin()?'You are the Company Admin.':'You are preparing this application.'}</b> ${isAdmin()?'Check the details and signed form, then submit to CIC.':'Your management representative signs the PDF. You then send the application to your Company Admin for endorsement and submission to CIC.'}${a.returnNote?`<p><b>Returned for changes:</b> ${esc(a.returnNote)}</p>`:''}</div>`;}
 function uxFundingItems(a){return `<div class="funding-item-list">${a.items.map((it,i)=>`<article class="funding-item-card" aria-label="Item ${i+1}: ${esc(it.product)}"><div class="item-identity"><span class="item-index" aria-hidden="true">${i+1}</span><div><h3>${esc(it.product)}</h3><p class="item-code">${esc(it.paCode||it.model||'Non-pre-approved item')}</p></div></div><dl class="item-costs"><div><dt>Quantity × unit price</dt><dd>${it.qty} × ${money(it.unit)}</dd></div><div><dt>Total item cost</dt><dd>${money(itemAmt(it))}</dd></div><div><dt>Estimated CITF funding</dt><dd>${money(fundingItemEstimate(a,it))}</dd></div></dl><div class="item-bottom"><div class="item-status">${pill(it.type==='PA'?'Pre-approved':'Non-pre-approved')}${it.s4?' <span class="pill info">4S</span>':''}<span>${quotesNeeded(it)} quotation${quotesNeeded(it)===1?'':'s'} required</span>${String(it.plan||'').trim()?'<span>✓ Implementation plan entered</span>':`<button class="plan-required" data-act="uxItemEdit" data-id="${a.id}" data-it="${it.id}">Fill in implementation plan <strong>Required</strong> →</button>`}${it.aiCheck==='flag'?'<span class="item-warning">Quotation amount needs review</span>':''}</div><div class="item-actions"><button class="btn sm" data-act="uxItemEdit" data-id="${a.id}" data-it="${it.id}">Edit details</button><button class="btn sm ghost" data-act="itDel" data-id="${a.id}" data-it="${it.id}" aria-label="Remove ${esc(it.product)}">Remove</button></div></div></article>`).join('')||'<div class="card"><p>Add a pre-approved product or course, or enter a non-pre-approved item.</p></div>'}</div>`;}
@@ -4105,14 +4267,14 @@ function vApply(id, step) {
   if (step === 'schemes') body = fundingSchemesForm(a);
   if (step === 1) body = `<form class="card" data-form onsubmit="return false"><h2>Project and Objectives</h2>
     ${fundingProjectField(a,c)}
-    ${fld('Project objective, expected benefits and cost-effective implementation plan (max 250 words)', 'objective', a.objective, {type:'textarea', req:1, rows:4, hint:words(a.objective) + ' / 250 words', attrs:'data-ai-blur="objective"'})}
+    ${fld('Project objective, expected benefits and cost-effective implementation plan (max 250 words)', 'objective', a.objective, {type:'textarea', req:1, rows:4, ph:'e.g. Install safety monitoring across three work areas to reduce inspection time and improve hazard detection.', hint:'Describe the expected benefits and approach. Specific, measurable examples help CIC assess the application.', extraHint:'<span class="hint">' + words(a.objective) + ' / 250 words</span>', attrs:'data-ai-blur="objective"'})}
     <div id="aiObjStatus" class="hint" style="margin-top:-6px">${(function(){ const hit = typeof objectiveAiIssue==='function' ? objectiveAiIssue(a) : null; if (hit) return '<span class="er">'+esc(hit.message)+'</span>'; if (UI.aiSoft && UI.aiSoft.objective==='checking') return '<span class="ai-spin"></span> Checking…'; if ((UI.aiSoft && UI.aiSoft.objective==='done') || (a.aiQuality && a.objective)) return '✓ AI checked'; return 'AI checks as you type.'; })()}</div>
-    <div class="funding-project-options">${fld('Other funding for the same items', 'otherFund', a.otherFund || 'None', {type:'select', blank:false, hint:'ITF, PASS or other public funding', options:['None', 'Innovation and Technology Fund (ITF)', 'Pilot Subsidy Scheme (PASS)', 'Other public funding']})}${uxActivityDate(a)}</div>
+    <div class="funding-project-options">${fld('Other funding for the same items (ITF, PASS or other public funding)', 'otherFund', a.otherFund || 'None', {type:'select', blank:false, options:['None', 'Innovation and Technology Fund (ITF)', 'Pilot Subsidy Scheme (PASS)', 'Other public funding']})}${uxActivityDate(a)}</div>
     <div class="note info" style="font-size:13px">Submit before committing any expenditure. You may start procurement after submitting, at your own risk, before the approval notice is issued.</div>
-    <div class="funding-actions"><a class="btn ghost" href="#/p/apply/${a.id}/schemes" data-act="fundingStep" data-id="${a.id}" data-next="schemes">Back</a><div><button class="btn ghost" data-act="wSave" data-id="${a.id}" data-next="0">Save as draft</button><button class="btn pri" data-act="wSave" data-id="${a.id}" data-next="2">Save and continue</button></div></div></form>`;
+    <div class="funding-actions"><a class="btn ghost" href="#/p/apply/${a.id}/schemes" data-act="fundingStep" data-id="${a.id}" data-next="schemes">Back</a><div><button class="btn ghost" data-act="wSave" data-id="${a.id}" data-next="0">Save as draft</button><button class="btn pri" data-act="wSave" data-id="${a.id}" data-next="2">Continue</button></div></div></form>`;
   if (step === 2) body = `<section class="funding-items-section" aria-labelledby="funding-items-title"><div class="funding-items-heading"><h2 id="funding-items-title">Items Applied for</h2><div class="row"><button class="btn sm pri" data-act="paPicker" data-id="${a.id}">+ Pre-approved product</button><button class="btn sm" data-act="npaDlg" data-id="${a.id}">+ Non-pre-approved item (Form 1)</button></div></div>${uxFundingItems(a)}</section>${fundingCostSummary(a)}
     <div class="card"><h3>Not sure what to apply for? <span class="pill info">AI · optional</span></h3><div class="ai-suggest-row"><input id="aiDesc" class="ai-desc" type="text" placeholder="Describe your project in one sentence, e.g. tower crane site needing safety monitoring" autocomplete="off"><button class="btn" type="button" data-act="aiSuggest" data-id="${a.id}">Suggest</button></div>${UI.aiSug ? UI.aiSug : ''}</div>
-    <div class="funding-actions"><a class="btn ghost" href="#/p/apply/${a.id}/1" data-act="fundingStep" data-id="${a.id}" data-next="1">Back</a><div><button class="btn ghost" type="button" data-act="uxSaveDraft" data-kind="funding" data-id="${a.id}">Save as draft</button><button class="btn pri" type="button" data-act="wItemsNext" data-id="${a.id}">Continue to documents</button></div></div>`;
+    <div class="funding-actions"><a class="btn ghost" href="#/p/apply/${a.id}/1" data-act="fundingStep" data-id="${a.id}" data-next="1">Back</a><div><button class="btn ghost" type="button" data-act="uxSaveDraft" data-kind="funding" data-id="${a.id}">Save as draft</button><button class="btn pri" type="button" data-act="wItemsNext" data-id="${a.id}">Continue</button></div></div>`;
   if (step === 3) body = `<div class="card"><h2>Required Documents</h2><p class="sub" style="margin:0">Upload JPEG or PDF files up to 2 MB each. For larger files, provide an accessible download link. Check any flagged documents before submitting.</p>
     ${quotationReference()}
     <div class="scroll"><table class="tbl"><thead><tr><th>Document</th><th>For</th><th>File</th><th>Document status</th><th></th></tr></thead><tbody>
@@ -4127,20 +4289,22 @@ function vApply(id, step) {
     const b = blockers(a);
     try { syncFundingAiQuality(a); } catch (eLoc) {}
     try { if (typeof scheduleFundingNotes === 'function') scheduleFundingNotes(a); } catch (eNotes) {}
-    const notes = (typeof reviewSoftNotes === 'function' ? reviewSoftNotes(a) : []).filter(function (x) { return b.indexOf(x) < 0; });
-    const head = (b.length ? `<div class="note err"><b>Submission is blocked until the following information is supplemented:</b><ul class="validation-issues">${b.map(x => `<li><span>${esc(x)}</span><button class="btn fix-btn" data-act="uxFundingFix" data-id="${a.id}" data-msg="${esc(x)}" aria-label="Supplement ${esc(x)}">Supplement</button></li>`).join('')}</ul></div>` : '<div class="note ok">✓ ' + (notes.length ? 'Required fields and documents are in place. AI notes do not stop submission.' : 'AI completeness check passed. All required data and documents are present.') + '</div>')
-      + (notes.length ? `<div class="note warn"><b>AI notes (do not stop submission):</b><ul>${notes.map(x => '<li>' + esc(x) + '</li>').join('')}</ul></div>` : '');
+    const notes = (typeof reviewCheckItems === 'function' ? reviewCheckItems(a) : []).filter(function (x) { return b.indexOf(x.text) < 0 && !b.some(function (msg) { return msg && (x.text.indexOf(msg) >= 0 || msg.indexOf(x.text) >= 0); }); });
+    const head = (b.length ? `<div class="note err"><b>Submission is blocked until the following information is supplemented:</b><ul class="validation-issues">${b.map(x => `<li><span>${esc(x)}</span><button class="btn fix-btn" data-act="uxFundingFix" data-id="${a.id}" data-msg="${esc(x)}" aria-label="Supplement ${esc(x)}">Supplement</button></li>`).join('')}</ul></div>` : '<div class="note ok">✓ ' + (notes.length ? 'Required fields and documents are in place. The points below do not stop submission.' : 'AI completeness check passed. All required data and documents are present.') + '</div>')
+      + (notes.length ? `<div class="note warn"><b>Points to review before you submit</b><ul class="ai-review-notes">${notes.map(x => '<li><span class="ai-note-cat">' + esc(x.kind) + '</span><span>' + esc(x.text) + '</span></li>').join('')}</ul></div>` : '');
     const sumKey = typeof fundingSummaryKey === 'function' ? fundingSummaryKey(a) : '';
     try { if (typeof scheduleFundingSummary === 'function') scheduleFundingSummary(a); } catch (eSum) {}
     const sumText = (a.ai && a.ai.summary && !isPlaceholderAiSummary(a.ai.summary) && !isDetailedFundingSummary(a.ai.summary)) ? String(a.ai.summary) : ((a.ai && isDetailedFundingSummary(a.ai.summary)) ? fundingApplicantFromForm(a) : '');
     const sumBy = [a.ai && a.ai.source, a.ai && a.ai.model].filter(Boolean).join(' · ');
     let sumHtml = '';
     try {
-      if (sumText && typeof renderAiSummary === 'function') {
-        sumHtml = renderAiSummary(sumText, typeof fundingSummaryRisks === 'function' ? fundingSummaryRisks(a) : (a.ai.risks || []), a.ai && a.ai.score);
-      }
+      const facts = (sumText && typeof summaryPoints === 'function' ? summaryPoints(sumText) : []).filter(isObjectiveSummaryPoint);
+      if (facts.length) sumHtml = '<ol class="ai-facts">' + facts.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>';
     } catch (eRender) { sumHtml = ''; }
-    if (!sumHtml && sumText) sumHtml = '<div style="white-space:pre-wrap;line-height:1.55">' + esc(sumText) + '</div>';
+    if (!sumHtml) {
+      const localFacts = summaryPoints(fundingApplicantFromForm(a)).filter(isObjectiveSummaryPoint);
+      if (localFacts.length) sumHtml = '<ol class="ai-facts">' + localFacts.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>';
+    }
     const sumBox = '<div class="card funding-ai-summary"><h2>AI submission summary</h2>'
       + (sumHtml
         ? ((sumBy ? '<p class="sub" style="margin:0 0 8px">' + esc(sumBy) + '</p>' : '') + sumHtml)
@@ -4158,31 +4322,103 @@ function vApply(id, step) {
   }
   const pageIndex = FUNDING_PAGES.findIndex(x => x[0] === String(step));
   const pageInfo = FUNDING_PAGES[pageIndex] || FUNDING_PAGES[0];
-  return pPage('citf', `<div><a href="#/p/citf">← CITF Applications</a><div class="row between"><h1>Funding Application</h1>${pill(a.status)}</div><p class="sub">${esc(a.ref)} · Draft saved in this browser. Unsubmitted drafts expire after 6 months.</p></div><div class="funding-wizard">${stepper}<section class="funding-page" aria-labelledby="funding-page-title"><header class="funding-page-header"><span class="eyebrow">Step ${pageIndex + 1} of ${FUNDING_PAGES.length}</span><h2 id="funding-page-title">${pageInfo[1]}</h2><p>${pageInfo[2]}</p></header>${body}${step === 4 ? uxRoleNote(a) + ceilingCard(c, appAmt(a) ? fundingEstimate(a) : 0) : ''}</section></div>`);
+  return pPage('citf', `<div><a class="dash-back" href="#/p/citf/applications">← My Application</a><div class="row between"><h1>Funding Application</h1>${pill(a.status)}</div><p class="sub">${esc(a.ref)} · Draft saved in this browser. Unsubmitted drafts expire after 6 months.</p></div><div class="funding-wizard">${stepper}<section class="funding-page" aria-labelledby="funding-page-title"><header class="funding-page-header"><span class="eyebrow">Step ${pageIndex + 1} of ${FUNDING_PAGES.length}</span><h2 id="funding-page-title">${pageInfo[1]}</h2><p>${pageInfo[2]}</p></header>${body}${step === 4 ? uxRoleNote(a) + ceilingCard(c, appAmt(a) ? fundingEstimate(a) : 0) : ''}</section></div>`);
 }
 
 function appStep(a) { return {Submitted:0, 'Vetting in progress':1, 'Pending information':1, 'Under review':1, 'Pending committee':1, 'Pending approval':2, Approved:3, Rejected:3, Withdrawn:3, Suspended:1}[a.status] ?? 0; }
+function inferAuditStatus(what, fallback) {
+  const w = String(what || '');
+  if (/reject/i.test(w)) return 'Rejected';
+  if (/withdraw/i.test(w)) return 'Withdrawn';
+  if (/approv/i.test(w)) return 'Approved';
+  if (/committee/i.test(w)) return 'Pending committee';
+  if (/endors/i.test(w)) return 'Pending endorsement';
+  if (/quer|information|rfi/i.test(w)) return 'Pending information';
+  if (/assign|vetting/i.test(w)) return 'Vetting in progress';
+  if (/submit/i.test(w)) return 'Submitted';
+  if (/draft/i.test(w)) return 'Draft';
+  if (/suspend/i.test(w)) return 'Suspended';
+  if (/review/i.test(w)) return 'Under review';
+  return fallback || 'Updated';
+}
+function appAuditRows(a) {
+  const rows = [];
+  const add = (on, status, action, by) => {
+    if (!on || !action) return;
+    const key = String(action).trim().toLowerCase();
+    if (rows.some(r => r.action.trim().toLowerCase() === key)) return;
+    rows.push({on, status: status || inferAuditStatus(action, a.status), action, by: by || 'System'});
+  };
+  (a.history || []).forEach(h => add(h.on, h.status || inferAuditStatus(h.what, ''), h.what, h.by || (/submit/i.test(h.what) ? ((a.signed && a.signed.by) || 'Applicant') : '')));
+  if (a.submittedOn) add(a.submittedOn, 'Submitted', 'Application submitted via portal', (a.signed && a.signed.by) || 'Applicant');
+  if (a.officer && !(a.history || []).some(h => String(h.what).includes(a.officer))) add(a.submittedOn, 'Vetting in progress', 'Case assigned to ' + a.officer, 'System');
+  (a.queries || []).forEach(q => {
+    add(q.on, 'Pending information', 'Query raised: ' + (q.field || 'request from CIC'), q.by || a.officer || 'CIC');
+    if (q.ans) add(q.ansOn || q.on, a.status, 'Applicant replied: ' + (q.field || 'query'), 'Applicant');
+  });
+  if (a.recommend) add(a.recommend.on, 'Under review', 'Officer recommendation recorded', a.recommend.by);
+  if (a.review) add(a.review.on, 'Pending committee', 'Review recorded and sent to committee', a.review.by);
+  if (a.decision) add(a.decision.on, a.decision.result || a.status, 'Decision recorded: ' + (a.decision.result || a.status) + (a.decision.reason ? '. ' + a.decision.reason : ''), a.decision.by);
+  (S.letters || []).filter(l => l.appId === a.id).forEach(l => {
+    let name = l.kind;
+    try { name = letterTpl(l.kind).name; } catch (e) {}
+    add(l.on, a.status, name + ' ' + l.no + ' issued', l.by || 'CIC');
+  });
+  if (a.change) add(a.change.on, a.status, 'Change request ' + (a.change.status || 'submitted') + (a.change.kind ? ' · ' + a.change.kind : ''), 'Applicant');
+  if (!rows.length) add(a.submittedOn || now().toISOString(), a.status, 'Current status: ' + a.status, a.officer || 'System');
+  return rows.sort((x, y) => String(y.on).localeCompare(String(x.on)));
+}
+function appAuditCard(a) {
+  const rows = appAuditRows(a);
+  return `<div class="card"><div class="row between"><h2>History</h2><span class="hint">Audit log and status log</span></div><p class="hint">Status changes and actions on this application. Entries are kept in order and are not edited.</p><div class="scroll"><table class="tbl audit-log"><thead><tr><th>When</th><th>Status</th><th>Action</th><th>By</th></tr></thead><tbody>${rows.map(r => `<tr><td>${fmtDT(r.on)}</td><td>${pill(r.status)}</td><td>${esc(r.action)}</td><td>${esc(r.by)}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+function appOverview(a) {
+  const letters = (S.letters || []).filter(l => l.appId === a.id);
+  const letterNote = letters.length ? `<div class="note ok"><b>Letters from CIC</b><br>${letters.map(l => `${esc(letterTpl(l.kind).name)} <b>${esc(l.no)}</b> · ${fmtD(l.on)} · <a href="#" data-act="letterView" data-lid="${l.id}">View / download</a>`).join('<br>')}</div>` : '';
+  return `<div class="card"><h2>Items</h2><div class="scroll"><table class="tbl"><thead><tr><th>Item</th><th>Qty</th><th>Amount</th><th>Approved grant</th></tr></thead><tbody>${(a.items || []).map(it => `<tr><td>${esc(it.product)} <small>${esc(it.paCode || '')}</small></td><td>${it.qty}</td><td>${money(itemAmt(it))}</td><td>${it.approved != null ? money(it.approved) : '–'}</td></tr>`).join('') || '<tr><td colspan="4">No items yet.</td></tr>'}</tbody></table></div>${letterNote}</div>${appAuditCard(a)}`;
+}
+function portalCaseStep(a) { return {Submitted:0, 'Vetting in progress':1, 'Pending information':1, 'Under review':2, 'Pending committee':3, 'Pending approval':4, Approved:5, Rejected:5, Withdrawn:5, Suspended:1}[a.status] ?? 0; }
 function vAppView(id, tab) {
-  if (needLogin()) return ''; const a = app(id); if (!a) return pPage('citf', '<div class="note err">Not found</div>'); if (preSubmit(a)) { go('#/p/apply/' + a.id + '/' + (a.status === 'Draft' ? (a.step || 1) : 4)); return ''; }
-  tab = tab || 'overview'; const cur = appStep(a); const applicantQs = a.queries.filter(q => !isCommitteeRequest(q)); const open = applicantQs.filter(q => !q.ans).length;
-  const tabs = [['overview', 'Overview'], ['qa', 'Q&A' + (open ? ` (${open})` : '')], ['dr', 'Disbursement'], ['change', 'Changes & withdrawal']].concat(a.status === 'Approved' ? [['compliance', 'Compliance']] : []);
-  let body = '';
-  if (tab === 'overview') body = `<div class="card"><h2>Items</h2><div class="scroll"><table class="tbl"><thead><tr><th>Item</th><th>Qty</th><th>Amount</th><th>Approved grant</th></tr></thead><tbody>${a.items.map(it => `<tr><td>${esc(it.product)} <small>${esc(it.paCode)}</small></td><td>${it.qty}</td><td>${money(itemAmt(it))}</td><td>${it.approved != null ? money(it.approved) : '–'}</td></tr>`).join('')}</tbody></table></div>
-    ${(() => { const ls = (S.letters || []).filter(l => l.appId === a.id); return ls.length ? `<div class="note ok"><b>Letters from CIC</b><br>${ls.map(l => `${esc(letterTpl(l.kind).name)} <b>${esc(l.no)}</b> · ${fmtD(l.on)} · <a href="#" data-act="letterView" data-lid="${l.id}">View / download</a>`).join('<br>')}</div>` : ''; })()}</div>
-    <div class="card"><h2>History</h2><div class="col">${a.history.slice().reverse().map(h => `<div class="row" style="font-size:13px"><span class="hint" style="width:130px">${fmtDT(h.on)}</span>${esc(h.what)}</div>`).join('')}</div></div>`;
-  if (tab === 'qa') body = applicantChat(a);
-  if (tab === 'dr') body = drTab(a);
-  if (tab === 'compliance') body = compTab(a);
-  if (tab === 'change') body = changeTab(a);
-  if (tab === 'qa') applicantQs.forEach(q => { if (!q.read) { q.read = now().toISOString(); } });
+  if (needLogin()) return '';
+  const a = app(id); if (!a) return pPage('citf', '<div class="note err">Not found</div>');
+  if (preSubmit(a)) { go('#/p/apply/' + a.id + '/' + (a.status === 'Draft' ? (a.step || 1) : 4)); return ''; }
+  tab = tab || 'overview';
+  if (tab === 'application') tab = 'overview';
+  if (tab === 'compliance') tab = 'usage';
+  const stage = ['dr', 'claims'].includes(tab) ? 'disbursement' : ['usage', 'annual', 'nc'].includes(tab) ? 'compliance' : 'application';
+  const applicantQs = (a.queries || []).filter(q => !(typeof isCommitteeRequest === 'function' && isCommitteeRequest(q)));
+  const open = applicantQs.filter(q => !q.ans).length;
+  const pages = {
+    application: [['overview', 'Overview'], ['qa', 'Q&A' + (open ? ' (' + open + ')' : '')], ['change', 'Changes & withdrawal']],
+    disbursement: [['dr', 'Payment status'], ['claims', 'Disbursement requests']],
+    compliance: [['usage', 'Usage reports'], ['annual', 'Annual confirmation'], ['nc', 'Non-compliance']]
+  }[stage];
+  if (!pages.some(p => p[0] === tab)) tab = pages[0][0];
+  if (tab === 'qa') applicantQs.forEach(q => { if (!q.read) q.read = now().toISOString(); });
   save();
-  return pPage('citf', `<div><a href="#/p/citf">← CITF Applications</a><div class="row between"><h1>${a.ref}</h1>${pill(a.status)}</div><p class="sub">${esc(a.schemes.join(', '))} · ${esc(a.project)} · submitted ${fmtD(a.submittedOn)} · pledged result ${fmtD(pledgeDate(a))}</p></div>
-  <ol class="steps">${STEPS_APP.map((s, i) => `<li class="${i < cur || (cur === 3 && i === 3) ? 'done' : i === cur ? 'cur' : ''}"><i></i>${s}</li>`).join('')}</ol>
-  ${['Vetting in progress','Under review','Pending committee','Pending information'].includes(a.status) && a.aiQuality
-    ? `<div class="note info">AI quality check source: <b>${esc(a.aiQuality.source || 'unknown')}</b>${a.aiQuality.model ? ' · ' + esc(a.aiQuality.model) : ''}. A CIC officer reviews the findings. AI does not approve the application.</div>`
-    : ''}
-  ${a.status === 'Pending information' ? `<div class="note warn">CIC needs more information. <a href="#/p/app/${a.id}/qa">Answer the queries</a>.</div>` : ''}
-  <nav class="tabs">${tabs.map(t => `<a href="#/p/app/${a.id}/${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</a>`).join('')}</nav>${body}`);
+  let body = '';
+  if (tab === 'overview') body = appOverview(a);
+  else if (tab === 'qa') body = applicantChat(a);
+  else if (tab === 'change') body = changeTab(a);
+  else if (tab === 'dr') body = drTab(a, 'status');
+  else if (tab === 'claims') body = drTab(a, 'claims');
+  else if (tab === 'usage') body = compTab(a, 'usage');
+  else if (tab === 'annual') body = compTab(a, 'annual');
+  else if (tab === 'nc') body = compTab(a, 'nc');
+  const stages = [
+    ['application', '1', 'Application', 'Submission, vetting and result', '#/p/app/' + a.id + '/overview'],
+    ['disbursement', '2', 'Disbursement', 'Claims and payment', '#/p/app/' + a.id + '/dr'],
+    ['compliance', '3', 'Post-Funding Compliance', 'Use, confirmation and reporting', '#/p/app/' + a.id + '/usage']
+  ];
+  const stageNav = `<nav class="stage-nav" aria-label="Funding stages">${stages.map(([key, n, title, sub, href]) => `<a class="stage-link ${stage === key ? 'on' : ''}" href="${href}" ${stage === key ? 'aria-current="page"' : ''}><span>${n}</span><b>${title}</b><small>${sub}</small></a>`).join('')}</nav>`;
+  const subnav = `<nav class="tabs" aria-label="Pages in this stage">${pages.map(([k, label]) => `<a href="#/p/app/${a.id}/${k}" class="${tab === k ? 'on' : ''}">${label}</a>`).join('')}</nav>`;
+  const cur = portalCaseStep(a);
+  const caseSteps = ['Submitted', 'Vetting', 'Review', 'Committee', 'Approval', 'Result'];
+  const stepper = stage === 'application' ? `<ol class="steps case-steps">${caseSteps.map((s, i) => `<li class="${i < cur || (cur === 5 && i === 5) ? 'done' : i === cur ? 'cur' : ''}"><i></i>${s}</li>`).join('')}</ol>` : '';
+  const warn = a.status === 'Pending information' && stage === 'application' ? `<div class="note warn">CIC needs more information. <a href="#/p/app/${a.id}/qa">Answer the queries</a>.</div>` : '';
+  const aiNote = stage === 'application' && ['Vetting in progress','Under review','Pending committee','Pending information'].includes(a.status) && a.aiQuality
+    ? `<div class="note info">AI quality check source: <b>${esc(a.aiQuality.source || 'unknown')}</b>${a.aiQuality.model ? ' · ' + esc(a.aiQuality.model) : ''}. A CIC officer reviews the findings. AI does not approve the application.</div>` : '';
+  return pPage('citf', `<div><a class="dash-back" href="#/p/citf/applications">← My Application</a><div class="row between"><h1>${esc(a.ref)}</h1>${pill(a.status)}</div><p class="sub">${esc((a.schemes || []).join(', '))} · ${esc(a.project || 'Project not set')}${a.submittedOn ? ' · submitted ' + fmtD(a.submittedOn) + ' · pledged result ' + fmtD(pledgeDate(a)) : ''}</p></div>${stageNav}${stepper}${aiNote}${warn}${subnav}${body}`);
 }
 function changeTab(a) { const cr = a.change;
   if (a.status !== 'Approved') return '<div class="card"><span>Change requests and withdrawals are available after approval.</span></div>';
@@ -4202,17 +4438,15 @@ function vPal() {
   const rv = rv0();
   const sameCo = (id, name) => id === c.id || (name && c.nameEn && String(name).toLowerCase() === String(c.nameEn).toLowerCase());
   const mine = (S.pal || []).filter(p => sameCo(p.vendor, p.vendorName));
-  const reqs = (S.palApps || []).filter(p => sameCo(p.companyId, p.companyName));
   const inv = rv.invites && rv.invites[c.id] && rv.invites[c.id].sentOn && !['Report drafted', 'Submitted to committee'].includes(rv.status);
-  return pPage('pal', `<div class="row between"><div><h1>Pre-approved List</h1><p class="sub">${esc(c.nameEn)} · products and courses listed for CITF</p></div><button class="btn pri pal-new-application" data-act="palNew"><span class="plus" aria-hidden="true">+</span> New Application</button></div>
+  return pPage('pal', `<div class="row between"><div><h1>Pre-approved List</h1><p class="sub">${esc(c.nameEn)} · CompanyID ${esc(c.companyId || '')} · products and courses listed for CITF</p></div><button class="btn pri pal-new-application" data-act="palNew"><span class="plus" aria-hidden="true">+</span> New Application</button></div>
   ${inv && !(rv.replies || {})[c.id] ? `<div class="note warn"><b>Annual review ${rv.year}:</b> please confirm or update your items by ${fmtD(rv.due)}. <a href="#" data-act="rvReply">Reply now</a></div>` : ''}
   <div class="card"><h2>My Listed Items</h2><div class="scroll"><table class="tbl"><thead><tr><th>PA code</th><th>Item</th><th>Scheme</th><th>Approved price</th><th>Funding applications</th><th>Status</th><th></th></tr></thead><tbody>
-  ${mine.map(p => `<tr><td>${p.code}</td><td>${esc(p.name)}</td><td>${p.scheme}</td><td>${money(p.price)}</td><td>${p.apps}</td><td>${pill(p.status)}</td><td><button class="btn sm ghost" data-act="palChange" data-id="${p.id}">Change / delist</button></td></tr>`).join('')}</tbody></table></div></div>
-  <div class="card"><h2>My Requests</h2><div class="scroll"><table class="tbl pal-request-table"><thead><tr><th scope="col">Reference</th><th scope="col">Application Type</th><th scope="col">Item</th><th scope="col">Submitted</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody>${palRequestRows(reqs)}</tbody></table></div></div>`);
+  ${mine.map(p => `<tr><td>${p.code}</td><td>${esc(p.name)}</td><td>${p.scheme}</td><td>${money(p.price)}</td><td>${p.apps}</td><td>${pill(p.status)}</td><td><button class="btn sm ghost" data-act="palChange" data-id="${p.id}">Change / delist</button></td></tr>`).join('') || '<tr><td colspan="7">No listed products yet.</td></tr>'}</tbody></table></div><p class="hint">Applications to list or change a product are on <a href="#/p/pal/applications">My Application</a>. A listed product stays as it is until CIC approves a change.</p></div>`);
 }
 function palDraftStep(p) { if (!p.scheme) return '1'; const step = String(p.step || '2'); return /^[1-4]$/.test(step) || (p.items || []).some(it => step === 'i-' + it.id) ? step : '2'; }
 function palRequestRows(reqs) {
-  return reqs.map(p => `<tr><td><span class="request-ref">${esc(p.ref)}</span>${p.version > 1 ? `<small class="request-note">Version ${p.version}</small>` : ''}${p.status === 'Draft' ? `<small class="request-note">Draft expires ${fmtD(purgeOn(p))}</small>` : ''}</td><td>${esc(p.kind)}${p.scheme ? `<small class="request-note">${esc(palCat(p.scheme).name)}</small>` : ''}</td><td>${esc(p.status === 'Draft' ? ((p.items || []).map(i => i.name).filter(Boolean).join(', ') || 'No items added yet') : p.name)}${p.items && p.items.length && p.status !== 'Draft' ? `<small class="request-note">${p.items.length} item${p.items.length === 1 ? '' : 's'}</small>` : ''}</td><td>${p.status === 'Draft' ? 'Not submitted' : fmtD(p.submittedOn)}</td><td>${pill(p.status)}</td><td><div class="pal-request-actions">${p.status === 'Draft' ? `<a class="btn sm" href="#/p/palapp/${p.id}/${palDraftStep(p)}">Continue</a>` : `<button class="btn sm" data-act="uxPalView" data-id="${p.id}">View</button><a class="btn sm ghost" href="#/p/palcase/${p.id}">Correspondence</a>`}${['Submitted', 'Acknowledged', 'Under internal review', 'Under review'].includes(p.status) ? `<button class="btn sm ghost" data-act="palWd" data-id="${p.id}">Withdraw</button>` : ''}${p.status === 'Withdrawn' ? `<button class="btn sm ghost" data-act="palAck" data-id="${p.id}">Acknowledgement</button>` : ''}</div></td></tr>`).join('') || '<tr><td colspan="6">No requests yet. Start a new application to list a product or course.</td></tr>';
+  return reqs.map(p => `<tr><td><span class="request-ref">${esc(p.ref)}</span>${p.version > 1 ? `<small class="request-note">Version ${p.version}</small>` : ''}${p.status === 'Draft' ? `<small class="request-note">Draft expires ${fmtD(purgeOn(p))}</small>` : ''}</td><td>${esc(p.kind)}${p.scheme ? `<small class="request-note">${esc(palCat(p.scheme).name)}</small>` : ''}</td><td>${esc(p.status === 'Draft' ? ((p.items || []).map(i => i.name).filter(Boolean).join(', ') || 'No items added yet') : p.name)}${p.items && p.items.length && p.status !== 'Draft' ? `<small class="request-note">${p.items.length} item${p.items.length === 1 ? '' : 's'}</small>` : ''}</td><td>${p.status === 'Draft' ? 'Not submitted' : fmtD(p.submittedOn)}</td><td>${pill(p.status)}</td><td><div class="pal-request-actions">${p.status === 'Draft' ? `<a class="btn sm" href="#/p/palapp/${p.id}/${palDraftStep(p)}">Continue</a>` : `<button class="btn sm" data-act="uxPalView" data-id="${p.id}">View</button><a class="btn sm ghost" href="#/p/palcase/${p.id}">Open case</a>`}${['Submitted', 'Acknowledged', 'Under internal review', 'Under review'].includes(p.status) ? `<button class="btn sm ghost" data-act="palWd" data-id="${p.id}">Withdraw</button>` : ''}${p.status === 'Withdrawn' ? `<button class="btn sm ghost" data-act="palAck" data-id="${p.id}">Acknowledgement</button>` : ''}</div></td></tr>`).join('') || '<tr><td colspan="6">No requests yet. Start a new application to list a product or course.</td></tr>';
 }
 
 /* ---------- AI assistant (CIC mascot) ---------- */
@@ -4231,7 +4465,7 @@ const IC = {
 };
 const ico = (k, s) => `<svg width="${s || 16}" height="${s || 16}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k] || ''}</svg>`;
 { const C4_PAL_ROWS = palRequestRows;
-  palRequestRows = function (reqs) { return C4_PAL_ROWS(reqs).replace(/<(a|button)([^>]*class="btn sm[^>]*?)>(Continue|View|Correspondence|Withdraw|Acknowledgement)<\/(?:a|button)>/g, (all, tag, attrs, label) => { const icons = {Continue:'edit', View:'eye', Correspondence:'chat', Withdraw:'x', Acknowledgement:'doc'}; return `<${tag}${attrs.replace(/class="([^"]+)"/, 'class="$1 icon-action"')} title="${label}" data-tooltip="${label}" aria-label="${label}">${ico(icons[label])}</${tag}>`; }); }; }
+  palRequestRows = function (reqs) { return C4_PAL_ROWS(reqs).replace(/<(a|button)([^>]*class="btn sm[^>]*?)>(Continue|View|Withdraw|Acknowledgement)<\/(?:a|button)>/g, (all, tag, attrs, label) => { const icons = {Continue:'edit', View:'eye', Withdraw:'x', Acknowledgement:'doc'}; return `<${tag}${attrs.replace(/class="([^"]+)"/, 'class="$1 icon-action"')} title="${label}" data-tooltip="${label}" aria-label="${label}">${ico(icons[label])}</${tag}>`; }); }; }
 const ROLE = () => UI.d365User.split('(')[1] || '';
 const isOfficer = () => ROLE().includes('Review Officer'); const isApprover = () => ROLE().startsWith('Approver'); const isFinance = () => ROLE().startsWith('Finance'); const isAdminD = () => ROLE().startsWith('Administrator');
 const meD = () => UI.d365User.split(' (')[0];
@@ -4534,9 +4768,22 @@ function portalSectionHeadings() {
   }
 }
 function vPalCase(id) {
-  const p = S.palApps.find(x => x.id === id);
-  if (!p) return pPage('pal', '<div class="note err">Request not found.</div>');
-  return pPage('pal', `<a href="#/p/pal">← Pre-approved List</a><h1>${esc(p.ref)} · Correspondence</h1><p class="sub">${esc(p.kind || 'PAL request')} · ${esc(p.name || '')} · ${esc(myCo().nameEn)}</p><div class="row between"><span>${pill(p.status)}</span><div class="row"><button class="btn" data-act="uxPalView" data-id="${p.id}">View application</button><a class="btn pri" href="#/p/messages">Open Messages</a></div></div>`);
+  const p = (S.palApps || []).find(x => x.id === id && myCo() && x.companyId === myCo().id);
+  if (!p || p.status === 'Draft') return pPage('pal', '<div class="card">This PAL case is not available.</div>');
+  const tab = route().parts[2] === 'queries' ? 'queries' : 'overview';
+  const listed = p.palId ? (S.pal || []).find(x => x.id === p.palId) : null;
+  const rows = (p.history || []).slice();
+  if (p.submittedOn && !rows.some(r => /submitted/i.test(r.what || ''))) rows.push({ on: p.submittedOn, status: p.status, what: (p.kind || 'Application') + ' submitted', by: 'Vendor' });
+  rows.sort((a, b) => String(b.on).localeCompare(String(a.on)));
+  const log = `<div class="card"><div class="row between"><h2>History</h2><span class="hint">Status log</span></div><p class="hint">Status changes on this case. The log is append-only.</p><div class="scroll"><table class="tbl"><thead><tr><th>When</th><th>Status</th><th>Action</th><th>By</th></tr></thead><tbody>${rows.map(r => `<tr><td>${fmtDT(r.on)}</td><td>${pill(r.status || p.status)}</td><td>${esc(r.what)}</td><td>${esc(r.by || 'System')}</td></tr>`).join('') || '<tr><td colspan="4">No status entries yet.</td></tr>'}</tbody></table></div></div>`;
+  const detail = p.items && p.items.length ? palReqBody(p) : `<div class="card"><h2>Request</h2><p>${esc(p.name || '')}</p><p>${esc(p.just || p.note || '')}</p>${p.proposed ? `<div class="kv"><span>Proposed price</span><span>${money(p.proposed.price)}</span><span>Proposed specification</span><span>${esc(p.proposed.spec || '–')}</span></div>` : ''}</div>`;
+  const hold = listed ? `<div class="note info">Listed item <b>${esc(listed.code)}</b> stays on the Pre-approved List at ${money(listed.price)} until CIC approves this ${esc((p.kind || 'request').toLowerCase())}.</div>` : '';
+  const queries = tks().filter(x => x.caseType === 'PAL' && x.caseId === id);
+  const body = tab === 'queries'
+    ? `<div class="card"><div class="row between"><h2>Queries</h2><button class="btn pri sm" data-act="tkNew" data-cs="pal:${p.id}" data-type="PAL" data-id="${p.id}">Ask CIC a question</button></div><p class="hint">Questions are linked to ${esc(p.ref)}.</p>${tkRows(queries, '#/p/messages/')}</div>`
+    : `${hold}${detail}${log}`;
+  const tabs = [['overview', 'Overview'], ['queries', 'Queries' + (queries.length ? ' (' + queries.length + ')' : '')]];
+  return pPage('pal', `<div><a href="#/p/pal">← Pre-approved List</a><div class="row between"><h1>${esc(p.ref)}</h1>${pill(p.status)}</div><p class="sub">${esc(p.kind || 'PAL request')} · ${esc(p.name || 'Item not named')} · ${esc(myCo().nameEn)} · CompanyID ${esc(myCo().companyId || '')}</p></div><nav class="tabs">${tabs.map(([k, label]) => `<a href="#/p/palcase/${p.id}${k === 'overview' ? '' : '/' + k}" class="${tab === k ? 'on' : ''}">${label}</a>`).join('')}</nav>${body}`);
 }
 function mailbox() {
   modal(`<div class="row between"><h2>Demo mailbox</h2><span class="hint">${S.emails.length} message(s)</span></div><span class="hint">Emails and SMS the platform would send. “Queued” = the template is set to Manual in CITF Setup › Email Templates.</span>
@@ -5088,18 +5335,22 @@ function compSeed(S, app, item) {
   return old; }
 
 /* ---------- portal: Compliance tab ---------- */
-function compTab(a) { if (a.status !== 'Approved') return '<div class="card"><span>Compliance reporting opens once the application is approved.</span></div>';
+function compTab(a, page) { if (a.status !== 'Approved') return '<div class="card"><span>Post-funding compliance opens once the application is approved.</span></div>';
   const C0 = comp(), hv = highValue(a), fp = finalPaid(a), ann = C0.annual.filter(x => x.appId === a.id).sort((x, y) => x.year - y.year), ncs = C0.nc.filter(x => x.appId === a.id);
   const lastUse = it => C0.usage.filter(u => u.itemId === it.id).sort((x, y) => y.on.localeCompare(x.on))[0];
-  return `<div class="card"><div class="row between"><h2>1 · Usage of high-value items</h2><span class="hint">Items with a grant of ${money(rule('usageMin'))} or more · report every 6 months</span></div>
+  const usage = `<div class="card"><div class="row between"><h2>1 · Usage of high-value items</h2><span class="hint">Items with a grant of ${money(rule('usageMin'))} or more · report every 6 months</span></div>
     <div class="scroll"><table class="tbl"><thead><tr><th>Item</th><th>Approved grant</th><th>Last report</th><th>Next due</th><th></th></tr></thead><tbody>${hv.map(it => { const l = lastUse(it); const due = addDays(l ? l.on : (fp || a.letter && a.letter.on || now().toISOString()), 182);
-      return `<tr><td>${esc(it.product)}</td><td>${money(it.approved)}</td><td>${l ? `${esc(l.period)} · ${l.days} days · ${l.util}% ${pill(l.status)}` : '–'}</td><td>${fmtD(due)} ${daysToC(due) < 0 ? pill('Overdue') : ''}</td><td><button class="btn sm" data-act="useDlg" data-id="${a.id}" data-it="${it.id}">Report usage</button></td></tr>`; }).join('') || '<tr><td colspan="5">No items at or above the threshold – no usage reports needed.</td></tr>'}</tbody></table></div></div>
-  <div class="card"><div class="row between"><h2>2 · Annual confirmation (${rule('annualYears')} years)</h2><span class="hint">${fp ? 'Final disbursement paid ' + fmtD(fp) : 'Starts after the final disbursement is paid'}</span></div>
+      return `<tr><td>${esc(it.product)}</td><td>${money(it.approved)}</td><td>${l ? `${esc(l.period)} · ${l.days} days · ${l.util}% ${pill(l.status)}` : '–'}</td><td>${fmtD(due)} ${daysToC(due) < 0 ? pill('Overdue') : ''}</td><td><button class="btn sm" data-act="useDlg" data-id="${a.id}" data-it="${it.id}">Report usage</button></td></tr>`; }).join('') || '<tr><td colspan="5">No items at or above the threshold – no usage reports needed.</td></tr>'}</tbody></table></div></div>`;
+  const annual = `<div class="card"><div class="row between"><h2>2 · Annual confirmation (${rule('annualYears')} years)</h2><span class="hint">${fp ? 'Final disbursement paid ' + fmtD(fp) : 'Starts after the final disbursement is paid'}</span></div>
     ${fp ? `<div class="scroll"><table class="tbl"><thead><tr><th>Year</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>${ann.map(x => `<tr><td>Year ${x.year}</td><td>${fmtD(x.due)}</td><td>${pill(x.status)}</td><td>${['Open', 'Overdue'].includes(x.status) ? `<button class="btn sm pri" data-act="annDlg" data-id="${x.id}">Complete confirmation</button>` : x.on ? `<span class="hint">Submitted ${fmtD(x.on)}</span>` : `<span class="hint">Opens ${rule('annualOpenDays')} days before the due date</span>`}</td></tr>`).join('')}</tbody></table></div>`
-      : `<span>Once the final disbursement is paid, the portal opens a confirmation each year for ${rule('annualYears')} years: compliance declarations and a short impact survey. You will get an email ${rule('annualOpenDays')} days before each one is due.</span>`}</div>
-  <div class="card"><div class="row between"><h2>3 · Report non-compliance</h2><button class="btn sm" data-act="ncDlg" data-id="${a.id}">Report non-compliance</button></div>
+      : `<span>Once the final disbursement is paid, the portal opens a confirmation each year for ${rule('annualYears')} years: compliance declarations and a short impact survey. You will get an email ${rule('annualOpenDays')} days before each one is due.</span>`}</div>`;
+  const nc = `<div class="card"><div class="row between"><h2>3 · Report non-compliance</h2><button class="btn sm" data-act="ncDlg" data-id="${a.id}">Report non-compliance</button></div>
     <span class="hint">If you cannot meet a CITF Term or Condition, tell CIC here with the reason and your remedial plan. CIC reviews each report and replies in the portal.</span>
-    ${ncs.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Ref</th><th>Clause</th><th>Reported</th><th>Status</th><th>CIC decision</th></tr></thead><tbody>${ncs.map(n => `<tr><td>${n.ref}</td><td>${esc(n.clause)}</td><td>${fmtD(n.on)}</td><td>${pill(n.status)}</td><td>${n.decision ? esc(n.decision.text) : '–'}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>`; }
+    ${ncs.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Ref</th><th>Clause</th><th>Reported</th><th>Status</th><th>CIC decision</th></tr></thead><tbody>${ncs.map(n => `<tr><td>${n.ref}</td><td>${esc(n.clause)}</td><td>${fmtD(n.on)}</td><td>${pill(n.status)}</td><td>${n.decision ? esc(n.decision.text) : '–'}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>`;
+  if (page === 'annual') return annual;
+  if (page === 'nc') return nc;
+  if (page === 'usage') return usage;
+  return usage + annual + nc; }
 
 const ncFields = (req) => `<div class="grid g2">${fld('CITF Term or Condition affected', 'clause', '', {type:'select', options:NC_CLAUSES, req})}${fld('Target date to put right', 'target', '', {type:'date', req})}</div>
   ${fld('What happened (facts and dates)', 'what', '', {type:'textarea', req})}${fld('Reason and justification', 'why', '', {type:'textarea', req})}${fld('Remedial action you will take', 'remedy', '', {type:'textarea', req})}<span class="er" id="ncErr"></span>`;
@@ -5248,13 +5499,13 @@ function grantCard(a) { const p = grantPos(a), pc = v => p.g ? Math.round(v / p.
 function drTrack(x) { const s = drStage(x), ts = x.ts || {}; const dates = [x.submittedOn, ts.rec, ts.appr, ts.paid || ts.fin, ts.paid];
   const next = {1:'A CITF Officer is checking your documents against the approved items.', 2:'The officer has recommended approval; waiting for the approver.', 3:x.status === 'Finance signed off' ? 'Finance has signed off; the bank transfer is being made.' : 'Approved. Finance is preparing the bank transfer.', 5:'Payment released to your bank account.'}[s];
   return `<div class="trk">${DR_STAGES.map((st, k) => { const done = k < s || s === 5, cur = k === s && s !== 5; return `<div class="trk-s ${done ? 'done' : cur ? 'cur' : ''}"><i>${done ? '✓' : k + 1}</i><b>${st}</b><small>${done && dates[k] ? fmtD(dates[k]) : cur ? (x.status === 'Returned' ? 'Returned – see note' : 'In progress') : ''}</small></div>`; }).join('')}</div><small class="hint">${x.status === 'Returned' ? 'Returned for correction.' : next || ''}</small>`; }
-function drTab(a) { const drs = S.drs.filter(d => d.appId === a.id);
+function drTab(a, page) { const drs = S.drs.filter(d => d.appId === a.id);
   if (a.status !== 'Approved') return '<div class="card"><span>Disbursement requests open once the application is approved.</span></div>';
   const F = UI.drForm; drs.forEach(x => { if (x.status === 'Paid') x.seen = true; });
   const active = drs.filter(x => x.status !== 'Paid');
-  return `${grantCard(a)}
-  ${active.map(x => `<div class="card"><div class="row between"><h2>Payment status · ${x.ref}</h2><span>${drLabel(x.type)} · ${money(sum(x.lines, l => l.claim))} · ${pill(x.status)}${x.status==='Pending information' ? ` <button class="btn sm pri" data-act="drQOpen" data-id="${x.id}">Reply to query</button>` : ''} · <a href="#" data-act="tkNew" data-cs="dr:${x.id}" data-cat="Disbursement and payment">Ask CIC about ${x.ref}</a></span></div>${drTrack(x)}${(x.queries||[]).length ? `<div style="margin-top:8px;font-size:13px"><b>Clarification</b>${(x.queries||[]).map((q,i)=>`<div style="margin-top:4px">Q${i+1} · ${esc(q.field)}: ${esc(q.q)}${q.ans ? ` <span class="hint">→ ${esc(q.ans)}</span>` : ' <span class="pill warn">Awaiting reply</span>'}</div>`).join('')}</div>` : ''}</div>`).join('')}
-  <div class="card"><div class="row between"><h2>Disbursement history</h2>${F ? '' : `<button class="btn pri sm" data-act="drNew" data-id="${a.id}">+ New disbursement request</button>`}</div>
+  const status = `${grantCard(a)}
+  ${active.map(x => `<div class="card"><div class="row between"><h2>Payment status · ${x.ref}</h2><span>${drLabel(x.type)} · ${money(sum(x.lines, l => l.claim))} · ${pill(x.status)}${x.status==='Pending information' ? ` <button class="btn sm pri" data-act="drQOpen" data-id="${x.id}">Reply to query</button>` : ''} · <a href="#" data-act="tkNew" data-cs="dr:${x.id}" data-cat="Disbursement and payment">Ask CIC about ${x.ref}</a></span></div>${drTrack(x)}${(x.queries||[]).length ? `<div style="margin-top:8px;font-size:13px"><b>Clarification</b>${(x.queries||[]).map((q,i)=>`<div style="margin-top:4px">Q${i+1} · ${esc(q.field)}: ${esc(q.q)}${q.ans ? ` <span class="hint">→ ${esc(q.ans)}</span>` : ' <span class="pill warn">Awaiting reply</span>'}</div>`).join('')}</div>` : ''}</div>`).join('')}`;
+  const claims = `<div class="card"><div class="row between"><h2>Disbursement history</h2>${F ? '' : `<button class="btn pri sm" data-act="drNew" data-id="${a.id}">+ New disbursement request</button>`}</div>
   <div class="scroll"><table class="tbl"><thead><tr><th>DR</th><th>Milestone</th><th>Claimed</th><th>Submitted</th><th>Stage</th><th>Paid on</th></tr></thead><tbody>${drs.map(x => `<tr><td>${x.ref}</td><td>${drLabel(x.type)}</td><td>${money(sum(x.lines, l => l.claim))}</td><td>${fmtD(x.submittedOn)}</td><td>${pill(x.status === 'Paid' ? 'Payment released' : DR_STAGES[drStage(x)])}</td><td>${x.status === 'Paid' ? fmtD((x.ts && x.ts.paid) || x.paidOn || x.submittedOn) : '–'}</td></tr>`).join('') || '<tr><td colspan="6">None yet</td></tr>'}</tbody></table></div></div>
   ${F ? `<form class="card" data-form onsubmit="return false"><h2>New disbursement request</h2>
     <div class="grid g2">${fld('Milestone', 'type', drLabel(F.type), {type:'select', blank:false, options:DR_TYPES.map(t => t[1])})}<div class="hint" style="align-self:end">Deposit and progress payments: up to ${Math.round(rule('drFirst') * 100)}% of the approved grant. Final payment: the rest, ${rule('drFinalMonths')} months after the deposit is paid.</div></div>
@@ -5265,7 +5516,10 @@ function drTab(a) { const drs = S.drs.filter(d => d.appId === a.id);
     <div><button class="btn sm ghost" type="button" data-act="drExpAdd">+ Add expense line</button></div>
     <h3>2 · Reconciliation against the approved budget</h3><div id="drRecon">${reconHtml(a, F)}</div>
     <h3>3 · Evidence</h3><span class="hint">On submit, AI runs the same automatic checks as funding applications: OCR each evidence file, cross-check invoice ↔ receipt ↔ bank transfer, and flag budget overruns. Documents must carry an authorised signature and company chop.</span><div class="grid g2">${DOCS_DR.slice(0, 5).map(t => `<label class="chk drop" style="justify-content:flex-start"><input type="checkbox" name="doc_${t}" checked> 📄 ${esc(t)} <small>(sample)</small></label>`).join('')}</div>
-    <label class="chk"><input type="checkbox" name="paid" ${F.paid ? 'checked' : ''}> Payment has been completed by bank transfer.</label>${err('dr')}<div class="row"><button class="btn pri" data-act="drSubmit" data-id="${a.id}">Submit request</button><button class="btn ghost" type="button" data-act="drDraft" data-id="${a.id}">Save as draft</button><button class="btn ghost" data-act="drCancel">Cancel</button></div></form>` : ''}`; }
+    <label class="chk"><input type="checkbox" name="paid" ${F.paid ? 'checked' : ''}> Payment has been completed by bank transfer.</label>${err('dr')}<div class="row"><button class="btn pri" data-act="drSubmit" data-id="${a.id}">Submit request</button><button class="btn ghost" type="button" data-act="drDraft" data-id="${a.id}">Save as draft</button><button class="btn ghost" data-act="drCancel">Cancel</button></div></form>` : ''}`;
+  if (page === 'claims') return claims;
+  if (page === 'status') return status;
+  return status + claims; }
 
 function drLive(el) { const F = UI.drForm; if (!F) return false;
   if (el.name === 'type' && el.closest && el.closest('form') && document.getElementById('drRecon')) { F.type = (DR_TYPES.find(t => t[1] === el.value) || DR_TYPES[0])[0]; const a0 = app(UI.drApp); document.getElementById('drRecon').innerHTML = reconHtml(a0, F); return true; }
@@ -5278,7 +5532,7 @@ Object.assign(A, {
     const type = !first ? 'First instalment' : first.status === 'Paid' ? 'Final instalment' : 'Progress instalment';
     UI.drApp = a.id;
     const saved = (S.drDrafts || {})[a.id];
-    UI.drForm = saved ? JSON.parse(JSON.stringify(saved)) : {type, exp:a.items.map((it, i) => ({sup:it.vendor || (it.product.split(' ')[0] + ' Supplies Ltd'), inv:'INV-' + (20260 + i * 7), date:addDays(now(), -10 - i).slice(0, 10), amt:itemAmt(it), item:it.id}))}; render(); },
+    UI.drForm = saved ? JSON.parse(JSON.stringify(saved)) : {type, exp:a.items.map((it, i) => ({sup:it.vendor || (it.product.split(' ')[0] + ' Supplies Ltd'), inv:'INV-' + (20260 + i * 7), date:addDays(now(), -10 - i).slice(0, 10), amt:itemAmt(it), item:it.id}))}; go('#/p/app/' + a.id + '/claims'); },
   drDraft(el) { const a = app(el.dataset.id), F = UI.drForm; if (!F) return;
     S.drDrafts = S.drDrafts || {}; S.drDrafts[a.id] = JSON.parse(JSON.stringify(F)); save(); toast('Draft saved. You can continue later.'); UI.drForm = null; render(); },
   drCancel() { UI.drForm = null; render(); },
@@ -5311,7 +5565,7 @@ Object.assign(A, {
 const TK_CATS = ['Eligibility and funding rules', 'Documents and quotations', 'Disbursement and payment', 'Change of application', 'Portal or technical issue', 'Other'];
 const TK_SLA_DAYS = 2;
 function tks() { return (S.tickets = S.tickets || []); }
-function tkCase(t) { if (t.caseType === 'Disbursement') { const d = dr(t.caseId); return {ref:d ? d.ref : '–', app:d ? app(d.appId) : null, d}; } const a = app(t.caseId); return {ref:a ? a.ref : '–', app:a, d:null}; }
+function tkCase(t) { if (t.caseType === 'Disbursement') { const d = dr(t.caseId); return {ref:d ? d.ref : '–', app:d ? app(d.appId) : null, d}; } if (t.caseType === 'PAL') { const p = (S.palApps || []).find(x => x.id === t.caseId); return {ref:p ? p.ref : '–', app:null, d:null}; } const a = app(t.caseId); return {ref:a ? a.ref : '–', app:a, d:null}; }
 function tkLast(t) { return t.msgs.filter(m => !m.internal).slice(-1)[0] || t.msgs[0]; }
 function tkAge(t) { return Math.floor((now() - new Date(tkLast(t).on)) / 864e5); }
 function tkNew0(o) { const t = Object.assign({id:uid('tk'), ref:'TKT-2027-' + String((S.seq.tk = (S.seq.tk || 140) + 1)).padStart(5, '0'), status:'Awaiting CIC', owner:'', msgs:[], on:now().toISOString()}, o); tks().push(t); return t; }
@@ -5379,6 +5633,7 @@ vMessages = function (x) {
 };
 function messageCaseLink(t) {
   const k = tkCase(t);
+  if (t.caseType === 'PAL') return { ref: k.ref || '–', href: '#/p/palcase/' + t.caseId };
   if (t.caseType === 'Disbursement' && k.app) return { ref: k.ref || '–', href: '#/p/app/' + k.app.id + '/dr' };
   if (k.app) return { ref: k.ref || '–', href: '#/p/app/' + k.app.id + '/overview' };
   return { ref: k.ref || '–', href: '#/p/messages/' + t.id };
@@ -6704,7 +6959,7 @@ function vTrack() { trackInit(); const c = UI.trackCo && company(UI.trackCo), T 
       ${T.sent ? `${fld('One-time code', 'otp', '', {req:1, hint:'Sent to ' + (T.id || '') + '. Demo: the code is in the Demo mailbox.'})}<div class="row"><button class="btn pri" data-act="trackVerify">Verify and view</button><button class="btn ghost" data-act="trackSend">Resend code</button></div>`
         : `<div class="row"><button class="btn pri" data-act="trackSend">Send one-time code</button><a class="btn ghost" href="#/p/home">Back to sign in</a></div>`}
       <span class="hint">The code expires in 10 minutes. After 5 wrong attempts tracking is locked for 30 minutes.</span></form>`, true);
-  const steps = ['Submitted', 'Review', c.status === 'RFI' ? 'Information requested' : 'Information (if needed)', 'Approved – CompanyID', 'Account activated'], st = regStage(c);
+  const steps = ['Submitted', 'CIC vetting', c.status === 'RFI' ? 'Information requested' : 'Information (if needed)', 'Approved – CompanyID', 'Account activated'], st = regStage(c);
   const pub = (c.history || []).filter(h => !/internal|Assigned|risk/i.test(h.what));
   return pPage('home', `<div class="row between"><div><h1>${esc(c.nameEn)}</h1><p class="sub">Registration ${esc(c.regRef)} · submitted ${fmtD(c.submittedOn)} · verified by one-time code</p></div><button class="btn ghost sm" data-act="trackExit">Close tracking</button></div>
     <ol class="steps" style="grid-template-columns:repeat(5,1fr)">${steps.map((s, i) => `<li class="${i < st ? 'done' : i === st ? 'cur' : ''}"><i></i>${s}</li>`).join('')}</ol>
@@ -6732,7 +6987,7 @@ Object.assign(A, {
   trackResubmit() { const c = company(UI.trackCo); if ((c.rfiDocs || []).some(r => !r.file)) { UI.err = {trk:'Upload every requested document before resubmitting'}; return render(); }
     (c.rfiDocs || []).forEach(r => { c.docs.push({type:r.type, file:r.file, on:r.on, rfi:true, aiNote:r.aiNote}); if (/^BR/.test(r.type)) c.brRenewed = true; });
     c.history.push({on:now().toISOString(), what:'Information submitted through registration tracking: ' + (c.rfiDocs || []).map(r => r.type).join(', '), by:c.contact.name}); c.ai.flags = c.ai.flags.filter(f => !(c.brRenewed && /Company name on BR/.test(f)));
-    c.rfiDocs = null; c.status = 'Pending Vetting'; c.rfi = ''; if (c.vetter) alertTo(c.vetter, c.nameEn + ' resubmitted the requested information', '#/d/company/' + c.id); UI.err = {}; save(); render(); toast('Resubmitted to CIC · back in review'); },
+    c.rfiDocs = null; c.status = 'Pending Vetting'; c.rfi = ''; if (c.vetter) alertTo(c.vetter, c.nameEn + ' resubmitted the requested information', '#/d/company/' + c.id); UI.err = {}; save(); render(); toast('Resubmitted to CIC · back in the vetting queue'); },
   activateDo(el) { const u = S.users.find(x => x.id === el.dataset.u), d = formData(el); if (!d.p1 || d.p1 !== d.p2 || d.p1.length < 8) { UI.err = {act:'Passwords must match and be at least 8 characters'}; return render(); }
     u.pw = d.p1; u.status = 'Active'; u.mfa = d.mfa; S.sessions.portal = u.id; UI.trackCo = null; company(u.companyId).history.push({on:now().toISOString(), what:'Company Admin account activated (Okta, MFA: ' + d.mfa + ')', by:u.name}); UI.err = {}; save(); toast('Account activated · signed in with Okta'); go('#/p/company'); },
   mailLink(el) { closeModal(); if (el.dataset.out) S.sessions.portal = null; save(); go(el.dataset.h); },
@@ -6856,9 +7111,17 @@ function citfParticulars(c) { if (!c.appCat && !c.levyNo && !c.mgmt) return ''; 
     }
     UI.err = {};
     if (form && form.querySelector('[name=schemes]') && !(a.schemes || []).length) {
-      UI.err = { schemes: 'Choose at least one scheme' };
-      save(); render(); toast('Choose at least one scheme', true);
+      UI.err = { schemes: 'Choose at least one funding scheme.' };
+      save(); render();
       return;
+    }
+    if (String(el.dataset.next) === '2') {
+      const e = {};
+      if (!a.project) e.project = 'Required';
+      if (!String(a.objective || '').trim()) e.objective = 'Required';
+      else if (words(a.objective) > 250) e.objective = 'Keep it to 250 words or fewer (now ' + words(a.objective) + ')';
+      if ((a.schemes || []).includes('MPD') && !a.mpdDate) e.mpdDate = 'Required';
+      if (Object.keys(e).length) { UI.err = e; save(); render(); return; }
     }
     save();
     if (typeof scheduleFundingAiCheck === 'function') scheduleFundingAiCheck(a, 'objective');
@@ -6871,7 +7134,7 @@ function citfParticulars(c) { if (!c.appCat && !c.levyNo && !c.mgmt) return ''; 
       if (!a) { toast('Application not found', true); return; }
       if (typeof flushItemPlans === 'function') flushItemPlans(a);
       save();
-      if (!a.items.length) { toast('Add at least one item', true); return render(); }
+      if (!a.items.length) { toast('Add at least one application item before continuing.', true); return render(); }
       if (!a.items.every(function (it) { return String(it.plan || '').trim(); })) {
         toast('Fill an implementation plan for every item', true); return render();
       }
@@ -8550,6 +8813,180 @@ document.addEventListener('change', function (e) {
   if (!a) return;
   modal(internalRequestForm(a, collectInternalRequest(e.target)), true);
 });
+/* Portal shell: CITF bar, dashboard home, notifications inside Messages. */
+function companyInitials(c) {
+  const words = String(c && c.nameEn || 'Co').replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(w => w && !/^(limited|ltd|company|co|the|and|of)$/i.test(w));
+  return (((words[0] || 'C')[0]) + ((words[1] || '')[0] || '')).toUpperCase();
+}
+function bellSvg() {
+  return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 3.5 1.4 5 1.4 5H4.6S6 12.5 6 9z"/><path d="M10 18.5a2 2 0 0 0 4 0"/></svg>';
+}
+pHeader = function () {
+  const u = me(), c = myCo();
+  const vendor = !!(u && u.kind === 'vendor');
+  const brand = `<a class="citf-brand" href="${u ? (vendor ? '#/p/pal' : '#/p/citf') : '#/p/home'}" aria-label="CITF home"><span class="citf-mark" aria-hidden="true">CITF</span><span class="citf-word"><b>CITF</b><small>Construction Innovation and Technology Fund</small></span></a>`;
+  if (!u || !c) {
+    const pg = route().parts[0] || 'home';
+    const link = (h, l, k) => `<a class="nav-link ${pg === k ? 'on' : ''}" href="${h}">${l}</a>`;
+    const guest = u ? '<button type="button" class="btn sm" data-act="signOut">Log out</button>' : link('#/p/home', T('signin'), 'home') + link('#/p/register', T('reg'), 'register');
+    return `<header class="p-head citf-bar"><div class="in">${brand}<nav class="p-nav citf-nav" aria-label="Main">${guest}</nav></div></header>`;
+  }
+  const pg = route().parts[0], sub = route().parts[1] || '';
+  const appOn = vendor
+    ? (pg === 'palapp' || pg === 'palcase' || (pg === 'pal' && sub === 'applications'))
+    : ((pg === 'citf' && (sub === 'applications' || sub === 'summary')) || pg === 'apply' || pg === 'app');
+  const siteOn = !vendor && pg === 'citf' && sub === 'sites';
+  const noteOn = pg === 'messages' || pg === 'notifications';
+  const n = (typeof portalNotificationCount === 'function') ? portalNotificationCount() : 0;
+  const appLink = vendor ? '#/p/pal/applications' : '#/p/citf/applications';
+  const sites = vendor ? '' : `<a class="nav-link ${siteOn ? 'on' : ''}" href="#/p/citf/sites">My Project / Site</a>`;
+  return `<header class="p-head citf-bar"><div class="in">${brand}<nav class="p-nav citf-nav" aria-label="Main"><a class="nav-link ${appOn ? 'on' : ''}" href="${appLink}">My Application</a>${sites}<span class="nav-sep" aria-hidden="true">|</span><a class="nav-ico ${noteOn ? 'on' : ''}" href="#/p/messages/notifications" aria-label="Notification Centre${n ? ', ' + n + ' unread' : ''}">${bellSvg()}${n ? `<span class="badge-n">${n}</span>` : ''}</a><div class="co-menu"><button type="button" class="co-logo" data-act="companyMenu" aria-haspopup="menu" aria-expanded="false" aria-label="My Company, ${esc(c.nameEn)}">${esc(companyInitials(c))}</button><div class="co-drop" role="menu"><strong>${esc(c.nameEn)}</strong><a href="#/p/company" role="menuitem">My Company</a><button type="button" role="menuitem" data-act="signOut">Log out</button></div></div></nav></div></header>`;
+};
+function dashWrap(body) {
+  return pPage('citf', body).replace('class="p-main "', 'class="p-main dash-main "').replace('class="p-main"', 'class="p-main dash-main"');
+}
+function dashNotesBoard() {
+  const all = portalNotifications();
+  const unread = all.filter(n => !notificationRead(n));
+  const list = (unread.length ? unread : all).slice(0, 4);
+  const items = list.map(n => `<li><a href="${n.href}" data-act="notificationOpen" data-id="${n.id}"><strong>${esc(n.subject)}</strong></a></li>`).join('');
+  return `<section class="dash-card dash-notes" aria-labelledby="dash-notes-title"><div class="dash-card-head"><h2 id="dash-notes-title">Important updates</h2><a href="#/p/messages/notifications">View all</a></div>${items ? `<ul class="note-list">${items}</ul>` : '<p class="dash-empty">No important updates right now.</p>'}</section>`;
+}
+function dashCapBoard(c) {
+  const g = ceiling(c.id), cap = g.cap || 1, approved = Math.max(0, g.approved), provisional = Math.max(0, g.provisional);
+  let aPct = approved / cap * 100, pPct = provisional / cap * 100;
+  if (aPct + pPct > 100) { const s = aPct + pPct; aPct = aPct / s * 100; pPct = pPct / s * 100; }
+  const s4cap = g.s4cap || 1, s4pct = Math.max(0, Math.min(100, g.s4 / s4cap * 100));
+  return `<section class="dash-card dash-cap" aria-labelledby="dash-cap-title"><div class="dash-card-head"><h2 id="dash-cap-title">Funding cap</h2><a href="#/p/citf/cap">Details</a></div><p class="cap-remain"><b>${money(Math.max(0, g.left))}</b><span>remaining of ${money(g.cap)} · ACT + BIM</span></p><div class="cap-track" role="img" aria-label="Approved ${money(approved)}, in vetting ${money(provisional)}, remaining ${money(Math.max(0, g.left))}"><i class="approved" style="width:${aPct}%"></i><i class="provisional" style="width:${pPct}%"></i></div><ul class="cap-legend"><li><i class="approved"></i>Approved ${money(approved)}</li><li><i class="provisional"></i>In vetting ${money(provisional)}</li><li><i class="remaining"></i>Remaining ${money(Math.max(0, g.left))}</li></ul><div class="cap-sub"><span>4S reserved</span><div class="cap-track thin" aria-hidden="true"><i class="s4" style="width:${s4pct}%"></i></div><span>${money(g.s4)} of ${money(g.s4cap)}</span></div>${g.left < 0 ? '<p class="dash-empty">Committed funding is above the cap.</p>' : ''}</section>`;
+}
+function dashSitesBoard(c, apps) {
+  const sites = c.sites || [];
+  const rows = sites.slice(0, 6).map(s => { const n = apps.filter(a => a.project === s.name).length; return `<a class="site-row" href="#/p/citf/sites"><strong>${esc(s.name)}</strong><small>${esc(s.no || '')}${s.emp ? ' · ' + esc(s.emp) : ''}</small><small>${n} funding application${n === 1 ? '' : 's'}</small></a>`; }).join('');
+  return `<section class="dash-card" aria-labelledby="dash-sites-title"><div class="dash-card-head"><h2 id="dash-sites-title">Projects / sites</h2><a href="#/p/citf/sites">View all</a></div>${rows ? `<div class="site-list">${rows}</div>` : '<p class="dash-empty">No project or site yet. Add one before you apply for funding.</p>'}<button type="button" class="btn sm" data-act="addSite">+ Create project / site</button></section>`;
+}
+function dashAppsBoard(apps) {
+  const rows = citfApplicationRows(apps, '').slice(0, 8);
+  const table = rows.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Application</th><th>Project / site</th><th>Amount</th><th>Status</th></tr></thead><tbody>${rows.map(a => `<tr class="click" data-act="openApp" data-id="${a.id}"><td><a href="${applicationHref(a)}">${esc(a.ref)}</a></td><td>${esc(a.project || 'Not provided')}</td><td>${money(appAmt(a))}</td><td>${pill(a.status)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="dash-empty">No funding applications yet.</p>';
+  return `<section class="dash-card" aria-labelledby="dash-apps-title"><div class="dash-card-head"><h2 id="dash-apps-title">Funding applications</h2><a href="#/p/citf/applications">View all</a></div>${table}</section>`;
+}
+function citfApplicationsPage(c, apps) {
+  const filter = UI.citfStatus || '', rows = citfApplicationRows(apps, filter), statuses = [...new Set(apps.map(a => a.status))].sort();
+  return dashWrap(`<div class="dash-hello"><div><a class="dash-back" href="#/p/citf">← Dashboard</a><h1>My Application</h1><p class="sub">${rows.length} of ${apps.length} funding applications · ${esc(c.nameEn)}</p></div><button class="btn pri citf-new-application" data-act="newApp">+ New Funding Application</button></div><div class="card"><div class="scroll"><table class="tbl"><thead><tr><th>Application</th><th>Schemes</th><th>Project / site</th><th>Amount applied</th><th><label for="citf-status">Status</label><select class="table-status-filter" id="citf-status" data-act="citfStatus"><option value="">All statuses</option>${[['active', 'Active applications'], ['draft', 'Draft applications'], ['inactive', 'Inactive applications'], ...statuses.map(s => [s, s])].map(([v, l]) => `<option value="${esc(v)}" ${v === filter ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></th><th>Pledged result</th></tr></thead><tbody>${rows.map(a => `<tr class="click" data-act="openApp" data-id="${a.id}"><td><a href="${applicationHref(a)}">${esc(a.ref)}</a></td><td>${esc((a.schemes || []).join(', ') || 'Not selected')}</td><td>${esc(a.project || 'Not provided')}</td><td>${money(appAmt(a))}</td><td>${pill(a.status)}${(a.queries || []).some(q => !q.ans && !(typeof isCommitteeRequest === 'function' && isCommitteeRequest(q))) ? ' <span class="pill warn">Reply needed</span>' : ''}</td><td>${a.status === 'Draft' ? '—' : fmtD(pledgeDate(a))}</td></tr>`).join('') || '<tr><td colspan="6">No applications match this status.</td></tr>'}</tbody></table></div></div>`);
+}
+function citfSitesPage(c, apps) {
+  const rows = (c.sites || []).map(s => { const n = apps.filter(a => a.project === s.name).length; return `<tr><td>${esc(s.no || '')}</td><td>${esc(s.name || '')}</td><td>${esc(s.emp || '—')}</td><td>${s.s ? fmtD(s.s) : '—'} – ${s.e ? fmtD(s.e) : '—'}</td><td>${n}</td></tr>`; }).join('');
+  return dashWrap(`<div class="dash-hello"><div><a class="dash-back" href="#/p/citf">← Dashboard</a><h1>My Project / Site</h1><p class="sub">Construction projects and sites used on funding applications.</p></div><button class="btn pri" data-act="addSite">+ Create project / site</button></div><div class="card"><div class="scroll"><table class="tbl"><thead><tr><th>Contract / PWP no.</th><th>Project / site</th><th>Employer / client</th><th>Period</th><th>Applications</th></tr></thead><tbody>${rows || '<tr><td colspan="5">No project or site yet.</td></tr>'}</tbody></table></div><p class="hint">Projects saved here are available when you prepare a funding application. <a href="#/p/citf/profile">Open CITF profile</a></p></div>`);
+}
+vCitf = function () {
+  if (needLogin()) return '';
+  if (me() && me().kind === 'vendor') { go('#/p/pal'); return ''; }
+  try { ensureDemoPortalAccounts(); } catch (e) {}
+  const c = myCo();
+  if (!c) return pPage('citf', '<div class="note err">Company record is missing for this sign-in. <a href="#" data-act="reset">Reset demo data</a></div>');
+  const apps = (S.apps || []).filter(a => a.companyId === c.id);
+  const drs = (S.drs || []).filter(d => apps.some(a => a.id === d.appId));
+  const tab = route().parts[1] || '';
+  if (tab === 'applications' || tab === 'summary') return citfApplicationsPage(c, apps);
+  if (tab === 'sites') return citfSitesPage(c, apps);
+  if (tab === 'cap') return dashWrap(`<div><a class="dash-back" href="#/p/citf">← Dashboard</a><h1>ACT + BIM Funding Cap</h1></div>${ceilingCard(c)}<div class="card"><h2>Past Funded Records</h2><div class="scroll"><table class="tbl"><thead><tr><th>Application</th><th>Project</th><th>Schemes</th><th>Approved grant</th><th>Disbursed to date</th><th>Status</th></tr></thead><tbody>${apps.filter(a => a.status === 'Approved').map(a => `<tr><td><a href="#/p/app/${a.id}">${esc(a.ref)}</a></td><td>${esc(a.project || '')}</td><td>${esc((a.schemes || []).join(', '))}</td><td>${money(grantOf(a))}</td><td>${money(sum(drs.filter(d => d.appId === a.id && d.status === 'Paid'), d => sum(d.lines || [], l => l.claim)))}</td><td>${pill(a.status)}</td></tr>`).join('') || '<tr><td colspan="6">No funded applications yet.</td></tr>'}</tbody></table></div></div>`);
+  if (tab === 'profile') return dashWrap(`<div><a class="dash-back" href="#/p/citf">← Dashboard</a><h1>CITF Profile</h1></div>${citfProfileSummary(c)}`);
+  if (tab === 'disbursements') return dashWrap(`<div><a class="dash-back" href="#/p/citf">← Dashboard</a><h1>Disbursement Requests</h1></div><div class="card"><div class="scroll"><table class="tbl"><thead><tr><th>Request</th><th>Application</th><th>Type</th><th>Claimed</th><th>Status</th></tr></thead><tbody>${drs.map(d => `<tr><td><a href="#/p/app/${d.appId}/dr">${esc(d.ref)}</a></td><td><a href="#/p/app/${d.appId}/dr">${esc((app(d.appId) || {}).ref || '')}</a></td><td>${esc(d.type || '')}</td><td>${money(sum(d.lines || [], l => l.claim))}</td><td>${pill(d.status)}</td></tr>`).join('') || '<tr><td colspan="5">No disbursement requests yet.</td></tr>'}</tbody></table></div></div>`);
+  return dashWrap(`<div class="row between dash-hello"><div><h1>Dashboard</h1><p class="sub">Welcome back, ${esc(c.nameEn)} · ${esc(c.companyId || '')}</p></div><button class="btn pri citf-new-application" data-act="newApp">+ New Funding Application</button></div><div class="dash-board"><div class="dash-top">${dashNotesBoard()}${dashCapBoard(c)}</div><div class="dash-bottom">${dashSitesBoard(c, apps)}${dashAppsBoard(apps)}</div></div>`);
+};
+const SHELL_HOME = vHome;
+vHome = function () {
+  if (me()) { go(me().kind === 'vendor' ? '#/p/pal' : '#/p/citf'); return ''; }
+  return SHELL_HOME();
+};
+const SHELL_VPAL = vPal;
+vPal = function () {
+  if (needLogin()) return '';
+  if (typeof palCompanyReady === 'function' && !palCompanyReady().ok) return pPage('pal', `<div><h1>Pre-approved List</h1><p class="sub">Register in the Company Portal and obtain a CompanyID first.</p></div>${palGateCard()}`);
+  if (me() && me().kind === 'vendor' && route().parts[1] === 'applications') {
+    const c = myCo();
+    if (!c) return pPage('pal', '<div class="note err">Company record is missing for this sign-in.</div>');
+    const sameCo = (id, name) => id === c.id || (name && c.nameEn && String(name).toLowerCase() === String(c.nameEn).toLowerCase());
+    const reqs = (S.palApps || []).filter(p => sameCo(p.companyId, p.companyName)).slice().sort((a, b) => String(b.edited || b.submittedOn || '').localeCompare(String(a.edited || a.submittedOn || '')));
+    const filter = UI.palAppStatus || '';
+    const shown = reqs.filter(p => !filter || p.status === filter);
+    const statuses = [...new Set(reqs.map(p => p.status))].sort();
+    const rows = shown.length ? palRequestRows(shown) : `<tr><td colspan="6">${reqs.length ? 'No applications match this status.' : 'No applications yet. Start one to register a product or course on the Pre-approved List.'}</td></tr>`;
+    return pPage('pal', `<div class="row between dash-hello"><div><h1>My Application</h1><p class="sub">${shown.length} of ${reqs.length} pre-approved list applications · ${esc(c.nameEn)} · CompanyID ${esc(c.companyId || '')}</p></div><button class="btn pri" data-act="palNew">+ New application</button></div><div class="card"><div class="row" style="margin-bottom:12px"><label for="pal-app-status">Status</label><select id="pal-app-status" class="table-status-filter" data-act="palAppStatus" aria-label="Filter by status"><option value="">All statuses</option>${statuses.map(s => `<option value="${esc(s)}" ${s === filter ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div><div class="scroll"><table class="tbl pal-request-table"><thead><tr><th scope="col">Reference</th><th scope="col">Application type</th><th scope="col">Item</th><th scope="col">Submitted</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody>${rows}</tbody></table></div><p class="hint">These applications register a product or course on the CITF Pre-approved List. Products already listed stay on <a href="#/p/pal">your Pre-approved List</a> until CIC approves a change.</p></div>`);
+  }
+  return SHELL_VPAL();
+};
+function pinnedNotificationTopic(active) {
+  const n = portalNotificationCount(), latest = portalNotifications()[0];
+  return `<a class="message-topic pinned ${active ? 'on' : ''}" href="#/p/messages/notifications" ${active ? 'aria-current="page"' : ''}><span class="pin-bell" aria-hidden="true">${bellSvg()}</span><span class="pin-copy"><span class="message-topic-meta"><strong>Notification Centre</strong>${n ? `<span class="topic-unread">${n}</span>` : ''}</span><span class="topic-preview">${latest ? esc(latest.subject) : 'Updates from CIC'}</span><small>${latest && latest.on ? fmtDT(latest.on) : 'No notifications yet'}</small></span></a>`;
+}
+function notificationConversation() {
+  const list = portalNotifications(), filter = UI.notificationFilter || 'all', unread = list.filter(n => !notificationRead(n)).length;
+  const shown = list.filter(n => filter === 'all' || (filter === 'unread' ? !notificationRead(n) : notificationRead(n)));
+  const filters = [['all', 'All', list.length], ['unread', 'Unread', unread], ['read', 'Read', list.length - unread]].map(([k, l, count]) => `<button type="button" data-act="notificationFilter" data-filter="${k}" aria-pressed="${filter === k}">${l} (${count})</button>`).join('');
+  const items = shown.map(n => `<article class="chat-bubble chat-incoming note-card ${notificationRead(n) ? '' : 'note-unread'}"><div class="chat-message-meta"><b>${esc(n.category)}${notificationRead(n) ? '' : ' · Unread'}</b><time>${fmtDT(n.on)}</time></div><p><strong>${esc(n.subject)}</strong></p><p>${esc(n.preview)}</p><a class="btn sm" href="${esc(n.href)}" data-act="notificationOpen" data-id="${esc(n.id)}">Open</a></article>`).join('') || `<div class="message-empty"><p>${filter === 'unread' ? 'No unread notifications.' : 'No notifications yet.'}</p></div>`;
+  return `<header class="conversation-top"><a class="btn sm ghost message-mobile-back" href="#/p/messages" aria-label="Back to chat topics">${ico('back')}</a><span class="conversation-avatar pin-bell" aria-hidden="true">${bellSvg()}</span><div class="conversation-heading"><h2>Notification Centre</h2><p>${unread} unread · updates for your company</p></div><button type="button" class="btn sm" data-act="notificationsReadAll">Mark all read</button></header><div class="note-tools" style="padding:12px 24px 0">${filters}</div><div class="chat-log note-feed" aria-label="Notifications">${items}</div>`;
+}
+const SHELL_MESSAGES = vMessages;
+vMessages = function (x) {
+  if (x === 'new') return SHELL_MESSAGES(x);
+  if (needLogin()) return '';
+  const showingNotes = x === 'notifications';
+  const c = myCo();
+  const list = tks().filter(t => t.companyId === c.id).slice().sort((a, b) => String((tkLast(b) || {}).on || '').localeCompare(String((tkLast(a) || {}).on || '')));
+  const t = showingNotes ? null : (x ? list.find(item => item.id === x) : null);
+  if (x && !showingNotes && !t) return pPage('msg', '<div class="card">Conversation unavailable.</div>');
+  if (t) {
+    let changed = false;
+    (t.msgs || []).forEach(m => { if (m.from === 'cic' && !m.internal && !m.read) { m.read = now().toISOString(); changed = true; } });
+    if (changed) save();
+  }
+  const topics = list.map(item => {
+    const messages = (item.msgs || []).filter(m => !m.internal);
+    const last = messages[messages.length - 1] || {};
+    const unread = messages.filter(m => m.from === 'cic' && !m.read).length;
+    const k = messageCaseLink(item);
+    const on = t && item.id === t.id;
+    return '<a class="message-topic' + (on ? ' on' : '') + '" href="#/p/messages/' + item.id + '"' + (on ? ' aria-current="page"' : '') + '><span class="message-topic-meta"><small>' + esc(k.ref) + '</small>' + (unread ? '<span class="topic-unread">' + unread + '</span>' : '') + '</span><strong>' + esc(item.subject) + '</strong><span class="topic-preview">' + (last.from === 'applicant' ? 'You: ' : '') + esc(last.text || 'Attachment') + '</span><span class="message-topic-footer"><small>' + (last.on ? fmtDT(last.on) : '') + '</small>' + conversationStatus(item.status) + '</span></a>';
+  }).join('');
+  const k = t ? messageCaseLink(t) : null;
+  const pane = showingNotes
+    ? notificationConversation()
+    : (t
+      ? '<header class="conversation-top"><a class="btn sm ghost message-mobile-back" href="#/p/messages" aria-label="Back to chat topics">' + ico('back') + '</a><span class="conversation-avatar" aria-hidden="true">CIC</span><div class="conversation-heading"><h2>' + esc(t.subject) + '</h2><p><a href="' + k.href + '">' + esc(k.ref) + '</a> · ' + esc(t.caseType || '') + '</p></div>' + conversationStatus(t.status) + '</header>' + messageThread(t) + messageComposer(t)
+      : '<div class="message-empty"><h2>Your conversation with CIC</h2><p>Choose a chat topic, or open Notification Centre.</p></div>');
+  const vendor = me() && me().kind === 'vendor';
+  return pPage('msg', '<div><a class="dash-back" href="' + (vendor ? '#/p/pal' : '#/p/citf') + '">' + (vendor ? '← Pre-approved List' : '← Dashboard') + '</a><h1>Messages</h1><p class="sub">Notification Centre sits at the top. Other chats are your cases with CIC.</p></div><div class="messages-workspace' + ((t || showingNotes) ? ' has-selection' : '') + '"><aside class="message-topics" aria-label="Chat topics"><div class="message-topics-header"><h2>Chat Topics</h2><button class="btn sm" type="button" data-act="tkNew" title="Ask CIC a question" aria-label="Ask CIC a question">' + ico('add') + '</button></div><nav class="message-topic-list" aria-label="Conversations">' + pinnedNotificationTopic(showingNotes) + (topics || '<p class="message-empty">No conversations yet. Use + to ask CIC a question.</p>') + '</nav></aside><section class="message-conversation" aria-label="' + (showingNotes ? 'Notifications' : 'Conversation with CIC') + '">' + pane + '</section></div>');
+};
+const SHELL_PORTAL = renderPortal;
+renderPortal = function (r) {
+  if (r.parts[0] === 'notifications') return vMessages('notifications');
+  return SHELL_PORTAL(r);
+};
+Object.assign(A, {
+  bell() { go('#/p/messages/notifications'); },
+  dashStatus(el) { UI.citfStatus = el.dataset.status || ''; go('#/p/citf/applications'); },
+  companyMenu(el) {
+    const menu = el.closest('.co-menu');
+    if (!menu) return;
+    menu.classList.toggle('open');
+    el.setAttribute('aria-expanded', menu.classList.contains('open') ? 'true' : 'false');
+  },
+  palAppStatus(el) { UI.palAppStatus = el.value || ''; render(); },
+  notificationsReadAll() {
+    const u = me();
+    if (!u) return;
+    portalNotifications().forEach(n => { n.readBy = n.readBy || {}; if (!n.readBy[u.id]) n.readBy[u.id] = now().toISOString(); });
+    save(); render();
+  }
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('.co-menu')) document.querySelectorAll('.co-menu.open').forEach(n => {
+    n.classList.remove('open');
+    const b = n.querySelector('.co-logo');
+    if (b) b.setAttribute('aria-expanded', 'false');
+  });
+});
+
 const RENDER_WITHOUT_DASH = render;
 render = function () {
   const r = route();
@@ -8602,6 +9039,128 @@ try { (function () {
     }
   }
 })(); } catch (eRoute) { try { console.error(eRoute); } catch (e2) {} }
+const PAL_AI_DOCS = {
+  'Catalogue': {name:'Product / course name', functions:'Core functions', mf:'Manufacturer'},
+  'Specification': {spec:'Technical specifications', model:'Model number', version:'Current version'},
+  'Price list': {price:'Current unit rate (HK$)', unit:'Unit'}
+};
+function palCompanyReady(c) {
+  c = c || myCo();
+  if (!c) return {ok:false, why:'Sign in with a company account.'};
+  if (c.status !== 'Verified') return {ok:false, why:'Your company is not verified yet. CIC issues a CompanyID only after verification.'};
+  if (!c.companyId) return {ok:false, why:'This company does not have a CIC CompanyID yet.'};
+  return {ok:true, company:c};
+}
+function palGateCard() {
+  const g = palCompanyReady();
+  return `<div class="card pal-gate"><h2>Company registration required</h2><p>A vendor must already be registered in the Company Portal and have a CompanyID before using the Pre-approved List.</p><p>${esc(g.why || '')}</p><a class="btn pri" href="#/p/company">Go to My Company</a></div>`;
+}
+function palExtractValues(p, it, type) {
+  const sample = (typeof PAL_SAMPLE !== 'undefined' && PAL_SAMPLE[palCat(p.scheme).kind]) || {};
+  const co = myCo() || {nameEn:'', contact:{name:'', phone:'', email:''}};
+  if (type === 'Catalogue') return {name: it.name || sample.name || '', functions: sample.functions || '', mf: sample.mf || ''};
+  if (type === 'Specification') return {spec: sample.spec || '', model: it.model || sample.model || '', version: sample.version || ''};
+  return {price: sample.price || it.price || '', unit: sample.unit || it.unit || 'per set'};
+}
+function palExtractModal(p, it) {
+  const pending = it.aiPending || {type:'', file:'', fields:{}};
+  const fields = Object.entries(PAL_AI_DOCS[pending.type] || {}).map(([key, label]) => {
+    const val = pending.fields[key] == null ? '' : pending.fields[key];
+    const opt = key === 'price' ? {type:'number'} : ['spec', 'functions'].includes(key) ? {type:'textarea', rows:3} : {};
+    return fld(label, key, val, opt);
+  }).join('');
+  modal(`<h2>Confirm fields read from the document</h2><p class="hint">${esc(pending.type)} · ${esc(pending.file)}</p><p>These fields were read from the document. Correct anything that does not match. Nothing is written onto the item until you confirm.</p>${fields}<div class="acts"><button class="btn" data-act="palExtractCancel" data-id="${p.id}" data-it="${it.id}">Discard</button><button class="btn pri" data-act="palExtractOk" data-id="${p.id}" data-it="${it.id}">Confirm and save</button></div>`, true);
+}
+function palStartChange(listed) {
+  const ready = palCompanyReady();
+  if (!ready.ok) { toast(ready.why, true); closeModal(); go('#/p/pal'); return; }
+  const it = {id:uid('pi'), name:listed.name, model:listed.model || '', version:'', spec:listed.spec || '', mf:'', supplier:myCo().nameEn, origin:listed.origin || 'Hong Kong', local:'No', price:listed.price, unit:'per set', functions:'', innovation:'', merits:'', awards:'', files:{}, obj:[], jobs:[], hist:listed.price ? [{date:String(listed.listedOn || '').slice(0, 10), price:listed.price, note:'Approved list price'}] : []};
+  S.seq = S.seq || {};
+  const draft = {id:uid('pp'), ref:'PAL-2027-00' + (S.seq.pal = (S.seq.pal || 88) + 1), companyId:myCo().id, scheme:listed.scheme || 'ACT', items:[it], decl:{}, status:'Draft', kind:'Change request', palId:listed.id, listedCode:listed.code, name:listed.name, price:listed.price, submittedOn:now().toISOString(), edited:now().toISOString(), history:[{on:now().toISOString(), status:'Draft', what:'Change request started from listed item ' + listed.code + '. The listing stays unchanged until CIC approves.', by:me().name}]};
+  S.palApps = S.palApps || [];
+  S.palApps.push(draft); save(); closeModal(); go('#/p/palapp/' + draft.id + '/i-' + it.id); toast('Editing a change request from ' + listed.code + '. The listed product is unchanged.');
+}
+myCases = function (c) {
+  const apps = (S.apps || []).filter(a => a.companyId === c.id && !preSubmit(a));
+  return apps.flatMap(a => [{v:'app:' + a.id, l:a.ref + ' · ' + (a.project || 'application')}].concat((S.drs || []).filter(d => d.appId === a.id).map(d => ({v:'dr:' + d.id, l:d.ref + ' · ' + drLabel(d.type) + ' for ' + a.ref})))).concat((S.palApps || []).filter(p => p.companyId === c.id && p.status !== 'Draft').map(p => ({v:'pal:' + p.id, l:p.ref + ' · PAL ' + (p.kind || 'request')})));
+};
+{ const prevPalNew = A.palNew;
+  A.palNew = function () { const ready = palCompanyReady(); if (!ready.ok) { toast(ready.why, true); go('#/p/pal'); return; } return prevPalNew.apply(this, arguments); }; }
+{ const prevPalUp = A.palUp;
+  A.palUp = function (el) {
+    const type = el.dataset.t;
+    if (!PAL_AI_DOCS[type]) return prevPalUp.apply(this, arguments);
+    const p = (S.palApps || []).find(x => x.id === el.dataset.id);
+    const it = p && (p.items || []).find(i => i.id === el.dataset.it);
+    if (!p || !it) return;
+    try { A.palCollect(el); } catch (e) {}
+    const i = Math.max(0, p.items.indexOf(it));
+    it.aiPending = {type, file:palFileName(p, i, it, type, 'pdf'), fields:palExtractValues(p, it, type)};
+    p.edited = now().toISOString();
+    save();
+    palExtractModal(p, it);
+  }; }
+A.palExtractCancel = function (el) {
+  const p = (S.palApps || []).find(x => x.id === el.dataset.id);
+  const it = p && (p.items || []).find(i => i.id === el.dataset.it);
+  if (it) it.aiPending = null;
+  save(); closeModal();
+};
+A.palExtractOk = function (el) {
+  const p = (S.palApps || []).find(x => x.id === el.dataset.id);
+  const it = p && (p.items || []).find(i => i.id === el.dataset.it);
+  if (!p || !it || !it.aiPending) return closeModal();
+  const d = formData(el), pending = it.aiPending;
+  Object.keys(pending.fields).forEach(k => { if (d[k] !== undefined) it[k] = typeof d[k] === 'string' ? d[k].trim() : d[k]; });
+  it.files = it.files || {};
+  it.files[pending.type] = pending.file;
+  if (pending.type === 'Price list' && it.price) { it.hist = it.hist || []; it.hist.push({date:now().toISOString().slice(0, 10), price:it.price, note:'From price list, confirmed by vendor'}); }
+  p.history = p.history || [];
+  p.history.push({on:now().toISOString(), status:p.status, what:'Confirmed AI extraction from ' + pending.type + (it.name ? ' for ' + it.name : ''), by:me().name});
+  it.aiPending = null; p.edited = now().toISOString(); p.name = (p.items[0] && p.items[0].name) || p.name; p.price = +((p.items[0] && p.items[0].price) || p.price) || 0;
+  save(); closeModal(); render(); toast('Extracted fields confirmed and saved on the item');
+};
+{ const prevPalSubmit = A.palSubmit;
+  A.palSubmit = function (el) {
+    const id = el.dataset.id, before = (S.palApps || []).find(x => x.id === id);
+    if (!before || palGaps(before).length) return prevPalSubmit.apply(this, arguments);
+    prevPalSubmit.apply(this, arguments);
+    const p = (S.palApps || []).find(x => x.id === id);
+    if (!p || p.status === 'Draft') return;
+    if (p.kind === 'Change request' && p.palId) {
+      const listed = (S.pal || []).find(x => x.id === p.palId) || {};
+      const src = (p.items && p.items[0]) || {};
+      p.proposed = {spec:src.spec || listed.spec || '', price:+src.price || listed.price, channel:listed.channel || ''};
+      p.approvedSnap = {spec:listed.spec, price:listed.price, channel:listed.channel};
+      p.changes = ['spec', 'price'];
+    }
+    p.history = p.history || [];
+    p.history.push({on:p.submittedOn || now().toISOString(), status:p.status, what:(p.kind || 'New listing') + ' submitted. Case opened for the PAL officer.' + (p.kind === 'Change request' ? ' The current listing stays unchanged until CIC approves.' : ''), by:(me() && me().name) || 'Vendor'});
+    save();
+    go('#/p/palcase/' + p.id);
+  }; }
+{ const prevPalChange = A.palChange;
+  A.palChange = function (el) {
+    palInit();
+    const listed = (S.pal || []).find(x => x.id === el.dataset.id);
+    if (!listed) return prevPalChange.apply(this, arguments);
+    if (el.dataset.k === 'Delisting request') return prevPalChange.apply(this, arguments);
+    if (el.dataset.k === 'Change request') return palStartChange(listed);
+    modal(`<h2>${esc(listed.code)}</h2><p>${esc(listed.name)} · ${money(listed.price)}</p><p class="hint">The product stays on the Pre-approved List until CIC approves a change or a delisting.</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn" data-act="palChange" data-id="${listed.id}" data-k="Delisting request">Request delisting</button><button class="btn pri" data-act="palChange" data-id="${listed.id}" data-k="Change request">Edit item and submit a change</button></div>`);
+  }; }
+{ const prevTkSend = A.tkSend;
+  A.tkSend = function (el) {
+    const d = formData(el), c = myCo();
+    if (d.cs && d.cs.indexOf('pal:') === 0) {
+      UI.tkForm = d;
+      if (!d.cat || !String(d.subject || '').trim() || !String(d.text || '').trim()) { UI.err = {tk:'Choose what it is about and a topic, and write a subject and your question'}; return render(); }
+      const id = d.cs.split(':')[1];
+      const t = tkNew0({caseType:'PAL', caseId:id, companyId:c.id, cat:d.cat, subject:d.subject.trim(), owner:'', msgs:[{from:'applicant', by:me().name, on:now().toISOString(), text:d.text.trim(), file:d.file ? 'attachment_sample.pdf' : ''}]});
+      UI.tkForm = null; UI.err = {}; save(); go('#/p/messages/' + t.id); toast(t.ref + ' sent · linked to ' + tkCase(t).ref);
+      return;
+    }
+    return prevTkSend.apply(this, arguments);
+  }; }
 if (!CUR) CUR = curHash() || DEFAULT_ROUTE;
 try {
   var bootName = sessionStorage.getItem('citf-boot-user');

@@ -982,6 +982,18 @@ body.citf-flow #app .pill { display: inline-block !important; }
 body.citf-flow #app .p-nav a { color: var(--ink-2) !important; }
 body.citf-flow #app .p-nav a.on,
 body.citf-flow #app .p-nav a:hover { color: var(--cic-emerald) !important; border-bottom-color: var(--cic-emerald) !important; }
+body.citf-flow #app header.p-head.citf-bar { background: #007971 !important; color: #fff !important; border-bottom: 0 !important; }
+body.citf-flow #app .citf-bar .citf-brand,
+body.citf-flow #app .citf-bar .citf-word b,
+body.citf-flow #app .citf-bar .p-nav a.nav-link,
+body.citf-flow #app .citf-bar .p-nav a.nav-ico { color: #fff !important; }
+body.citf-flow #app .citf-bar .p-nav a.nav-link { font-size: 16px !important; line-height: 1.5 !important; }
+body.citf-flow #app .citf-bar .p-nav a.nav-link.on,
+body.citf-flow #app .citf-bar .p-nav a.nav-link:hover { color: #fff !important; border-bottom-color: #fff !important; }
+body.citf-flow #app .citf-bar .p-nav a.nav-ico { color: #3E4C59 !important; border-bottom-color: transparent !important; background: transparent !important; }
+body.citf-flow #app .citf-bar .p-nav a.nav-ico.on,
+body.citf-flow #app .citf-bar .p-nav a.nav-ico:hover { color: #007971 !important; background: rgba(255,255,255,.16) !important; border-bottom-color: transparent !important; }
+body.citf-flow #app .citf-bar .nav-ico .badge-n { background: #fff !important; color: #007971 !important; }
 
 /* FUNDING WIZARD REDESIGN buttons */
 body.citf-flow #app .btn.citf-new-application {
