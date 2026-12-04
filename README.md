@@ -1,0 +1,167 @@
+# CICAPOS / CITF portal
+
+CIC **Construction Innovation and Technology Fund (CITF)** bidding prototype: company portal (Power Pages) + officer workspace + Dynamics 365 back office, with live **D.Nova** OCR/Chat for document and form checks.
+
+This is a **demo**, not production. Okta / iAM Smart are simulated. Passwords below are demo-only.
+
+---
+
+## Environments
+
+| What | URL |
+|---|---|
+| Portal (use this) | https://site-9m48j.powerappsportals.com/flow/ |
+| Dataverse org | https://org1f690222.crm5.dynamics.com |
+| D365 ops UI | CIC Operation Platform → Funding Applications (`cicapos_d365ops.html`) |
+
+Entry page: `/flow/#/p/home` (company sign-in). Officers use the **same** page with an officer email, then land on `#/p/internal` (or disbursement / finance routes).
+
+There are **two** “signed in” layers:
+
+1. **Power Pages / Microsoft** — dark bar, e.g. “Signed in as System Administrator”. Needed because the site is private. This is **not** a CITF demo persona.
+2. **Demo SPA** — CITF header (Carmen, Mandy, …). This is what the tables below describe.
+
+---
+
+## Demo password
+
+**All in-app demo accounts:** `Passw0rd!`
+
+---
+
+## Company / applicant accounts
+
+Sign in at `/flow/#/p/home`.
+
+| Email | Name | Role | Company | Notes |
+|---|---|---|---|---|
+| `carmen.lau@harbourbuild.example.com` | Carmen Lau | Company Admin | Harbour Build Engineering Limited | Can submit CITF applications |
+| `kenny.wong@harbourbuild.example.com` | Kenny Wong | Company User | Harbour Build | Prepares apps; Admin must endorse |
+| `ivan.cheng@kmic.example.com` | Ivan Cheng | Company Admin | Kowloon MiC Solutions | Registration often pending in seed data |
+| `grace.ho@smartsite.example.com` | Grace Ho | Company Admin (vendor) | SmartSite | PAL listing, not CITF funding |
+
+**Registration OTP (demo, not a real SMS/email):**
+
+- Email code: `246810`
+- Mobile SMS code: `135790`
+
+**iAM Smart:** optional button on the sign-in form; it runs the same demo login, no live IdP.
+
+---
+
+## Officer / internal accounts
+
+Same password `Passw0rd!`. Sign in on the company login page **or** `/flow/#/p/internal`.
+
+| Email | Name | Role | After sign-in |
+|---|---|---|---|
+| `mandy.chan@cic.example.com` | Mandy Chan | Funding Application Review Officer | `#/p/internal` assigned queue |
+| `tony.lee@cic.example.com` | Tony Lee | Funding Application Review Officer | `#/p/internal` |
+| `jason.ng@cic.example.com` | Jason Ng | Funding Application Review Officer | `#/p/internal` |
+| `kelly.lau@cic.example.com` | Kelly Lau | PAL Application Vetting Officer | PAL cases (also `#/p/internal` shell) |
+| `winnie.ho@cic.example.com` | Winnie Ho | Disbursement Review Officer | `#/d/drs` |
+| `peter.yip@cic.example.com` | Peter Yip | Approver / Reviewer | `#/p/internal` (sees all) |
+| `eric.lam@cic.example.com` | Eric Lam | Finance Department | `#/d/payments` |
+| `admin@cic.example.com` | Admin | Administrator | `#/p/internal` (all applications) |
+
+**Sign out** from internal view must return to **company** login (`#/p/home`), not the officer-only form.
+
+D365 “Signed in as” dropdown (Mandy / Kelly / …) is the **CRM shell** persona switch, separate from portal officer login.
+
+---
+
+## What to test (short)
+
+1. **Company:** Carmen → new funding application → fill objective / plan (AI on blur) → supporting docs → Review & Submit.
+2. **Signed form:** Download PDF (also saves `*-ApplicationForm-signed.pdf`). Upload the **signed sample** to pass AI. A catalogue / NAR1 / random file must be **flagged**, not green.
+3. **Submit:** Company Admin + declarations + signed form that passed AI.
+4. **Officer:** Mandy / Jason / Tony → `#/p/internal` queue of submitted cases.
+5. **Hard refresh** after every deploy: **Cmd+Shift+R** on `/flow/`.
+
+Persona cheat sheet page (if published): `/demo/`.
+
+---
+
+## Repository map
+
+| Path | Role |
+|---|---|
+| `portal/cic-portal-app---site-9m48j/web-pages/flow/content-pages/Flow.en-US.webpage.copy.html` | **Canonical SPA** (UI + routing + most AI wiring) |
+| `portal/.../web-templates/header/Header.webtemplate.source.html` | Power Pages header / boot overlay |
+| `portal/.../web-files/citf-ai-assist.js` | Shared AI client (also inlined in Flow HTML) |
+| `solution/CICAPOS/src/WebResources/cicapos_d365ops.html` | D365 operation platform page (**not** auto-copied from Flow) |
+| `plugins/CICAPOS.Plugins/` | Dataverse plugins + `cicapos_AiAssist` |
+| `plugins/CICAPOS.Register/` | Deploy / register CLI |
+| `plugins/CICAPOS.Plugins.Tests/` | Unit tests |
+| `docs/ai-assist.md` | D.Nova keys and Custom API |
+| `docs/CICAPOS-Portal-Deploy-Guide.pdf` | Deploy guide (简体) |
+| `docs/CICAPOS-Portal-Deploy-Guide-zh-HK.pdf` | Deploy guide (香港繁體) |
+
+`citf-app.js` is often **too large** to upload; do not rely on it. Put behaviour in the Flow webpage copy.
+
+---
+
+## Publish (required to go live)
+
+**Git push does not update the portal.** Deploy from the repo root:
+
+```bash
+# If you changed C# plugins:
+~/.dotnet/dotnet build plugins/CICAPOS.Plugins -c Release
+
+# Optional live AI keys (otherwise page deploys without browser keys)
+export NOVA_API_KEY='ak-…'
+export NOVA_OCR_API_KEY='sk-…'
+
+~/.dotnet/dotnet run --project plugins/CICAPOS.Register --configuration Release -- --ai-deploy
+```
+
+Success log: `AI portal deploy done`. Then open `/flow/` and **Cmd+Shift+R**.
+
+`--ai-deploy` uploads: plugin assembly, Custom API + table permissions, Flow / Header / Home / Register HTML, `cicapos_d365ops.html`, then `PublishAllXml`.
+
+Auth: OAuth cache `/tmp/cicapossync/dvcache.bin` (`LoginPrompt=Never`). Org: `https://org1f690222.crm5.dynamics.com`.
+
+Other flags (uncommon): no args = plugin steps only; `--portal` first-time portal; `--lang`; `--committee-mail`; `--ai-diag` / `--ai-perm`.
+
+---
+
+## Tests
+
+```bash
+~/.dotnet/dotnet test plugins/CICAPOS.Plugins.Tests -c Release
+```
+
+---
+
+## Caveats
+
+- **Always hard-refresh** after deploy. If copy still looks old, you are on cache.
+- **SSL / `Authority` / exit 134** on Register: retry; empty token cache cannot prompt. Do not assume the site updated.
+- **NOVA keys:** without `NOVA_*` in the shell, deploy warns and browser live OCR/Chat may be missing. Custom API can still run if keys are already in Dataverse env `cicapos_AiAssistConfig`. Force local rules: `?ai=demo`.
+- **Demo data** lives in `localStorage` key `cic-apos-proto-v3`. Use in-app **Reset demo data** if accounts/apps look wrong. Submitted cases may also come from Dataverse.
+- **Power Pages private site:** testers need an invite / Microsoft login to *see* the site, then use demo emails inside the SPA.
+- **Do not treat `.example.com` accounts as real CIC/Okta users.**
+- **Signed-form AI:** filename-only upload is invalid; the file bytes are checked (signature, chop, match to this application). Catalogue / user-manual files must fail.
+- **Two HTML trees:** editing Flow does not update `cicapos_d365ops.html`. Change both if the CRM shell should match.
+- **Officer Sign out** must go to `#/p/home` (company login), not `#/p/internal`.
+- Keys (`ak-` / `sk-`) must not be committed. `citf-nova.local.js` is gitignored.
+
+---
+
+## AI (D.Nova)
+
+See [docs/ai-assist.md](docs/ai-assist.md).
+(Demo is using Bryanna'acc Ai)
+| Use | Key |
+|---|---|
+| Chat / form quality | `NOVA_API_KEY` (`ak-`) |
+| OCR / uploads | `NOVA_OCR_API_KEY` (`sk-`) |
+
+Custom API: `cicapos_AiAssist` — `prefill` | `validate_upload` | `validate_form` | `suggest` | `summarize`.
+
+---
+
+## Licence / audience
+
+Internal CIC APOS bidding demo (Deloitte). Not for production CITF operations.
