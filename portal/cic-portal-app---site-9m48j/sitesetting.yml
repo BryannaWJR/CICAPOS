@@ -236,3 +236,9 @@
 - adx_name: Webapi/cicapos_preapprovedproduct/fields
   adx_sitesettingid: a5100001-e2e1-4111-8111-6045bd5911c6
   adx_value: cicapos_preapprovedproductid,cicapos_name,cicapos_code,cicapos_status,cicapos_unitprice,cicapos_origin,cicapos_listedon,cicapos_schemeid,cicapos_vendorid,cicapos_is4s
+- adx_name: Webapi/cicapos_companyregistration/enabled
+  adx_sitesettingid: a5100001-e2e1-4111-8111-6045bd5911d1
+  adx_value: true
+- adx_name: Webapi/cicapos_companyregistration/fields
+  adx_sitesettingid: a5100001-e2e1-4111-8111-6045bd5911d2
+  adx_value: cicapos_companyregistrationid,cicapos_name,cicapos_legalname,cicapos_legalnamezh,cicapos_brnumber,cicapos_contactname,cicapos_contactemail,cicapos_contactmobile,cicapos_accountid

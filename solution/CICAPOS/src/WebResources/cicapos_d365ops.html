@@ -599,6 +599,9 @@ const LETTER_PREFIX = {approval:'AL', rejection:'RL', rfi:'QL', payment:'PL'};
 const DOCS_APP = ['NAR1 (Annual Return)', 'Shareholder BR', 'Quotation', 'Sole agent letter', 'Comparison sheet', 'Contract / Letter of Award', 'Catalogue / specification'];
 const DOCS_DR = ['Purchase order', 'Invoice', 'Delivery note', 'Payment receipt', 'Bank transfer record', 'Completion report'];
 const STEPS_APP = ['Submitted', 'Review', 'Approval', 'Result'];
+const STEPS_OFFICER = ['Submitted', 'Vetting', 'Review', 'Committee', 'Approval', 'Result'];
+const APP_STATUS = ['Draft', 'Submitted', 'Assigned', 'Under review', 'Pending information', 'ID Team assessment', 'Review', 'Final review', 'VSC assessment', 'Pending endorsement', 'Approved', 'Rejected', 'Withdrawn'];
+const PAL_STATUS = ['Draft', 'Submitted', 'Assigned', 'Under review', 'ID Team assessment', 'Final review', 'VSC assessment', 'MC-CITF assessment', 'Listed', 'Rejected', 'Withdrawn'];
 
 function pal(code, name, scheme, vendor, price, origin, apps, s4) { return {id:uid('pa'), code, name, scheme, vendor, price, origin, apps, status:'Listed', safety:'General', listedOn:'2025-03-01', s4:!!s4}; }
 const PAL_FN = {
@@ -1466,7 +1469,12 @@ function browserLang() {
   return 'EN';
 }
 const UI = {err:{}, sel:{}, d365User:'Mandy Chan (Funding Application Review Officer)', lang:browserLang(), copilot:false, chat:[], buddy:false, buddyChat:[]};
-try { const savedWho = localStorage.getItem('cicap-d365-user'); if (savedWho) UI.d365User = savedWho; } catch (e) {}
+try {
+  const savedWho = localStorage.getItem('cicap-d365-user');
+  const chosen = localStorage.getItem('cicap-d365-persona-chosen');
+  if (inCrmShell() && !chosen) UI.d365User = 'Admin (Administrator)';
+  else if (savedWho) UI.d365User = savedWho;
+} catch (e) {}
 try { document.documentElement.lang = {EN:'en', TC:'zh-HK', SC:'zh-CN'}[UI.lang] || 'en'; } catch (e) {}
 
 /* lookups */
@@ -1876,6 +1884,7 @@ function vApply(id, step) {
 }
 
 function appStep(a) { return {Submitted:0, 'Vetting in progress':1, 'Pending information':1, 'Under review':1, 'Pending committee':1, 'Pending approval':2, Approved:3, Rejected:3, Withdrawn:3, Suspended:1}[a.status] ?? 0; }
+function officerStep(a) { return {Draft:0, 'Pending endorsement':0, Submitted:0, Assigned:1, 'Vetting in progress':1, 'Pending information':1, Suspended:1, 'Under review':2, 'ID Team assessment':2, Review:2, 'Final review':2, 'Pending committee':3, 'VSC assessment':3, 'MC-CITF assessment':3, 'Pending approval':4, Approved:5, Rejected:5, Withdrawn:5}[a.status] ?? 0; }
 function vAppView(id, tab) {
   if (needLogin()) return ''; const a = app(id); if (!a) return pPage('citf', '<div class="note err">Not found</div>'); if (preSubmit(a)) { go('#/p/apply/' + a.id + '/' + (a.status === 'Draft' ? (a.step || 1) : 4)); return ''; }
   tab = tab || 'overview'; const cur = appStep(a); const open = a.queries.filter(q => !q.ans).length;
@@ -1939,14 +1948,30 @@ const IC = {
 };
 const ico = (k, s) => `<svg width="${s || 16}" height="${s || 16}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k] || ''}</svg>`;
 const ROLE = () => UI.d365User.split('(')[1] || '';
-const isOfficer = () => ROLE().includes('Review Officer'); const isApprover = () => ROLE().startsWith('Approver'); const isFinance = () => ROLE().startsWith('Finance'); const isAdminD = () => ROLE().startsWith('Administrator');
+const isAdminD = () => UI.crmAdmin || /administrator/i.test(ROLE()) || /system administrator|^admin$/i.test(meD());
+const isOfficer = () => isAdminD() || ROLE().includes('Review Officer'); const isApprover = () => isAdminD() || ROLE().startsWith('Approver'); const isFinance = () => isAdminD() || ROLE().startsWith('Finance');
 const meD = () => UI.d365User.split(' (')[0];
 const dot = (t) => { const c = {Verified:'#107C10', Approved:'#107C10', Paid:'#107C10', Listed:'#107C10', Active:'#107C10', Sent:'#107C10', Completed:'#107C10', 'Finance signed off':'#107C10', Endorsed:'#107C10', Pass:'#107C10',
   Available:'#107C10', Unavailable:'#C19C00', Masked:'#C19C00', 'Full value':'#107C10', 'Awaiting CIC':'#C19C00', 'Awaiting applicant':'#0F6CBD', Closed:'#8A8886', Suspended:'#C19C00', Locked:'#C50F1F', Deactivated:'#8A8886', 'Pending Vetting':'#C19C00', 'New – unassigned':'#C19C00', 'In review':'#0F6CBD', 'Awaiting information (RFI)':'#8A8886', 'Profile change to review':'#C19C00', High:'#C50F1F', Medium:'#C19C00', Low:'#107C10', RFI:'#C19C00', 'Pending information':'#C19C00', Queued:'#C19C00', 'Pending approval':'#C19C00', 'Pending review':'#C19C00', Circulated:'#C19C00', 'Not started':'#8A8886', Draft:'#8A8886',
-  Submitted:'#0F6CBD', 'Vetting in progress':'#0F6CBD', Vetting:'#0F6CBD', 'Under review':'#0F6CBD', 'Pending committee':'#5C2E91', Scheduled:'#0F6CBD', 'Under internal review':'#0F6CBD', 'DR approved – pending transfer':'#0F6CBD', 'In progress':'#0F6CBD', 'Invitations sent':'#0F6CBD',
+  Submitted:'#0F6CBD', Assigned:'#0F6CBD', 'Vetting in progress':'#0F6CBD', Vetting:'#0F6CBD', 'Under review':'#0F6CBD', Review:'#0F6CBD', 'Final review':'#5C2E91', 'ID Team assessment':'#5C2E91', 'VSC assessment':'#5C2E91', 'MC-CITF assessment':'#5C2E91', 'Pending endorsement':'#C19C00', Listed:'#107C10', 'Pending committee':'#5C2E91', Scheduled:'#0F6CBD', 'Under internal review':'#0F6CBD', 'DR approved – pending transfer':'#0F6CBD', 'In progress':'#0F6CBD', 'Invitations sent':'#0F6CBD',
   Rejected:'#C50F1F', Suspended:'#C50F1F', Returned:'#C50F1F', Locked:'#C50F1F', Fail:'#C50F1F', Delisted:'#C50F1F', Withdrawn:'#8A8886', Inactive:'#8A8886', High:'#C50F1F', Medium:'#C19C00', Low:'#107C10', Normal:'#8A8886'}[t] || '#8A8886';
   const label = {'Vetting in progress':'Under review','Pending Vetting':'Under review','In vetting':'In review',Vetting:'Under review'}[t] || t; return `<span class="u-pillv" style="--dot:${c}">${esc(label)}</span>`; };
 const OFFICERS = ['Mandy Chan', 'Tony Lee', 'Jason Ng'];
+function officerOptions(current) {
+  const names = [];
+  (UI.dvUsers || []).forEach(u => { if (u.name && names.indexOf(u.name) < 0) names.push(u.name); });
+  OFFICERS.forEach(n => { if (names.indexOf(n) < 0) names.push(n); });
+  if (current && names.indexOf(current) < 0) names.unshift(current);
+  return names;
+}
+function statusSelect(act, id, current, list) {
+  const opts = list.slice();
+  if (current && opts.indexOf(current) < 0) opts.unshift(current);
+  return `<select data-act="${act}" data-id="${esc(id)}" aria-label="Status">${opts.map(s => `<option ${s === current ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>`;
+}
+function officerSelect(act, id, current) {
+  return `<select data-act="${act}" data-id="${esc(id)}" aria-label="Officer"><option value="">Unassigned</option>${officerOptions(current).map(o => `<option value="${esc(o)}" ${o === current ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+}
 const MASTER_DEF = {
   rules:{title:'Funding Rules', one:'Funding rule', icon:'book', cols:[['name', 'Rule', 'text', 1], ['value', 'Value', 'text', 1], ['unit', 'Unit', 'text']]},
   schemes:{title:'Schemes & Ceilings', one:'Scheme', icon:'grid', cols:[['name', 'Scheme', 'text', 1], ['code', 'Code', 'text', 1], ['cap', 'Category cap (HK$)', 'number', 1], ['ratio', 'Default funding ratio', 'number', 1], ['pledge', 'Pledge (days)', 'number', 1]]},
@@ -2094,7 +2119,7 @@ function riskScore(a) { const f = S.masters.risk; let s = 0, why = [];
 function dApps() {
   if (inCrmShell() && !UI.sel.appView) UI.sel.appView = 'All applications';
   const v = UI.sel.appView || 'My open cases';
-  opsInit(); let rows = S.apps.filter(a => !S.sec.coi.some(x => x.appRef === a.ref && x.officer === meD()));
+  opsInit(); let rows = S.apps.filter(a => isAdminD() || !S.sec.coi.some(x => x.appRef === a.ref && x.officer === meD()));
   if (v !== 'All applications') rows = rows.filter(a => !preSubmit(a));
   if (v === 'My open cases') rows = rows.filter(a => a.officer === meD() && !['Approved', 'Rejected', 'Withdrawn'].includes(a.status));
   if (v === 'Pledge at risk') rows = rows.filter(a => { const d = daysTo(pledgeDate(a)); return !['Approved', 'Rejected', 'Withdrawn', 'Suspended'].includes(a.status) && d != null && d <= 7; });
@@ -2134,23 +2159,24 @@ function caseSummaryHtml(raw) {
   }).join('') + '</ol>';
 }
 function dApp(id, tab) {
-  const a = app(id); if (!a) return dShell('apps', '', '<div class="u-body">Not found</div>'); opsInit(); const coi = S.sec.coi.find(x => x.appRef === a.ref && x.officer === meD()); if (coi) return dShell('apps', C('Back', 'goto', {h:'#/d/apps'}, {i:'back'}), `<div class="u-body">${nb('warn', '🔒 Access restricted. You are excluded from ' + a.ref + ' (conflict of interest). Contact your manager if this is wrong.')}</div>`); tab = tab || 'summary'; const c = company(a.companyId);
-  const stage = appStep(a) === 3 ? 4 : appStep(a); const st = a.status;
+  const a = app(id); if (!a) return dShell('apps', '', '<div class="u-body">Not found</div>'); opsInit(); const coi = S.sec.coi.find(x => x.appRef === a.ref && x.officer === meD()); if (coi && !isAdminD()) return dShell('apps', C('Back', 'goto', {h:'#/d/apps'}, {i:'back'}), `<div class="u-body">${nb('warn', '🔒 Access restricted. You are excluded from ' + a.ref + ' (conflict of interest). Contact your manager if this is wrong.')}</div>`); tab = tab || 'summary'; const c = company(a.companyId);
+  const stage = officerStep(a); const st = a.status;
   const cks = S.masters.checklists.filter(k => k.active === 'Active' && (k.scheme === 'All' || a.schemes.includes(k.scheme)));
   const allCk = cks.every(k => a.checklist[k.id]);
-  const vetting = ['Submitted', 'Vetting in progress', 'Pending information'].includes(st);
+  const terminal = ['Approved', 'Rejected', 'Withdrawn'].includes(st);
+  const vetting = !terminal && st !== 'Draft';
   const route = routeOf(a); const needCom = route !== 'Approver';
   let cmd = '';
-  if (vetting) cmd += C('Raise query', 'qDlg', {id}, {i:'chat', dis:!isOfficer()}) + C('Recommend', 'recDlg', {id}, {i:'send', dis:!isOfficer() || !allCk, tip:allCk ? '' : 'Complete the checklist first'});
-  if (st === 'Under review') cmd += C('Review: send to committee', 'revDo', {id, r:'committee'}, {i:'users', dis:!isApprover()}) + C('Review: send to approver', 'revDo', {id, r:'approver'}, {i:'send', dis:!isApprover() || needCom, tip:needCom ? 'Grant above ' + money(rule('vsc')) + ' needs committee endorsement' : ''}) + C('Return to officer', 'revDo', {id, r:'back'}, {i:'back', dis:!isApprover()});
-  if (st === 'Pending approval') cmd += C('Approve', 'decide', {id, r:'Approved'}, {i:'check', dis:!isApprover()}) + C('Reject', 'decide', {id, r:'Rejected'}, {i:'x', dis:!isApprover()});
+  if (vetting) cmd += C('Raise query', 'qDlg', {id}, {i:'chat', dis:!isOfficer()}) + C('Recommend', 'recDlg', {id}, {i:'send', dis:!isOfficer() || (!isAdminD() && !allCk), tip:(allCk || isAdminD()) ? '' : 'Complete the checklist first'});
+  if (['Under review', 'Review', 'Final review', 'VSC assessment', 'ID Team assessment'].includes(st)) cmd += C('Review: send to committee', 'revDo', {id, r:'committee'}, {i:'users', dis:!isApprover()}) + C('Review: send to approver', 'revDo', {id, r:'approver'}, {i:'send', dis:!isApprover() || (!isAdminD() && needCom), tip:(!isAdminD() && needCom) ? 'Grant above ' + money(rule('vsc')) + ' needs committee endorsement' : ''}) + C('Return to officer', 'revDo', {id, r:'back'}, {i:'back', dis:!isApprover()});
+  if (!terminal && st !== 'Draft' && isApprover()) cmd += C('Approve', 'decide', {id, r:'Approved'}, {i:'check'}) + C('Reject', 'decide', {id, r:'Rejected'}, {i:'x'});
   if (st === 'Pending information') cmd += C('Simulate: ' + rule('infoMonths') + ' months, still incomplete', 'sim90', {id}, {i:'cal'});
   cmd += C('Generate letter', 'letterDlg', {id}, {i:'doc'});
   cmd += SEP + C('Reassign', 'assignDlg', {one:id}, {i:'assign'}) + C('Back', 'goto', {h:'#/d/apps'}, {i:'back'});
   const tabs = [['summary', 'Summary'], ['items', 'Items & checks'], ['docs', 'Documents (' + a.docs.length + ')'], ['qa', 'Q&A (' + a.queries.length + ')'], ['related', 'Related companies'], ['letters', 'Letters (' + (S.letters || []).filter(l => l.appId === id).length + ')'], ['ai', 'AI screening'], ['ceiling', 'Ceiling'], ['casefields', 'Case notes and guidelines'], ['timeline', 'Timeline']].map(t => tabLink(`#/d/app/${id}/${t[0]}`, t[1], tab === t[0])).join('');
   let body = '';
   if (tab === 'summary') body = `${(a.items||[]).some(i=>i.paCode) ? nb('info', 'Pre-approved listing approval does not automatically grant funding (FUND-09). AI review, clarification and a separate human funding decision are still required.') : ''}<div class="u-cols">
-    ${sec('Review checklist', nb('info', 'AI review has already run. These checks confirm the AI findings. They do not approve the application.') + cks.map(k => `<label class="chk" style="padding:5px 0"><input type="checkbox" data-act="appCk" data-id="${id}" data-k="${k.id}" ${a.checklist[k.id] ? 'checked' : ''} ${vetting && isOfficer() ? '' : 'disabled'}> ${esc(k.name)} <small style="color:var(--u-muted)">${k.scheme}</small></label>`).join('') + `<small style="color:var(--u-muted)">Loaded for ${esc(a.schemes.join(', '))}. Guidelines: <a href="#" data-act="noop">Application Framework v2026.2</a> · <a href="#" data-act="noop">Operation Manual</a></small>`)}
+    ${sec('Review checklist', nb('info', 'AI review has already run. These checks confirm the AI findings. They do not approve the application.') + cks.map(k => `<label class="chk" style="padding:5px 0"><input type="checkbox" data-act="appCk" data-id="${id}" data-k="${k.id}" ${a.checklist[k.id] ? 'checked' : ''} ${(vetting || isAdminD()) && isOfficer() ? '' : 'disabled'}> ${esc(k.name)} <small style="color:var(--u-muted)">${k.scheme}</small></label>`).join('') + `<small style="color:var(--u-muted)">Loaded for ${esc(a.schemes.join(', '))}. Guidelines: <a href="#" data-act="noop">Application Framework v2026.2</a> · <a href="#" data-act="noop">Operation Manual</a></small>`)}
     ${sec('Decision path', kv([['Officer recommendation', a.recommend ? esc(a.recommend.text) + ` <small>(${esc(a.recommend.by)}, ${fmtD(a.recommend.on)})</small>` : '–'], ['Review', a.review ? esc(a.review.text) + ` <small>(${esc(a.review.by)}, ${fmtD(a.review.on)})</small>` : '–'],
       ['Committee', a.committee ? esc(a.committee.text) : (needCom ? (route === 'VSC' ? 'VSC endorsement required (grant above ' + money(rule('vsc')) + ')' : 'Steering Committee review required (grant above ' + money(rule('sc')) + ')') : 'Not required – within Secretariat approval')], ['Decision', a.decision ? dot(a.decision.result) + ` <small>${esc(a.decision.by)}, ${fmtD(a.decision.on)}</small>` : '–'], ['Result letter', a.letter ? `<a href="#" data-act="letter" data-id="${id}">${a.letter.no}</a>` : '–']]))}
     ${sec('Funding', kv([['Amount applied', money(appAmt(a))], ['Estimated grant', money(grantOf(a))], ['ACT + BIM cap', money(ceiling(a.companyId).left) + ' remaining of ' + money(rule('capCombined'))], ['4S products', money(ceiling(a.companyId).s4) + ' of ' + money(rule('cap4S'))], ['Pledge date', fmtD(pledgeDate(a)) + ' (' + daysTo(pledgeDate(a)) + ' days)'], ['Information deadline', fmtD(addDays(a.submittedOn, rule('infoMonths') * 30)) + ' (' + rule('infoMonths') + ' months; then ' + String(rule('infoAction')).toLowerCase() + ')']]))}
@@ -2172,8 +2198,8 @@ function dApp(id, tab) {
   if (tab === 'casefields') { a.cf = a.cf || {}; body = `<div class="u-cols" style="grid-template-columns:2fr 1fr">${sec('Case fields (configured in CITF Setup › Case Fields)', S.masters.casefields.filter(f => f.active === 'Active').map(f => `<div class="u-fld" style="grid-template-columns:200px 1fr"><label for="cf_${f.id}">${esc(f.name)}<br><small style="color:var(--u-muted)">${esc(f.ftype)} · ${esc(f.owner)}</small></label>${/Long/.test(f.ftype) ? `<textarea id="cf_${f.id}" rows="3" data-act="caseField" data-id="${a.id}" data-f="${esc(f.name)}" style="width:100%;font:inherit;font-size:13px;padding:6px;border:1px solid #D1D1D1;border-radius:4px">${esc(a.cf[f.name] || '')}</textarea>` : `<input id="cf_${f.id}" data-act="caseField" data-id="${a.id}" data-f="${esc(f.name)}" value="${esc(a.cf[f.name] || (f.name === 'Formal letter reference' && a.letter ? a.letter.no : ''))}" style="width:100%;height:30px;border:1px solid #D1D1D1;border-radius:4px;padding:0 6px">`}</div>`).join(''))}
     ${sec('Content library', `<div class="col" style="gap:8px;font-size:13px">${[['CITF Application Framework', 'version April 2026', 'in force for this case'], ...a.schemes.map(s => ['Scheme guide – ' + s, 'version 2026.1', 'applies to items in this case']), ['Operation Manual §4 – Review', 'revision 7', 'checklist and query rules'], ['Funding Rules', 'live settings', 'ratios, caps, quotations']].map(x => `<a href="#" data-act="noop">📘 ${esc(x[0])}</a><small style="color:var(--u-muted);margin-top:-6px">${esc(x[1])} · ${esc(x[2])}</small>`).join('')}</div><small style="color:var(--u-muted)">Links open the version in force on the submission date (${fmtD(a.submittedOn)}).</small>`)}</div>`; }
   if (tab === 'timeline') body = sec('Timeline', `<div class="u-tl">${a.history.slice().reverse().map(h => `<div class="it"><span class="ico">✎</span><div>${esc(h.what)}<small>${fmtDT(h.on)}</small></div></div>`).join('')}</div>`);
-  return dShell('apps', cmd, formHead(a.ref, 'Funding Application · ' + esc(c.nameEn), [['Schemes', esc(a.schemes.join(', '))], ['Amount', money(appAmt(a))], ['Officer', esc(a.officer || '–')], ['Status', dot(st)]],
-    bpfBar(STEPS_APP, Math.min(stage, 3) + (st === 'Approved' || st === 'Rejected' ? 1 : 0), 'CITF Funding Application', daysSince(a.submittedOn)), tabs) + `<div class="u-body">${body}</div>`); }
+  return dShell('apps', cmd, formHead(a.ref, 'Funding Application · ' + esc(c.nameEn), [['Schemes', esc(a.schemes.join(', '))], ['Amount', money(appAmt(a))], ['Officer', officerSelect('appOfficer', id, a.officer || '')], ['Status', statusSelect('appStatus', id, st, APP_STATUS)]],
+    bpfBar(STEPS_OFFICER, terminal ? STEPS_OFFICER.length : stage, 'CITF Funding Application', daysSince(a.submittedOn)), tabs) + `<div class="u-body">${body}</div>`); }
 
 /* ---------- Q&A tickets ---------- */
 /* ---------- committee batches ---------- */
@@ -2208,8 +2234,20 @@ function dPayments() { const rows = S.drs.filter(d => d.pay);
     `<div class="u-body">${viewHead('Payment instructions')}${grid('pay', cols, rows, {empty:'No approved DRs yet. Approve a DR to compile its payment instruction.'})}${nb('info', 'Finance signs off the DR approval package (DR form, approval record, letter, bank statement and machine-check results), sends the bank file and imports the paid list. Applicants then get a bulk “Paid” notice.')}</div>`); }
 
 /* ---------- PAL ---------- */
-function dPalReq() { const cols = [{h:'Ref', txt:p => (p.ref || '') + ' ' + (p.name || '') + ' ' + (company(p.companyId).nameEn || ''), v:p => `<a href="#" data-act="palReqOpen" data-id="${p.id}">${p.ref || '–'}</a>`}, {h:'Type', v:p => esc(p.kind || '–')}, {h:'Vendor', v:p => esc(company(p.companyId).nameEn || '–')}, {h:'Item', v:p => esc(p.name || '–')}, {h:'Submitted', v:p => fmtD(p.submittedOn)}, {h:'Status', v:p => dot(p.status)}];
+function dPalReq() { const cols = [{h:'Ref', txt:p => (p.ref || '') + ' ' + (p.name || '') + ' ' + (company(p.companyId).nameEn || ''), v:p => `<a href="#/d/palreq/${p.id}">${p.ref || '–'}</a>`}, {h:'Type', v:p => esc(p.kind || '–')}, {h:'Vendor', v:p => esc(company(p.companyId).nameEn || '–')}, {h:'Item', v:p => esc(p.name || '–')}, {h:'Submitted', v:p => fmtD(p.submittedOn)}, {h:'Status', v:p => dot(p.status)}];
   return dShell('palreq', C('Run draft purge job', 'purgeRun', {}, {i:'ref'}) + C('Refresh', 'refresh', {}, {i:'ref'}), `<div class="u-body">${viewHead('PAL applications and change requests')}${grid('palreq', cols, S.palApps, {noSel:1, empty:'No PAL applications yet. A portal submission appears here after it is saved to Dataverse.'})}${subgrid('Draft purge log (unsubmitted drafts older than ' + rule('draftMonths') + ' months)', [{h:'Purged', v:x => fmtDT(x.on)}, {h:'Ref', v:x => esc(x.ref)}, {h:'Type', v:x => esc(x.what)}, {h:'Owner', v:x => esc(x.owner)}, {h:'Last edited', v:x => fmtD(x.last)}], S.purgeLog || [])}${nb('info', 'Only the latest submitted version of a request is kept: a resubmission replaces the earlier one. Drafts not submitted within ' + rule('draftMonths') + ' months are purged by a nightly job (period set in Funding Rules).')}</div>`); }
+function dPalCase(id) {
+  const r = (S.palApps || []).find(x => x.id === id);
+  if (!r) return dShell('palreq', C('Back', 'goto', {h:'#/d/palreq'}, {i:'back'}), '<div class="u-body">Not found</div>');
+  const st = r.status || '';
+  const terminal = ['Listed', 'Approved', 'Rejected', 'Withdrawn'].includes(st);
+  const step = {Draft:0, Submitted:0, Assigned:1, 'Under review':2, 'Under internal review':2, 'Pending information':2, 'ID Team assessment':3, 'Final review':3, 'VSC assessment':3, 'MC-CITF assessment':3, 'With committee':3, Listed:4, Approved:4, Rejected:4, Withdrawn:4}[st] ?? 0;
+  let cmd = '';
+  if (!terminal) cmd += C('Raise query', 'palQDlg', {id}, {i:'chat', dis:!isOfficer()}) + C('Reject', 'palDecide', {id, r:'Rejected'}, {i:'x', dis:!isApprover()}) + C('Approve', 'palDecide', {id, r:'Approved'}, {i:'check', dis:!isApprover()});
+  cmd += SEP + C('Back', 'goto', {h:'#/d/palreq'}, {i:'back'});
+  const steps = ['Submitted', 'Assigned', 'Under review', 'Assessment', 'Decision'];
+  return dShell('palreq', cmd, formHead(r.ref || '–', esc(r.kind || 'PAL application') + ' · ' + esc(company(r.companyId).nameEn || ''), [['Item', esc(r.name || '–')], ['Submitted', fmtDT(r.submittedOn)], ['Officer', officerSelect('palOfficer', id, r.officer || '')], ['Status', statusSelect('palStatus', id, st, PAL_STATUS)]],
+    bpfBar(steps, terminal ? steps.length : step, 'PAL application', daysSince(r.submittedOn))) + `<div class="u-body">${palReqView(r, true)}</div>`); }
 /* ---------- inspections ---------- */
 function dInspections() { const cols = [{h:'Case', txt:i => app(i.appId).ref, v:i => `<a href="#" data-act="inspOpen" data-id="${i.id}">${app(i.appId).ref}</a>`}, {h:'Applicant', v:i => esc(company(app(i.appId).companyId).nameEn)}, {h:'Method', v:i => esc(i.method)}, {h:'Visit date', v:i => fmtD(i.date)}, {h:'Officer', v:i => esc(i.officer)}, {h:'Result', v:i => (i.result ? dot(i.result) : '–') + (i.locked ? ' <small title="Locked in the audit trail">🔒</small>' : '')}, {h:'Status', v:i => dot(i.status)}];
   return dShell('inspections', C('Run sampling', 'sample', {}, {i:'ref'}) + C('Refresh', 'refresh', {}, {i:'ref'}), `<div class="u-body">${viewHead('Inspections')}${grid('insp', cols, S.inspections, {noSel:1})}${nb('info', 'Sampling rates per scheme are set in CITF Setup › Inspection Sampling (e.g. 5% of approved ACT cases). Officers can add cases manually. Results and photos are kept in immutable storage.')}</div>`); }
@@ -2244,7 +2282,7 @@ function renderD365(r) { const [pg, x, y] = r.parts;
   switch (pg) {
     case 'team': return dTeam(); case 'calc': return dCalc(x, y); case 'reports': return dReports(); case 'search': return dSearch(); case 'security': return dSecurity();
     case 'companies': return dCompanies(); case 'company': return dCompany(x); case 'apps': return dApps(); case 'app': return dApp(x, y); case 'tickets': return dTickets(); case 'ticket': return dTicket(x); case 'batches': return dBatches();
-    case 'drs': return dDrs(); case 'dr': return dDr(x); case 'payments': return dPayments(); case 'pal': return dPal(); case 'palreq': return dPalReq(); case 'review': return dReview();
+    case 'drs': return dDrs(); case 'dr': return dDr(x); case 'payments': return dPayments(); case 'pal': return dPal(); case 'palreq': return x ? dPalCase(x) : dPalReq(); case 'review': return dReview();
     case 'inspections': return dInspections(); case 'compliance': return dCompliance(x); case 'audit': return dAudit(); case 'master': return dMaster(x || 'schemes'); case 'emails': return dEmails(); default: return dDash(); } }
 
 /* ===== app: render loop, demo bar, events, actions ===== */
@@ -2442,7 +2480,11 @@ const A = {
   buddy() { UI.buddy = !UI.buddy; render(); }, buddyQ(el) { UI.buddyChat.push(['u', esc(el.dataset.q)], ['b', buddyAnswer(el.dataset.q)]); render(); },
 
   /* D365 */
-  d365User(el) { UI.d365User = el.value; try { localStorage.setItem('cicap-d365-user', el.value); } catch (e) {} render(); toast('Signed in as ' + el.value); },
+  d365User(el) { UI.d365User = el.value; UI.personaLocked = true; try { localStorage.setItem('cicap-d365-user', el.value); localStorage.setItem('cicap-d365-persona-chosen', '1'); } catch (e) {} render(); toast('Signed in as ' + el.value); },
+  appStatus(el) { const a = app(el.dataset.id); if (!a) return; setStatus(a, el.value, 'Status set to ' + el.value + ' by ' + meD()); save(); render(); toast('Status · ' + el.value); },
+  appOfficer(el) { const a = app(el.dataset.id); if (!a) return; const name = el.value; a.officer = name; if (name && (a.status === 'Draft' || a.status === 'Submitted' || !a.status)) setStatus(a, 'Assigned', 'Assigned to ' + name + ' by ' + meD()); else log(a, name ? 'Assigned to ' + name + ' by ' + meD() : 'Case handler cleared by ' + meD()); save(); render(); persistAssign(a, name).then(function () { toast(name ? 'Assigned to ' + name : 'Case handler cleared'); }); },
+  palStatus(el) { const r = S.palApps.find(x => x.id === el.dataset.id); if (!r) return; r.status = el.value; r.history = r.history || []; r.history.push({on:now().toISOString(), what:'Status set to ' + el.value + ' by ' + meD()}); save(); render(); persistPalStatus(r); toast('Status · ' + el.value); },
+  palOfficer(el) { const r = S.palApps.find(x => x.id === el.dataset.id); if (!r) return; r.officer = el.value; if (el.value && (r.status === 'Draft' || r.status === 'Submitted' || !r.status)) r.status = 'Assigned'; r.history = r.history || []; r.history.push({on:now().toISOString(), what:el.value ? 'Assigned to ' + el.value + ' by ' + meD() : 'Case handler cleared by ' + meD()}); save(); render(); persistPalStatus(r, {assign:true}); toast(el.value ? 'Assigned to ' + el.value : 'Case handler cleared'); },
   copilot() { UI.copilot = !UI.copilot; render(); }, copQ(el) { UI.chat.push(['u', esc(el.dataset.q)], ['b', copAnswer(el.dataset.q)]); render(); },
   gSel(el) { const k = el.dataset.k, s = new Set(UI.sel[k] || []); el.checked ? s.add(el.dataset.id) : s.delete(el.dataset.id); UI.sel[k] = [...s]; render(); },
   gSelAll(el) { const k = el.dataset.k; UI.sel[k] = el.checked ? [...document.querySelectorAll(`input[data-act=gSel][data-k="${k}"]`)].map(x => x.dataset.id) : []; render(); },
@@ -2463,8 +2505,8 @@ const A = {
   coGovDo(el) { const reason = formData(el).reason; if (!reason) { document.getElementById('govErr').textContent = 'A reason is required'; return; } closeModal(); const c = company(el.dataset.id); c.status = el.dataset.a; c.history.push({on:now().toISOString(), what:'Account ' + el.dataset.a.toLowerCase() + ': ' + reason, by:meD()}); save(); render(); toast('Account ' + el.dataset.a.toLowerCase() + ' · Okta updated · webhook sent'); },
   coChangeOk(el) { const c = company(el.dataset.id); Object.assign(c, c.pendingChange); c.history.push({on:now().toISOString(), what:'Profile change approved: ' + Object.keys(c.pendingChange).join(', '), by:meD()}); c.pendingChange = null; save(); render(); toast('Change approved and live · CIC systems notified'); },
   coChangeNo(el) { const c = company(el.dataset.id); c.history.push({on:now().toISOString(), what:'Profile change rejected', by:meD()}); c.pendingChange = null; save(); render(); toast('Change rejected · old values kept'); },
-  assignDlg(el) { const ids = el.dataset.one ? [el.dataset.one] : selOf('apps'); dlg('Assign case(s)', `${fld('Officer', 'o', '', {type:'select', options:OFFICERS.map(o => [o, o + ' – ' + S.apps.filter(a => a.officer === o && !['Approved', 'Rejected'].includes(a.status)).length + ' open'])})}<label class="chk"><input type="checkbox" name="na"> Jason Ng is on leave (mark Unavailable)</label>`, 'assignSave', 'Assign', {ids:ids.join(',')}); },
-  assignSave(el) { const d = formData(el); if (!d.o) return; el.dataset.ids.split(',').forEach(id => { const a = app(id); a.officer = d.o; log(a, 'Assigned to ' + d.o + ' by ' + meD()); }); UI.sel.apps = []; save(); closeModal(); render(); toast('Assigned to ' + d.o); },
+  assignDlg(el) { const ids = el.dataset.one ? [el.dataset.one] : selOf('apps'); const names = officerOptions(''); dlg('Assign case(s)', `${fld('Officer', 'o', '', {type:'select', options:names.map(o => [o, o + ' – ' + S.apps.filter(a => a.officer === o && !['Approved', 'Rejected'].includes(a.status)).length + ' open'])})}<label class="chk"><input type="checkbox" name="na"> Jason Ng is on leave (mark Unavailable)</label>`, 'assignSave', 'Assign', {ids:ids.join(',')}); },
+  assignSave(el) { const d = formData(el); if (!d.o) return; const jobs = []; el.dataset.ids.split(',').forEach(id => { const a = app(id); if (!a) return; a.officer = d.o; if (a.status === 'Draft' || a.status === 'Submitted' || !a.status) setStatus(a, 'Assigned', 'Assigned to ' + d.o + ' by ' + meD()); else log(a, 'Assigned to ' + d.o + ' by ' + meD()); jobs.push(persistAssign(a, d.o)); }); UI.sel.apps = []; save(); closeModal(); render(); Promise.all(jobs).then(function () { toast('Assigned to ' + d.o); }); },
   autoAssign() { const un = S.apps.filter(a => !a.officer && !preSubmit(a)); un.forEach(a => { a.officer = leastLoaded(); log(a, 'Auto-assigned to ' + a.officer); if (a.status === 'Submitted') a.status = 'Vetting in progress'; }); save(); render(); toast(un.length ? un.length + ' case(s) auto-assigned' : 'No unassigned cases'); },
   appCk(el) { const a = app(el.dataset.id); a.checklist[el.dataset.k] = el.checked; save(); render(); },
   itComment(el) { const a = app(el.dataset.id); a.items.find(i => i.id === el.dataset.it).comment = el.value; save(); toast('Field-level comment saved'); },
@@ -3234,7 +3276,7 @@ function dPal() { palInit(); const F = UI.pf = UI.pf || {list:'', tech:'', origi
     ${grid('pal', cols, rows, {noSel:1})}${nb('info', 'Approved new listings, changes and delistings sync to the public CITF website (AEM) automatically. The export follows CIC’s Excel format: one sheet per list.')}</div>`); }
 
 /* ---------- D365: request record (change, delisting, new listing) ---------- */
-function palReqView(r) { const it = S.pal.find(x => x.id === r.palId), can = !['Approved', 'Rejected', 'Withdrawn'].includes(r.status);
+function palReqView(r, page) { const it = S.pal.find(x => x.id === r.palId), can = !['Approved', 'Rejected', 'Withdrawn', 'Listed'].includes(r.status);
   let main = '';
   if (r.kind === 'Change request' && r.proposed) main = `<h3>Approved vs proposed</h3><table class="tbl cmp"><thead><tr><th>Field</th><th>Approved (current list)</th><th>Proposed</th></tr></thead><tbody>${CR_FIELDS.map(([k, l]) => { const a = r.approvedSnap[k], b = r.proposed[k], ch = String(a) !== String(b);
       return `<tr class="${ch ? 'chg' : ''}"><td>${l}${ch ? ' <span class="pill warn">Changed</span>' : ''}</td><td>${k === 'price' ? money(a) : esc(a)}</td><td>${k === 'price' ? money(b) + (ch ? ` <small>(${b > a ? '+' : ''}${((b - a) / a * 100).toFixed(1)}%${(b - a) / a > rule('pRate') / 100 ? ', above “P” rate' : ''})</small>` : '') : esc(b)}</td></tr>`; }).join('')}</tbody></table><div class="kv" style="font-size:13px"><span>Justification</span><span>${esc(r.just || '–')}</span><span>Supporting files</span><span>${(r.files || []).map(f => '📄 ' + esc(f)).join('<br>') || '–'}</span></div>`;
@@ -3252,9 +3294,11 @@ function palReqView(r) { const it = S.pal.find(x => x.id === r.palId), can = !['
   const qa = `<h3>Clarification Q&amp;A (PAL-08)</h3>${(r.queries.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>Topic</th><th>Query</th><th>Due</th><th>Vendor reply</th></tr></thead><tbody>${r.queries.map((q,i)=>`<tr><td>${i+1}</td><td>${esc(q.field)}</td><td>${esc(q.q)}</td><td>${fmtD(q.due)}</td><td>${q.ans ? esc(q.ans) + (q.file ? ' 📄' : '') + ' <small>(' + fmtDT(q.ansOn) + ')</small>' : '<span class="pill warn">Awaiting vendor</span>'}</td></tr>`).join('')}</tbody></table></div>` : '<span class="hint">No queries yet. Officers can raise a case-linked clarification before deciding.</span>')}
     ${can && isOfficer() ? `<div class="row" style="margin-top:8px"><button class="btn" data-act="palQDlg" data-id="${r.id}">Raise query</button></div>` : ''}`;
   const decideNote = (r.kind === 'New listing' || r.kind === 'Change request') ? nb('info', 'Product listing approval is separate from funding approval — an approved catalogue item does not automatically qualify applicants for funding (FUND-09).') : '';
-  return `<h2>${r.ref} · ${esc(r.kind)} ${pill(r.status)}</h2><div class="kv" style="font-size:13px"><span>Vendor</span><span>${esc(company(r.companyId).nameEn)}</span><span>Item</span><span>${esc(r.name)}</span><span>Submitted</span><span>${fmtDT(r.submittedOn)}${r.version > 1 ? ' · version ' + r.version + ' (replaces the earlier submission)' : ''}</span></div>${main}${qa}
+  const head = page ? '' : `<h2>${r.ref} · ${esc(r.kind)} ${pill(r.status)}</h2><div class="kv" style="font-size:13px"><span>Vendor</span><span>${esc(company(r.companyId).nameEn)}</span><span>Item</span><span>${esc(r.name)}</span><span>Submitted</span><span>${fmtDT(r.submittedOn)}${r.version > 1 ? ' · version ' + r.version + ' (replaces the earlier submission)' : ''}</span></div>`;
+  const closeBtn = page ? '' : '<button class="btn" data-act="close">Close</button>';
+  return `${head}${main}${qa}
     ${(r.corr || []).length ? `<h3>Correspondence generated</h3><div style="font-size:13px">${r.corr.map(c => `📄 ${esc(c.type)} <b>${esc(c.no)}</b> · ${fmtDT(c.on)}`).join('<br>')}</div>` : ''}${decideNote}
-    <div class="acts"><button class="btn" data-act="close">Close</button>${can && isOfficer() ? `<button class="btn" data-act="palQDlg" data-id="${r.id}">Raise query</button>` : ''}${acts}</div>`; }
+    <div class="acts">${closeBtn}${can && isOfficer() ? `<button class="btn" data-act="palQDlg" data-id="${r.id}">Raise query</button>` : ''}${acts}</div>`; }
 
 /* ---------- portal: vendor requests ---------- */
 function palChangeForm(p, k) { const R = UI.crDraft || {};
@@ -3294,7 +3338,7 @@ Object.assign(A, {
     r.status = 'Withdrawn'; r.withdrawnOn = now().toISOString(); r.withdrawnBy = me().name; r.wReason = d.wr + (d.wd ? ' – ' + d.wd : ''); const no = corr(r, 'Withdrawal acknowledgement', 'WD');
     const c = company(r.companyId); email('palWd', c.contact.email, {Name:c.contact.name, Ref:r.ref, No:no}); save(); closeModal(); render(); modal(`<h2>Withdrawal acknowledged</h2>${ackLetter(r)}<div class="acts"><button class="btn" data-act="close">Close</button><button class="btn" data-act="letterDoc">Download letter</button></div>`, true); },
   palAck(el) { const r = S.palApps.find(x => x.id === el.dataset.id); modal(`<h2>Withdrawal acknowledgement</h2>${ackLetter(r)}<div class="acts"><button class="btn" data-act="close">Close</button><button class="btn" data-act="letterDoc">Download letter</button></div>`, true); },
-  palReqOpen(el) { palInit(); const r = S.palApps.find(x => x.id === el.dataset.id); modal(palReqView(r), true); },
+  palReqOpen(el) { go('#/d/palreq/' + el.dataset.id); },
   dlStep(el) { const r = S.palApps.find(x => x.id === el.dataset.id), s = el.dataset.s, d = formData(el), note = (document.getElementById('dlNote') || {}).value || '', it = S.pal.find(x => x.id === r.palId), c = company(r.companyId);
     r.notes = r.notes || [];
     if (s === 'assess') { r.committee = d.cm || 'No'; r.notes.push({stage:'Case handler assessment', text:(note || 'Checked: no open funding applications depend on the item.') + ' Committee: ' + r.committee, by:meD(), on:now().toISOString()}); r.status = 'Under review'; r.dl = 2; }
@@ -3302,19 +3346,19 @@ Object.assign(A, {
     else if (s === 'committee') { r.notes.push({stage:'Committee', text:note || 'Approved by VSC.', by:meD(), on:now().toISOString()}); s2(); }
     else if (s === 'reject') { r.status = 'Rejected'; r.dl = 4; r.notes.push({stage:'Decision', text:note || 'Rejected.', by:meD(), on:now().toISOString()}); const no = corr(r, 'Rejection notification', 'RJ'); email('palDecision', c.contact.email, {Name:c.contact.name, Ref:r.ref, Result:'rejected'}); }
     function s2() { r.status = 'Approved'; r.dl = 5; if (it) { it.status = 'Delisted'; webPush([it], 'Delisting ' + r.ref + ' approved'); } const no = corr(r, 'Approval notification', 'AP'); email('palDecision', c.contact.email, {Name:c.contact.name, Ref:r.ref, Result:'approved – the item has been delisted and removed from the CITF website'}); }
-    save(); modal(palReqView(r), true); render(); toast(r.ref + ' · ' + r.status); },
-  palDecide(el) { const r = S.palApps.find(x => x.id === el.dataset.id), res = el.dataset.r, c = company(r.companyId); r.status = res;
+    save(); persistPalStatus(r); if ((curHash() || '').indexOf('#/d/palreq/') === 0) { closeModal(); render(); } else modal(palReqView(r), true); toast(r.ref + ' · ' + r.status); },
+  palDecide(el) { const r = S.palApps.find(x => x.id === el.dataset.id), res = el.dataset.r, c = company(r.companyId); r.status = (res === 'Approved' && r.kind !== 'Delisting request') ? 'Listed' : res;
     if (res === 'Approved') { let it = S.pal.find(x => x.id === r.palId);
       if (it && r.kind === 'Change request' && r.proposed) Object.assign(it, {spec:r.proposed.spec, price:r.proposed.price, channel:r.proposed.channel});
       else if (it && r.kind === 'Delisting request') it.status = 'Delisted';
       else if (!it) { (r.items && r.items.length ? r.items : [{name:r.name, price:r.price, origin:'Hong Kong'}]).forEach(x => { const n = Object.assign(pal('PA-' + (r.scheme === 'BIMT' ? 'BIM' : r.scheme) + '-0' + (500 + S.pal.length), x.name, r.scheme === 'BIMT' ? 'BIM' : r.scheme, r.companyId, +x.price, x.origin || 'Hong Kong', 0), {vendors:[c.nameEn], listedOn:now().toISOString().slice(0, 10), spec:x.spec}); S.pal.push(n); }); palInit(); it = null; }
       webPush(it ? [it] : S.pal.slice(-((r.items || [1]).length)), r.kind + ' ' + r.ref + ' approved'); }
     corr(r, res === 'Approved' ? 'Approval notification' : 'Rejection notification', res === 'Approved' ? 'AP' : 'RJ');
-    email('palDecision', c.contact.email, {Name:c.contact.name, Ref:r.ref, Result:res.toLowerCase()}); save(); closeModal(); render(); toast(res + ' · PAL database updated' + (res === 'Approved' ? ' · CITF website sync (demo simulation)' : '') + ' · vendor notified'); },
+    email('palDecision', c.contact.email, {Name:c.contact.name, Ref:r.ref, Result:res.toLowerCase()}); save(); closeModal(); persistPalStatus(r); render(); toast(res + ' · PAL database updated' + (res === 'Approved' ? ' · CITF website sync (demo simulation)' : '') + ' · vendor notified'); },
   purgeRun() { const n = purgeDrafts(true); save(); render(); toast(n ? n + ' draft(s) older than ' + rule('draftMonths') + ' months purged' : 'No drafts older than ' + rule('draftMonths') + ' months'); },
   palQDlg(el) { const r = S.palApps.find(x => x.id === el.dataset.id); dlg('Raise query – ' + r.ref, `${fld('Topic', 'f', 'Supporting document / specification', {type:'select', blank:false, options:['Authorisation letter', 'Specification', 'Catalogue', 'Patent documents', 'Price list', 'Performance comparison', 'Local development evidence', 'Other']})}${fld('Query to vendor', 'q', 'Please clarify the claimed local-development scope and upload the supporting authorisation letter.', {type:'textarea', req:1})}${fld('Reply by', 'due', addDays(now(), 14).slice(0, 10), {type:'date'})}<span class="er" id="qErr"></span>`, 'palQSave', 'Send query', {id:r.id}); },
   palQSave(el) { const r = S.palApps.find(x => x.id === el.dataset.id), d = formData(el); if (!(d.q || '').trim()) { document.getElementById('qErr').textContent = 'Enter the query'; return; } r.queries = r.queries || []; r.queries.push({id:uid('pq'), field:d.f, q:d.q, on:now().toISOString(), due:d.due, ans:null}); r.status = 'Pending information'; r.history = r.history || []; r.history.push({on:now().toISOString(), what:'Query raised on “' + d.f + '”', by:meD()});
-    const c = company(r.companyId); email('palQuery', c.contact.email, {Name:c.contact.name, Ref:r.ref, Query:d.q, Due:fmtD(d.due)}); save(); closeModal(); modal(palReqView(r), true); render(); toast('Query sent to vendor · status Pending information'); },
+    const c = company(r.companyId); email('palQuery', c.contact.email, {Name:c.contact.name, Ref:r.ref, Query:d.q, Due:fmtD(d.due)}); save(); closeModal(); persistPalStatus(r); if ((curHash() || '').indexOf('#/d/palreq/') === 0) render(); else { modal(palReqView(r), true); render(); } toast('Query sent to vendor · status Pending information'); },
   palQAnswer(el) { const r = S.palApps.find(x => x.id === el.dataset.id), d = formData(el); const open = (r.queries || []).filter(q => !q.ans); if (open.some(q => !(d['ans_' + q.id] || '').trim())) { toast('Answer every query', true); return; }
     open.forEach(q => { q.ans = d['ans_' + q.id].trim(); q.ansOn = now().toISOString(); if (d['file_' + q.id]) q.file = 'PAL_reply_' + q.id + '.pdf'; });
     r.status = 'Under internal review'; r.history = r.history || []; r.history.push({on:now().toISOString(), what:'Vendor replied to ' + open.length + ' query(ies)', by:me().name});
@@ -3367,7 +3411,8 @@ function log(a, what) { a.history.push({on:now().toISOString(), what}); const m 
 function setStatus(a, st, what) { const from = a.status; a.status = st; log(a, what || 'Status → ' + st);
   if (from !== st && typeof tks === 'function') tks().filter(t => t.status !== 'Closed' && (t.caseId === a.id)).forEach(t => { t.msgs.push({from:'cic', by:'System', on:now().toISOString(), text:'Case status updated: ' + a.ref + ' is now “' + st + '”.'}); if (['Approved', 'Rejected', 'Withdrawn'].includes(st)) t.sync = 'Case closed – ticket can be closed'; });
   if (a.officer && from !== st) alertTo(a.officer, a.ref + ' status changed to ' + st, '#/d/app/' + a.id);
-  if (from !== st && typeof calcSnap === 'function') calcSnap(a.companyId, a.ref + ' → ' + st); }
+  if (from !== st && typeof calcSnap === 'function') calcSnap(a.companyId, a.ref + ' → ' + st);
+  if (from !== st && typeof persistFundingStatus === 'function') persistFundingStatus(a); }
 
 /* ---------- D365 pages ---------- */
 function dTeam() { opsInit(); const sel = UI.rd || {};
@@ -3441,7 +3486,7 @@ Object.assign(A, {
   teamRebalance() { const un = S.apps.filter(a => !a.officer && !preSubmit(a) && !['Approved', 'Rejected', 'Withdrawn'].includes(a.status)); un.forEach(a => { a.officer = leastLoaded(); log(a, 'Auto-assigned to ' + a.officer + ' (' + S.assignCfg.mode.toLowerCase() + ')'); });
     S.team.filter(t => t.avail !== 'Available').forEach(t => S.apps.filter(a => a.officer === t.name && !['Approved', 'Rejected', 'Withdrawn', 'Suspended'].includes(a.status) && !preSubmit(a)).forEach(a => { a.officer = leastLoaded(); log(a, 'Reassigned to ' + a.officer + ' (' + t.name + ' unavailable)'); }));
     save(); render(); toast('Workload rebalanced'); },
-  batchApprove() { if (persona() !== 'Approver and Reviewer') return toast('Sign in as Reviewer / Approver to batch approve', true);
+  batchApprove() { if (!isApprover()) return toast('Sign in as Reviewer / Approver to batch approve', true);
     const ids = selOf('apps').filter(id => app(id).status === 'Pending approval'); if (!ids.length) return toast('Select cases at “Pending approval”', true);
     dlg('Batch approval', `<span>${ids.length} case(s): ${ids.map(id => app(id).ref).join(', ')} · total grant ${money(sum(ids.map(app), grantOf))}</span>${fld('Approval note (recorded on each case)', 'note', 'Approved in batch under delegated authority.', {type:'textarea'})}<label class="chk"><input type="checkbox" name="em" checked> Draft notification emails to committee members (the CITF Team sends them)</label>`, 'batchApproveDo', 'Approve ' + ids.length + ' case(s)', {ids:ids.join(',')}); },
   batchApproveDo(el) { const d = formData(el), ids = el.dataset.ids.split(','), no = 'BA-2027-' + String(++S.abatch.seq).padStart(3, '0');
@@ -4249,10 +4294,53 @@ function initPaneMode() {
 
 /* ===== Live Dataverse for Operation Platform (same data model as prototype HTML) ===== */
 UI.dvLive = UI.dvLive || { on: false, asof: null, err: null, counts: {} };
-const DV_APP_ST = {542400000:'Draft',542400001:'Submitted',542400002:'Vetting in progress',542400003:'Vetting in progress',542400004:'Pending information',542400005:'Pending committee',542400006:'Under review',542400007:'Pending approval',542400008:'Pending committee',542400009:'Approved',542400010:'Rejected',542400011:'Withdrawn'};
+const DV_APP_ST = {542400000:'Draft',542400001:'Submitted',542400002:'Assigned',542400003:'Under review',542400004:'Pending information',542400005:'ID Team assessment',542400006:'Review',542400007:'Final review',542400008:'VSC assessment',542400009:'Approved',542400010:'Rejected',542400011:'Withdrawn',542400012:'Pending endorsement'};
 const DV_CO_ST = {542400000:'Draft',542400001:'Pending Vetting',542400002:'Pending Vetting',542400003:'RFI',542400004:'Verified',542400005:'Rejected',542400006:'Withdrawn'};
 const DV_DR_ST = {542400000:'Draft',542400001:'Submitted',542400002:'Vetting',542400003:'Vetting',542400004:'Pending approval',542400005:'Vetting',542400006:'Paid',542400007:'Returned'};
-const DV_PAL_ST = {542400000:'Draft',542400001:'Submitted',542400002:'Under internal review',542400003:'Under review',542400004:'Approved',542400005:'Rejected',542400006:'Withdrawn'};
+const DV_PAL_ST = {542400000:'Draft',542400001:'Submitted',542400002:'Assigned',542400003:'Under review',542400004:'ID Team assessment',542400005:'Final review',542400006:'VSC assessment',542400007:'MC-CITF assessment',542400008:'Listed',542400009:'Rejected',542400010:'Withdrawn'};
+function dvStatusCode(map, label) {
+  const keys = Object.keys(map);
+  for (let i = 0; i < keys.length; i++) if (map[keys[i]] === label) return +keys[i];
+  return null;
+}
+function dvRowId(row) { return row && (row._dvId || (row._live ? row.id : '')) || ''; }
+function persistFundingStatus(a) {
+  const id = dvRowId(a);
+  const code = dvStatusCode(DV_APP_ST, a && a.status);
+  if (!id || code == null || typeof dvWrite !== 'function') return Promise.resolve();
+  return dvWrite('PATCH', 'cicapos_fundingapplications', id, { cicapos_status: code }).catch(function (e) { toast('Could not save status: ' + (e && e.message || e), true); });
+}
+function persistAssign(a, name) {
+  const id = dvRowId(a);
+  if (!id || typeof dvWrite !== 'function') return Promise.resolve();
+  const body = {};
+  const code = dvStatusCode(DV_APP_ST, a.status);
+  if (code != null) body.cicapos_status = code;
+  const u = (UI.dvUsers || []).find(x => x.name === name);
+  if (u) body['cicapos_casehandlerid@odata.bind'] = '/systemusers(' + u.id + ')';
+  else if (!name) body.cicapos_casehandlerid = null;
+  else { toast('“' + name + '” is not a Dataverse user, so the case handler was not saved. Status was updated.', true); }
+  if (!Object.keys(body).length) return Promise.resolve();
+  return dvWrite('PATCH', 'cicapos_fundingapplications', id, body).catch(function (e) { toast('Could not assign: ' + (e && e.message || e), true); });
+}
+function persistPalStatus(r, opts) {
+  opts = opts || {};
+  const id = dvRowId(r);
+  if (!id || typeof dvWrite !== 'function') return Promise.resolve();
+  let label = r.status;
+  if (label === 'Approved' && r.kind !== 'Delisting request') label = 'Listed';
+  const code = dvStatusCode(DV_PAL_ST, label);
+  const body = {};
+  if (code != null) body.cicapos_status = code;
+  if (opts.assign) {
+    const u = (UI.dvUsers || []).find(x => x.name === r.officer);
+    if (u) body['cicapos_casehandlerid@odata.bind'] = '/systemusers(' + u.id + ')';
+    else if (!r.officer) body.cicapos_casehandlerid = null;
+    else toast('“' + r.officer + '” is not a Dataverse user, so the case handler was not saved.', true);
+  }
+  if (!Object.keys(body).length) return Promise.resolve();
+  return dvWrite('PATCH', 'cicapos_palapplications', id, body).catch(function (e) { toast('Could not save PAL status: ' + (e && e.message || e), true); });
+}
 const DV_CQ_ST = {542400000:'Open',542400001:'Awaiting CIC',542400002:'Closed'};
 function dvXrm() {
   try {
@@ -4388,12 +4476,43 @@ async function dvRetrieveKey(k, query) {
     return { entities: [], __err: String(e && e.message || e) };
   }
 }
+function dvRoleHit(name) { return /system administrator|system customizer/i.test(String(name || '')); }
 function dvApplySignedInUser(x) {
   try {
     var ctx = (x && x.Utility && x.Utility.getGlobalContext) ? x.Utility.getGlobalContext() : (typeof GetGlobalContext === 'function' ? GetGlobalContext() : null);
-    var name = ctx && ctx.userSettings && ctx.userSettings.userName;
-    if (name) UI.d365User = name;
+    var settings = ctx && ctx.userSettings;
+    var name = settings && settings.userName || '';
+    if (name) UI.dvSignedIn = name;
+    var admin = dvRoleHit(name) || /^admin(\b|@)/i.test(name);
+    var roles = settings && settings.roles;
+    if (roles && roles.forEach) roles.forEach(function (r) { if (dvRoleHit(r && r.name)) admin = true; });
+    if (admin) UI.crmAdmin = true;
+    if (UI.crmAdmin && !UI.personaLocked && !localStorage.getItem('cicap-d365-persona-chosen')) UI.d365User = 'Admin (Administrator)';
   } catch (e) {}
+}
+async function dvElevateAdmin(x) {
+  dvApplySignedInUser(x);
+  if (UI.crmAdmin || !x || !x.WebApi) return;
+  try {
+    var ctx = x.Utility && x.Utility.getGlobalContext ? x.Utility.getGlobalContext() : null;
+    var uid = ctx && ctx.userSettings && String(ctx.userSettings.userId || '').replace(/[{}]/g, '');
+    if (!uid) return;
+    var rec = await x.WebApi.retrieveRecord('systemuser', uid, '?$select=fullname,internalemailaddress&$expand=systemuserroles_association($select=name)');
+    var list = rec.systemuserroles_association || [];
+    var admin = list.some(function (r) { return dvRoleHit(r.name); }) || dvRoleHit(rec.fullname) || /^admin(\b|@)/i.test(rec.internalemailaddress || '') || /^admin(\b|@)/i.test(rec.fullname || '');
+    if (rec.fullname) UI.dvSignedIn = rec.fullname;
+    if (admin) {
+      UI.crmAdmin = true;
+      if (!UI.personaLocked && !localStorage.getItem('cicap-d365-persona-chosen')) UI.d365User = 'Admin (Administrator)';
+    }
+  } catch (e) {}
+}
+async function dvLoadUsers(x) {
+  if (!x || !x.WebApi) return;
+  try {
+    var res = await x.WebApi.retrieveMultipleRecords('systemuser', '?$select=systemuserid,fullname&$filter=isdisabled eq false&$orderby=fullname asc&$top=200');
+    UI.dvUsers = (res.entities || []).map(function (u) { return { id: u.systemuserid, name: u.fullname || '' }; }).filter(function (u) { return u.id && u.name; });
+  } catch (e) { UI.dvUsers = UI.dvUsers || []; }
 }
 let dvSeq = 0;
 function dvClient() {
@@ -4568,6 +4687,8 @@ async function dvHydrate(opts) {
   var xrm = await dvWaitForXrm(opts.waitMs || 18000);
   if (seq !== dvSeq) return false;
   dvApplySignedInUser(xrm);
+  await dvElevateAdmin(xrm);
+  await dvLoadUsers(xrm);
   if (!dvAvailable()) { UI.dvLive.on = false; UI.dvLive.err = 'No Dataverse client URL / Xrm'; return false; }
   try {
     UI.dvLive.err = 'Loading from Dataverse…';
@@ -4578,7 +4699,7 @@ async function dvHydrate(opts) {
       items: '?$select=cicapos_fundingitemid,cicapos_name,cicapos_approvedamount,cicapos_unitprice,cicapos_quantity,_cicapos_fundingapplicationid_value,_cicapos_schemeid_value&$top=5000',
       schemes: '?$select=cicapos_fundingschemeid,cicapos_code,cicapos_name&$top=50',
       pal: '?$select=cicapos_preapprovedproductid,cicapos_name,cicapos_code,cicapos_status,cicapos_unitprice,cicapos_origin,cicapos_listedon,_cicapos_schemeid_value&$top=500',
-      palApps: '?$select=cicapos_palapplicationid,cicapos_name,cicapos_productname,cicapos_status,cicapos_kind,cicapos_proposedprice,cicapos_note,cicapos_submittedon,createdon,_cicapos_applicantid_value,_cicapos_schemeid_value&$orderby=createdon desc',
+      palApps: '?$select=cicapos_palapplicationid,cicapos_name,cicapos_productname,cicapos_status,cicapos_kind,cicapos_proposedprice,cicapos_note,cicapos_submittedon,createdon,_cicapos_applicantid_value,_cicapos_schemeid_value,_cicapos_casehandlerid_value&$orderby=createdon desc',
       tickets: '?$select=cicapos_casequeryid,cicapos_name,cicapos_question,cicapos_answer,cicapos_status,cicapos_askedon,cicapos_duedate,_cicapos_fundingapplicationid_value&$top=500',
       pays: '?$select=cicapos_paymentid,cicapos_name,cicapos_status,cicapos_amount,cicapos_paidon,_cicapos_disbursementrequestid_value&$top=200',
       insp: '?$select=cicapos_inspectionid,cicapos_name,cicapos_status,cicapos_scheduledon,_cicapos_fundingapplicationid_value&$top=200',
@@ -4647,7 +4768,7 @@ async function dvHydrate(opts) {
       const applicantName = a['_cicapos_applicantid_value@OData.Community.Display.V1.FormattedValue'] || '';
       if (coId && !companies[coId]) companies[coId] = { id: coId, nameEn: applicantName, nameTc: '', address: '', status: '', type: '', br: '', contact: { name: '', email: '', phone: '', mobile: '', title: '' }, docs: [], history: [], shareholders: [], sites: [], ents: {}, bank: null, ai: { flags: [] }, checklist: {}, _live: true };
       return {
-        id, ref: a.cicapos_name || '', companyId: coId, schemes: schemesOnApp, project: a.cicapos_projectname || '',
+        id, _dvId: id, ref: a.cicapos_name || '', companyId: coId, schemes: schemesOnApp, project: a.cicapos_projectname || '',
         status: st, submittedOn: a.cicapos_submittedon || null, createdOn: a.createdon || null, officer, priority: null, checklist: {}, queries: [], docs: [], history: [],
         items: its.map(i => mkFundingItem({ product: i.cicapos_name || '', qty: i.cicapos_quantity == null ? null : +i.cicapos_quantity, unit: i.cicapos_unitprice == null ? null : +i.cicapos_unitprice, approved: i.cicapos_approvedamount == null ? null : +i.cicapos_approvedamount, type: null, paCode: null, aiCheck: null, lowest: null })),
         decision: null,
@@ -4684,7 +4805,8 @@ async function dvHydrate(opts) {
       if (coId && !companies[coId]) companies[coId] = { id: coId, nameEn: applicantName, nameTc: '', address: '', status: '', type: '', br: '', contact: { name: '', email: '', phone: '', mobile: '', title: '' }, docs: [], history: [], shareholders: [], sites: [], ents: {}, bank: null, ai: { flags: [] }, checklist: {}, _live: true };
       const kindLabel = r['cicapos_kind@OData.Community.Display.V1.FormattedValue'] || PAL_KIND[dvOpt(r,'cicapos_kind')] || '';
       return {
-        id: r.cicapos_palapplicationid, ref: r.cicapos_name || '', companyId: coId, name: r.cicapos_productname || r.cicapos_name || '',
+        id: r.cicapos_palapplicationid, _dvId: r.cicapos_palapplicationid, ref: r.cicapos_name || '', companyId: coId, name: r.cicapos_productname || r.cicapos_name || '',
+        officer: r['_cicapos_casehandlerid_value@OData.Community.Display.V1.FormattedValue'] || '',
         scheme: schemes[r._cicapos_schemeid_value] || '', price: r.cicapos_proposedprice == null ? null : +r.cicapos_proposedprice,
         status: r['cicapos_status@OData.Community.Display.V1.FormattedValue'] || DV_PAL_ST[dvOpt(r,'cicapos_status')] || '',
         submittedOn: r.cicapos_submittedon || r.createdon || null,

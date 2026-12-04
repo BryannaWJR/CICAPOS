@@ -8358,9 +8358,51 @@ async function portalHydratePal(opts) {
     return false;
   }
 }
+function portalPrefer(n, p) { n = String(n || '').trim(); p = String(p || '').trim(); return n && n !== 'Applicant' ? n : (p && p !== 'Applicant' ? p : n || p || ''); }
+function portalCo() { return { nameEn: '', nameTc: '', br: '', companyId: '', contact: { name: '', email: '', mobile: '' } }; }
+function portalPutCompany(id, profile) {
+  if (!id || !profile) return;
+  var cur = S.companies[id] || Object.assign({ id: id, status: 'Verified', docs: [], shareholders: [], sites: [], history: [], ai: { flags: [] }, ents: { citf: true } }, portalCo());
+  ['nameEn', 'nameTc', 'br', 'companyId'].forEach(function (k) { cur[k] = portalPrefer(profile[k], cur[k]); });
+  cur.contact = cur.contact || {};
+  var pc = profile.contact || {};
+  ['name', 'email', 'mobile'].forEach(function (k) { cur.contact[k] = portalPrefer(pc[k], cur.contact[k]); });
+  cur._live = true;
+  S.companies[id] = cur;
+}
+function portalApplicantThin(c) { var t = (c && c.contact) || {}, name = String((c && c.nameEn) || '').trim(); return !c || !name || name === 'Applicant' || (!c.br && !c.companyId && !t.name && !t.email); }
+function portalNameKey(s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+function portalBindApplicant(row, accountId, formattedName, profiles) {
+  if (!row) return;
+  var key = String(accountId || '').replace(/[{}]/g, '').toLowerCase();
+  var profile = (key && profiles[key]) || null;
+  var named = profiles._byName && profiles._byName[portalNameKey(formattedName || (profile && profile.nameEn))];
+  if (named) { profile = profile || portalCo(); ['nameEn', 'nameTc', 'br', 'companyId'].forEach(function (k) { if (!profile[k]) profile[k] = named[k]; }); ['name', 'email', 'mobile'].forEach(function (k) { if (!profile.contact[k]) profile.contact[k] = named.contact[k]; }); }
+  if (profile && formattedName && !profile.nameEn) profile.nameEn = formattedName;
+  if (!profile || (!profile.nameEn && !profile.br && !profile.companyId)) return;
+  var target = key || row.companyId, current = row.companyId && S.companies[row.companyId];
+  var rich = !!(profile.br && profile.companyId && profile.contact && profile.contact.name);
+  if (!(portalApplicantThin(current) || rich)) return;
+  portalPutCompany(portalApplicantThin(current) ? target : row.companyId, profile);
+  if (portalApplicantThin(current)) row.companyId = target;
+}
+async function portalApplicantDirectory() {
+  var profiles = {}, byName = {};
+  function slot(id) { id = String(id || '').replace(/[{}]/g, '').toLowerCase(); if (!id) return null; return profiles[id] || (profiles[id] = portalCo()); }
+  (await portalRows('/_api/accounts?$select=accountid,name,accountnumber,emailaddress1,telephone1&$top=500') || []).forEach(function (a) { var p = slot(a.accountid); if (!p) return; if (a.name) p.nameEn = a.name; if (a.accountnumber) p.companyId = a.accountnumber; if (a.emailaddress1) p.contact.email = a.emailaddress1; if (a.telephone1) p.contact.mobile = a.telephone1; });
+  (await portalRows('/_api/contacts?$select=fullname,emailaddress1,mobilephone,_parentcustomerid_value&$top=500') || []).forEach(function (c) { var p = slot(c._parentcustomerid_value); if (!p) return; if (c.fullname && !p.contact.name) p.contact.name = c.fullname; if (c.emailaddress1) p.contact.email = c.emailaddress1; if (c.mobilephone && !p.contact.mobile) p.contact.mobile = c.mobilephone; });
+  (await portalRows('/_api/cicapos_companyregistrations?$select=cicapos_name,cicapos_legalname,cicapos_legalnamezh,cicapos_brnumber,cicapos_contactname,cicapos_contactemail,cicapos_contactmobile,_cicapos_accountid_value&$top=500') || []).forEach(function (c) {
+    var p = slot(c._cicapos_accountid_value) || portalCo();
+    if (c.cicapos_legalname) p.nameEn = c.cicapos_legalname; if (c.cicapos_legalnamezh) p.nameTc = c.cicapos_legalnamezh; if (c.cicapos_brnumber) p.br = c.cicapos_brnumber; if (c.cicapos_name) p.companyId = c.cicapos_name;
+    if (c.cicapos_contactname) p.contact.name = c.cicapos_contactname; if (c.cicapos_contactemail) p.contact.email = c.cicapos_contactemail; if (c.cicapos_contactmobile) p.contact.mobile = c.cicapos_contactmobile;
+    var nk = portalNameKey(p.nameEn); if (nk) byName[nk] = p;
+  });
+  profiles._byName = byName;
+  return profiles;
+}
 async function portalHydrateInternal() {
   if (dvAvailable() || !dvCanWrite()) return false;
-  if (UI.portalAppsLoaded) return true;
+  if (UI.portalAppsLoaded && UI.portalApplicantRev === 2) return true;
   try {
     var simple = '/_api/cicapos_fundingapplications?$select=cicapos_fundingapplicationid,cicapos_name,cicapos_status,cicapos_submittedon,cicapos_amountapplied,cicapos_projectname,cicapos_aisummary&$orderby=cicapos_submittedon desc&$top=200';
     var full = '/_api/cicapos_fundingapplications?$select=cicapos_fundingapplicationid,cicapos_name,cicapos_status,cicapos_submittedon,cicapos_amountapplied,cicapos_projectname,cicapos_aisummary,_cicapos_applicantid_value,_cicapos_casehandlerid_value&$orderby=cicapos_submittedon desc&$top=200';
@@ -8378,6 +8420,7 @@ async function portalHydrateInternal() {
       (itemsByApp[aid] = itemsByApp[aid] || []).push(it);
     });
     var who = dvPortalUser();
+    var profiles = await portalApplicantDirectory();
     var added = 0;
     apps.forEach(function (a) {
       var ref = a.cicapos_name || '';
@@ -8393,6 +8436,7 @@ async function portalHydrateInternal() {
         var stUp = DV_APP_ST[dvOpt(a, 'cicapos_status')] || dvFmt(a, 'cicapos_status');
         if (stUp) existing.status = stUp;
         if (handlerKnown) existing.officer = a['_cicapos_casehandlerid_value@OData.Community.Display.V1.FormattedValue'] || '';
+        portalBindApplicant(existing, a._cicapos_applicantid_value, a['_cicapos_applicantid_value@OData.Community.Display.V1.FormattedValue'], profiles);
         if (a.cicapos_aisummary && (isPlaceholderAiSummary(existing.ai && existing.ai.summary) || !(existing.ai && existing.ai.officerSummary))) {
           var kept = aiFromStored(parseStoredAiSummary(a.cicapos_aisummary));
           if (kept && (kept.summary || kept.officerSummary) && !isPlaceholderAiSummary(kept.summary)) {
@@ -8406,11 +8450,14 @@ async function portalHydrateInternal() {
       var st = DV_APP_ST[dvOpt(a, 'cicapos_status')] || dvFmt(a, 'cicapos_status') || 'Submitted';
       if (st === 'Withdrawn') return;
       var officer = handlerKnown ? (a['_cicapos_casehandlerid_value@OData.Community.Display.V1.FormattedValue'] || '') : '';
-      var coId = a._cicapos_applicantid_value || ('live-' + id);
+      var coId = String(a._cicapos_applicantid_value || ('live-' + id)).replace(/[{}]/g, '').toLowerCase();
       var coName = a['_cicapos_applicantid_value@OData.Community.Display.V1.FormattedValue'] || '';
-      if (!coName && who.accountId && String(coId).toLowerCase() === String(who.accountId).toLowerCase()) coName = who.accountName || '';
-      if (!coName) coName = 'Applicant';
+      if (!coName && who.accountId && coId === String(who.accountId).replace(/[{}]/g, '').toLowerCase()) coName = who.accountName || '';
+      if (!coName) coName = (profiles[coId] && profiles[coId].nameEn) || 'Applicant';
       if (!S.companies[coId]) S.companies[coId] = { id: coId, nameEn: coName, nameTc: '', br: '', status: 'Verified', contact: { name: '', email: '' }, ents: { citf: true }, docs: [], shareholders: [], sites: [], bank: null, history: [], ai: { flags: [] }, type: 'Contractor', companyId: '', _live: true };
+      var created = { companyId: coId };
+      portalBindApplicant(created, a._cicapos_applicantid_value, coName, profiles);
+      coId = created.companyId || coId;
       var its = itemsByApp[id] || [];
       var schemes = [...new Set(its.map(function (i) { return schemeById[i._cicapos_schemeid_value] || i['_cicapos_schemeid_value@OData.Community.Display.V1.FormattedValue'] || ''; }).filter(Boolean))];
       var amount = +(a.cicapos_amountapplied || 0);
@@ -8426,6 +8473,7 @@ async function portalHydrateInternal() {
       added++;
     });
     UI.portalAppsLoaded = true;
+    UI.portalApplicantRev = 2;
     UI._internalHydrateCount = apps.length;
     return true;
   } catch (e) {
@@ -8568,6 +8616,13 @@ function internalPalDetail(id) {
   var body = internalPalSummary(p) + ((p.items && p.items.length) ? palReqBody(p) : '<div class="card"><h2>' + esc(p.name || '') + '</h2><p>' + esc(note) + '</p></div>');
   return internalShell('<a href="#/p/internal">Back</a><div class="row between"><div><p class="internal-eyebrow">PAL APPLICATION</p><h1>' + esc(palCaseRef(p)) + '</h1><p class="sub">' + esc(p.kind || '') + ' · ' + esc(p.name || '') + ' · ' + esc(co) + '</p></div>' + pill(p.status) + '</div>' + body);
 }
+function daysSinceSubmission(a) {
+  var raw = a && a.submittedOn;
+  if (!raw) return '—';
+  var t = new Date(raw).getTime();
+  if (!isFinite(t)) return '—';
+  return String(Math.max(0, Math.floor((now() - t) / 864e5)));
+}
 function internalList() {
   var name = internalOfficerName();
   if (!name) return internalSignIn();
@@ -8581,7 +8636,7 @@ function internalList() {
   var rows = assigned.filter(function (a) { var co = company(a.companyId) || {}; return (!status || a.status === status) && [a.ref, co.nameEn, a.project, (a.schemes || []).join(' ')].join(' ').toLowerCase().indexOf(query) !== -1; });
   var statuses = [...new Set(assigned.map(function (a) { return a.status; }))].sort();
   var allQ = internalSeesAll();
-  return internalShell('<div class="internal-list-head"><div><p class="internal-eyebrow">FUNDING APPLICATIONS</p><h1>' + (allQ ? 'All applications' : 'My Assigned Applications') + '</h1><p class="sub">Welcome, ' + esc(name) + '. ' + (allQ ? 'You can see every submitted application.' : 'This queue is cases assigned to you, and cases not yet assigned.') + '</p>' + (loading ? '<p class="hint">Loading submitted applications from Dataverse…</p>' : '') + '</div><span class="pill info">' + assigned.length + (allQ ? ' applications' : ' in your queue') + '</span></div><div class="card"><div class="internal-filters"><div class="f"><label for="internal-search">Search applications</label><input id="internal-search" value="' + esc(UI.internalQuery || '') + '" placeholder="Application reference, applicant or project" type="search"></div><div class="f"><label for="internal-status">Status</label><select id="internal-status" data-act="internalStatus"><option value="">All statuses</option>' + statuses.map(function (s) { return '<option value="' + esc(s) + '"' + (s === status ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></div></div><div class="row between"><span class="hint" role="status">Showing ' + rows.length + ' of ' + assigned.length + ' applications</span>' + (query || status ? '<button class="btn sm ghost" type="button" data-act="internalClear">Clear filters</button>' : '') + '</div><div class="scroll"><table class="tbl"><thead><tr><th>Application / applicant</th><th>Scheme / project</th><th>Amount applied</th><th>Status</th><th>Submitted</th><th></th></tr></thead><tbody>' + (rows.map(function (a) { var href = '#/p/internal/' + a.id; return '<tr><td><a href="' + href + '"><b>' + esc(a.ref) + '</b></a><br><span>' + esc((company(a.companyId) || {}).nameEn) + '</span></td><td>' + esc((a.schemes || []).join(', ')) + '<br><small>' + esc(a.project || 'Not provided') + '</small></td><td class="internal-money">' + money(appAmt(a)) + '</td><td>' + pill(a.status) + '</td><td>' + (a.submittedOn ? fmtD(a.submittedOn) : 'Not submitted') + '</td><td><a class="btn sm" href="' + href + '" aria-label="View application ' + esc(a.ref) + '">View details</a></td></tr>'; }).join('') || '<tr><td colspan="6"><div class="internal-empty"><h3>' + (assigned.length ? 'No matching applications' : 'No applications yet') + '</h3><p>' + (assigned.length ? 'Try a different search or clear the status filter.' : 'Submitted applications will appear here.') + '</p></div></td></tr>') + '</tbody></table></div></div>' + (internalSeesAll() ? internalPalTable() : ''));
+  return internalShell('<div class="internal-list-head"><div><p class="internal-eyebrow">FUNDING APPLICATIONS</p><h1>' + (allQ ? 'All applications' : 'My Assigned Applications') + '</h1><p class="sub">Welcome, ' + esc(name) + '. ' + (allQ ? 'You can see every submitted application.' : 'This queue is cases assigned to you, and cases not yet assigned.') + '</p>' + (loading ? '<p class="hint">Loading submitted applications from Dataverse…</p>' : '') + '</div><span class="pill info">' + assigned.length + (allQ ? ' applications' : ' in your queue') + '</span></div><div class="card"><div class="internal-filters"><div class="f"><label for="internal-search">Search applications</label><input id="internal-search" value="' + esc(UI.internalQuery || '') + '" placeholder="Application reference, applicant or project" type="search"></div><div class="f"><label for="internal-status">Status</label><select id="internal-status" data-act="internalStatus"><option value="">All statuses</option>' + statuses.map(function (s) { return '<option value="' + esc(s) + '"' + (s === status ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></div></div><div class="row between"><span class="hint" role="status">Showing ' + rows.length + ' of ' + assigned.length + ' applications</span>' + (query || status ? '<button class="btn sm ghost" type="button" data-act="internalClear">Clear filters</button>' : '') + '</div><div class="scroll"><table class="tbl"><thead><tr><th>Application / applicant</th><th>Scheme / project</th><th>Amount applied</th><th>Status</th><th>Submitted</th><th>Days since submission</th><th></th></tr></thead><tbody>' + (rows.map(function (a) { var href = '#/p/internal/' + a.id; return '<tr><td><a href="' + href + '"><b>' + esc(a.ref) + '</b></a><br><span>' + esc((company(a.companyId) || {}).nameEn) + '</span></td><td>' + esc((a.schemes || []).join(', ')) + '<br><small>' + esc(a.project || 'Not provided') + '</small></td><td class="internal-money">' + money(appAmt(a)) + '</td><td>' + pill(a.status) + '</td><td>' + (a.submittedOn ? fmtD(a.submittedOn) : 'Not submitted') + '</td><td>' + daysSinceSubmission(a) + '</td><td><a class="btn sm" href="' + href + '" aria-label="View application ' + esc(a.ref) + '">View details</a></td></tr>'; }).join('') || '<tr><td colspan="7"><div class="internal-empty"><h3>' + (assigned.length ? 'No matching applications' : 'No applications yet') + '</h3><p>' + (assigned.length ? 'Try a different search or clear the status filter.' : 'Submitted applications will appear here.') + '</p></div></td></tr>') + '</tbody></table></div></div>' + (internalSeesAll() ? internalPalTable() : ''));
 }
 function internalSummary(a) {
   var storedAi = parseStoredAiSummary(a.ai && (typeof a.ai.summary === 'string' && a.ai.summary.charAt(0) === '{' ? a.ai.summary : ''));
