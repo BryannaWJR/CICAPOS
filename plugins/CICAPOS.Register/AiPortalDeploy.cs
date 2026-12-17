@@ -18,6 +18,9 @@ static class AiPortalDeploy
     public static void Run(ServiceClient service, Guid userId, string pluginDll)
     {
         _ = userId;
+        // Validate the final serialized payload, including live bootstrap and stored metadata,
+        // before writing plugins or settings. The local formatter's estimate is not sufficient.
+        PrepareFlowPage(service, InjectNovaBootstrap(File.ReadAllText(FindFlowHtml())));
         Console.WriteLine("AI portal deploy: syncing D.Nova env + Flow page + plugin…");
 
         // 1) Plugin assembly + Custom API + env keys (NOVA_* must be in process env)
@@ -28,12 +31,9 @@ static class AiPortalDeploy
         var assemblyId = UploadAssembly(service, pluginDll, assemblyName.Name ?? "CICAPOS.Plugins", token, version);
         AiAssistSetup.Ensure(service, assemblyId, userId, (_, __, ___) => { });
 
-        // 2) Flow webpage HTML (inject runtime Nova keys for browser-direct OCR+Chat)
-        var htmlPath = FindFlowHtml();
-        var html = File.ReadAllText(htmlPath);
-        html = InjectNovaBootstrap(html);
-        UpdateFlowPage(service, html);
+        // 2) The deployment script prepares compact inline HTML before the single page upload.
         PublishLanguage(service);
+        UploadPortalLogo(service);
 
         // 2b) CIC Operation Platform web resource + sitemap cache-bust
         UploadD365Ops(service);
@@ -47,12 +47,96 @@ static class AiPortalDeploy
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Publish warning: " + ex.Message);
+            throw new InvalidOperationException("Dataverse customization publish failed; deployment may be partial.", ex);
         }
 
         Console.WriteLine("AI portal deploy done. Open /flow/ and hard-refresh (Cmd+Shift+R).");
         Console.WriteLine("Site: https://site-9m48j.powerappsportals.com/flow/");
         Console.WriteLine("D365 ops: CIC Operation Platform → Funding Applications, Ctrl+F5.");
+    }
+
+    static void UploadPortalLogo(ServiceClient service)
+    {
+        var path = Path.GetFullPath("portal/cic-portal-app---site-9m48j/web-files/citf-logo.png");
+        if (!File.Exists(path)) return;
+        var id = Guid.Parse("b521876a-acad-4fe4-8cd4-3bf0a3ef5739");
+        var query = new QueryExpression("powerpagecomponent")
+        {
+            ColumnSet = new ColumnSet("name", "content", "powerpagecomponenttype", "powerpagesiteid")
+        };
+        query.Criteria.AddCondition("powerpagesiteid", ConditionOperator.Equal, Guid.Parse(SiteId));
+        query.Criteria.AddCondition("name", ConditionOperator.In, "citf-logo.png", "citf-portal.css");
+        var rows = service.RetrieveMultiple(query).Entities;
+        var existing = rows.FirstOrDefault(r => r.GetAttributeValue<string>("name") == "citf-logo.png");
+        var template = existing ?? rows.FirstOrDefault(r => r.GetAttributeValue<string>("name") == "citf-portal.css")
+            ?? throw new InvalidOperationException("Logo upload requires the existing site's citf-portal.css component.");
+        var node = JsonNode.Parse(template.GetAttributeValue<string>("content") ?? "{}")!.AsObject();
+        foreach (var key in node.Select(p => p.Key).ToList())
+        {
+            var value = node[key]?.ToString() ?? "";
+            if (value.Length > 500) { node.Remove(key); continue; }
+            if (value.Contains("citf-portal.css", StringComparison.OrdinalIgnoreCase))
+                node[key] = value.Replace("citf-portal.css", "citf-logo.png", StringComparison.OrdinalIgnoreCase);
+        }
+        node["partialurl"] = "citf-logo.png";
+        node["filename"] = "citf-logo.png";
+        node["mimetype"] = "image/png";
+        node["name"] = "citf-logo.png";
+        var row = new Entity("powerpagecomponent", existing?.Id ?? id)
+        {
+            ["name"] = "citf-logo.png",
+            ["powerpagecomponenttype"] = template.GetAttributeValue<OptionSetValue>("powerpagecomponenttype"),
+            ["powerpagesiteid"] = new EntityReference("powerpagesite", Guid.Parse(SiteId)),
+            ["content"] = node.ToJsonString()
+        };
+        if (existing == null) service.Create(row); else service.Update(row);
+        UploadAndVerifyFile(service, row.ToEntityReference(), path, "image/png");
+    }
+
+    static void UploadAndVerifyFile(ServiceClient service, EntityReference target, string path, string mime)
+    {
+        var bytes = File.ReadAllBytes(path);
+        var name = Path.GetFileName(path);
+        var upload = (InitializeFileBlocksUploadResponse)service.Execute(new InitializeFileBlocksUploadRequest
+        {
+            Target = target, FileAttributeName = "filecontent", FileName = name
+        });
+        var blocks = new List<string>();
+        const int blockSize = 4 * 1024 * 1024;
+        for (var offset = 0; offset < bytes.Length; offset += blockSize)
+        {
+            var id = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(Guid.NewGuid().ToString()));
+            blocks.Add(id);
+            service.Execute(new UploadBlockRequest
+            {
+                BlockId = id, BlockData = bytes.Skip(offset).Take(blockSize).ToArray(),
+                FileContinuationToken = upload.FileContinuationToken
+            });
+        }
+        service.Execute(new CommitFileBlocksUploadRequest
+        {
+            FileContinuationToken = upload.FileContinuationToken, FileName = name,
+            MimeType = mime, BlockList = blocks.ToArray()
+        });
+        var download = (InitializeFileBlocksDownloadResponse)service.Execute(new InitializeFileBlocksDownloadRequest
+        {
+            Target = target, FileAttributeName = "filecontent"
+        });
+        if (download.FileSizeInBytes != bytes.Length)
+            throw new InvalidOperationException(name + " upload verification failed: size mismatch.");
+        using var stored = new MemoryStream();
+        for (long offset = 0; offset < download.FileSizeInBytes; offset += blockSize)
+        {
+            var block = (DownloadBlockResponse)service.Execute(new DownloadBlockRequest
+            {
+                FileContinuationToken = download.FileContinuationToken,
+                Offset = offset, BlockLength = Math.Min(blockSize, download.FileSizeInBytes - offset)
+            });
+            stored.Write(block.Data, 0, block.Data.Length);
+        }
+        if (!stored.ToArray().SequenceEqual(bytes))
+            throw new InvalidOperationException(name + " upload verification failed: content mismatch.");
+        Console.WriteLine("Uploaded and verified " + name + " (" + bytes.Length + " bytes).");
     }
 
     static void UploadD365Ops(ServiceClient service)
@@ -139,6 +223,12 @@ static class AiPortalDeploy
 
     static string FindFlowHtml()
     {
+        var prepared = Environment.GetEnvironmentVariable("CICAPOS_FLOW_HTML");
+        if (!string.IsNullOrWhiteSpace(prepared))
+        {
+            if (!File.Exists(prepared)) throw new FileNotFoundException("Prepared Flow HTML not found.");
+            return Path.GetFullPath(prepared);
+        }
         var candidates = new[]
         {
             Path.GetFullPath("portal/cic-portal-app---site-9m48j/web-pages/flow/content-pages/Flow.en-US.webpage.copy.html"),
@@ -190,136 +280,14 @@ static class AiPortalDeploy
     {
         var htmlPath = FindFlowHtml();
         var html = InjectNovaBootstrap(File.ReadAllText(htmlPath));
-        html = TryExternalizeAppScript(service, html);
         UpdateFlowPage(service, html);
-        TryUpdateHeader(service);
-        TryUpdateHome(service);
-        TryUpdateRegister(service);
-        TryUpdateCss(service);
+        UpdateHeader(service);
+        UpdateHome(service);
+        UpdateRegister(service);
+        UpdateCss(service);
     }
 
-    /// <summary>
-    /// The Flow page is one ~900KB script. A cut-off copy fails to parse, so sign-in
-    /// never reaches the app. Serve that script as /citf-app.js and leave a short page.
-    /// If the upload does not stick, the inline script stays.
-    /// </summary>
-    static string TryExternalizeAppScript(ServiceClient service, string html)
-    {
-        const string mark = "window.__citfMark = 'start';";
-        var start = html.LastIndexOf(mark, StringComparison.Ordinal);
-        if (start < 0) return html;
-        var open = html.LastIndexOf("<script>", start, StringComparison.OrdinalIgnoreCase);
-        var close = html.IndexOf("</script>", start, StringComparison.OrdinalIgnoreCase);
-        if (open < 0 || close < 0 || close < open) return html;
-        var body = html.Substring(open + "<script>".Length, close - (open + "<script>".Length)).Trim();
-        if (body.Length < 10000 || !body.Contains("window.A", StringComparison.Ordinal))
-        {
-            Console.WriteLine("App script extract looked wrong (" + body.Length + " chars) — keep inline.");
-            return html;
-        }
-        if (!TryUploadAppScript(service, body)) return html;
-        var src = "<script src=\"/citf-app.js?v=" + body.Length + "\"></script>";
-        Console.WriteLine("Flow page will load /citf-app.js (" + body.Length + " chars) instead of an inline script.");
-        return html.Substring(0, open) + src + html.Substring(close + "</script>".Length);
-    }
-
-    static bool TryUploadAppScript(ServiceClient service, string js)
-    {
-        try
-        {
-            var q = new QueryExpression("powerpagecomponent")
-            {
-                ColumnSet = new ColumnSet("name", "content", "powerpagecomponenttype", "powerpagesiteid"),
-                TopCount = 1
-            };
-            q.Criteria.AddCondition("name", ConditionOperator.Equal, "citf-portal.css");
-            var css = service.RetrieveMultiple(q).Entities.FirstOrDefault();
-            if (css == null)
-            {
-                Console.WriteLine("citf-portal.css component not found — keep inline script.");
-                return false;
-            }
-            var type = css.GetAttributeValue<OptionSetValue>("powerpagecomponenttype")?.Value ?? 0;
-            var raw = css.GetAttributeValue<string>("content") ?? "{}";
-            Console.WriteLine("css web file type " + type + " content chars " + raw.Length);
-            JsonObject node;
-            try { node = JsonNode.Parse(raw)!.AsObject(); }
-            catch { node = new JsonObject(); }
-            foreach (var key in node.Select(p => p.Key).ToList())
-            {
-                var val = node[key]?.ToString() ?? "";
-                if (val.Length > 500) { node.Remove(key); continue; }
-                if (val.IndexOf("citf-portal.css", StringComparison.OrdinalIgnoreCase) >= 0)
-                    node[key] = val.Replace("citf-portal.css", "citf-app.js", StringComparison.OrdinalIgnoreCase);
-            }
-            node["partialurl"] = "citf-app.js";
-            node["filename"] = "citf-app.js";
-            node["mimetype"] = "application/javascript";
-            var id = Guid.Parse("a5100001-e2e1-4111-8111-6045bd5910f3");
-            Entity? existing = null;
-            try { existing = service.Retrieve("powerpagecomponent", id, new ColumnSet("name")); }
-            catch { existing = null; }
-            var entity = existing ?? new Entity("powerpagecomponent", id);
-            entity["name"] = "citf-app.js";
-            if (type != 0) entity["powerpagecomponenttype"] = new OptionSetValue(type);
-            var site = css.GetAttributeValue<EntityReference>("powerpagesiteid");
-            if (site != null) entity["powerpagesiteid"] = site;
-            entity["content"] = node.ToJsonString(new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
-            if (existing == null) service.Create(entity);
-            else service.Update(entity);
-
-            var bytes = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(js));
-            var nq = new QueryExpression("annotation")
-            {
-                ColumnSet = new ColumnSet("annotationid", "filename"),
-                TopCount = 5
-            };
-            nq.Criteria.AddCondition("objectid", ConditionOperator.Equal, id);
-            var note = service.RetrieveMultiple(nq).Entities.FirstOrDefault();
-            Guid noteId;
-            if (note == null)
-            {
-                noteId = service.Create(new Entity("annotation")
-                {
-                    ["objectid"] = new EntityReference("powerpagecomponent", id),
-                    ["subject"] = "citf-app.js",
-                    ["filename"] = "citf-app.js",
-                    ["mimetype"] = "text/javascript",
-                    ["isdocument"] = true,
-                    ["documentbody"] = bytes
-                });
-                Console.WriteLine("Created citf-app.js annotation " + noteId);
-            }
-            else
-            {
-                noteId = note.Id;
-                service.Update(new Entity("annotation", noteId)
-                {
-                    ["documentbody"] = bytes,
-                    ["filename"] = "citf-app.js",
-                    ["mimetype"] = "text/javascript",
-                    ["isdocument"] = true
-                });
-                Console.WriteLine("Updated citf-app.js annotation " + noteId);
-            }
-            var back = service.Retrieve("annotation", noteId, new ColumnSet("documentbody", "filename"));
-            var stored = back.GetAttributeValue<string>("documentbody") ?? "";
-            if (stored.Length < bytes.Length - 8)
-            {
-                Console.WriteLine("citf-app.js read-back was short (" + stored.Length + " vs " + bytes.Length + ") — keep inline script.");
-                return false;
-            }
-            Console.WriteLine("citf-app.js stored (" + js.Length + " chars).");
-            return true;
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine("citf-app.js upload skipped: " + ex.Message);
-            return false;
-        }
-    }
-
-    static void TryUpdateHeader(ServiceClient service)
+    static void UpdateHeader(ServiceClient service)
     {
         var headerPath = new[]
         {
@@ -330,25 +298,15 @@ static class AiPortalDeploy
         var source = File.ReadAllText(headerPath);
         try
         {
-            var id = Guid.Parse("8dfd6458-7b97-472a-bf62-6be999edbc06");
-            service.Update(new Entity("adx_webtemplate", id) { ["adx_source"] = source });
-            Console.WriteLine("Updated Header web template (adx_webtemplate).");
-            return;
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine("Header adx_webtemplate skip: " + ex.Message);
-        }
-        try
-        {
             var q = new QueryExpression("powerpagecomponent")
             {
                 ColumnSet = new ColumnSet("content", "name"),
                 TopCount = 5
             };
             q.Criteria.AddCondition("name", ConditionOperator.Equal, "Header");
+            q.Criteria.AddCondition("powerpagesiteid", ConditionOperator.Equal, Guid.Parse(SiteId));
             var row = service.RetrieveMultiple(q).Entities.FirstOrDefault();
-            if (row == null) return;
+            if (row == null) throw new InvalidOperationException("Site Header component not found.");
             var raw = row.GetAttributeValue<string>("content") ?? "{}";
             JsonObject node;
             try { node = JsonNode.Parse(raw)!.AsObject(); }
@@ -362,11 +320,11 @@ static class AiPortalDeploy
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Header update skipped: " + ex.Message);
+            throw new InvalidOperationException("Header update failed; deployment may be partial.", ex);
         }
     }
 
-    static void TryUpdateHome(ServiceClient service)
+    static void UpdateHome(ServiceClient service)
     {
         var homePath = new[]
         {
@@ -392,11 +350,11 @@ static class AiPortalDeploy
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Home page update skipped: " + ex.Message);
+            throw new InvalidOperationException("Home page update failed; deployment may be partial.", ex);
         }
     }
 
-    static void TryUpdateRegister(ServiceClient service)
+    static void UpdateRegister(ServiceClient service)
     {
         var path = new[]
         {
@@ -422,51 +380,29 @@ static class AiPortalDeploy
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Register page update skipped: " + ex.Message);
+            throw new InvalidOperationException("Register page update failed; deployment may be partial.", ex);
         }
     }
 
-    static void TryUpdateCss(ServiceClient service)
+    static void UpdateCss(ServiceClient service)
     {
-        var path = new[]
-        {
-            Path.GetFullPath("portal/cic-portal-app---site-9m48j/web-files/citf-portal.css"),
-            Path.GetFullPath("../portal/cic-portal-app---site-9m48j/web-files/citf-portal.css")
-        }.FirstOrDefault(File.Exists);
-        if (path == null) return;
-        var css = File.ReadAllText(path);
-        try
-        {
-            var q = new QueryExpression("annotation")
-            {
-                ColumnSet = new ColumnSet("annotationid", "filename"),
-                TopCount = 5
-            };
-            q.Criteria.AddCondition("objectid", ConditionOperator.Equal, Guid.Parse("a5100001-e2e1-4111-8111-6045bd591090"));
-            q.Criteria.AddCondition("isdocument", ConditionOperator.Equal, true);
-            var notes = service.RetrieveMultiple(q).Entities;
-            var note = notes.FirstOrDefault(n => string.Equals(n.GetAttributeValue<string>("filename"), "citf-portal.css", StringComparison.OrdinalIgnoreCase))
-                ?? notes.FirstOrDefault();
-            if (note == null)
-            {
-                Console.WriteLine("CSS annotation not found.");
-                return;
-            }
-            service.Update(new Entity("annotation", note.Id)
-            {
-                ["documentbody"] = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(css)),
-                ["mimetype"] = "text/css",
-                ["filename"] = "citf-portal.css"
-            });
-            Console.WriteLine("Updated citf-portal.css (" + css.Length + " chars).");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine("CSS update skipped: " + ex.Message);
-        }
+        var path = Path.GetFullPath("portal/cic-portal-app---site-9m48j/web-files/citf-portal.css");
+        if (!File.Exists(path)) return;
+        var query = new QueryExpression("powerpagecomponent") { ColumnSet = new ColumnSet("name") };
+        query.Criteria.AddCondition("powerpagesiteid", ConditionOperator.Equal, Guid.Parse(SiteId));
+        query.Criteria.AddCondition("name", ConditionOperator.Equal, "citf-portal.css");
+        var row = service.RetrieveMultiple(query).Entities.SingleOrDefault()
+            ?? throw new InvalidOperationException("Site CSS component not found.");
+        UploadAndVerifyFile(service, row.ToEntityReference(), path, "text/css");
     }
 
     static void UpdateFlowPage(ServiceClient service, string html)
+    {
+        service.Update(PrepareFlowPage(service, html));
+        Console.WriteLine("Updated Flow webpage copy (" + html.Length + " chars HTML).");
+    }
+
+    static Entity PrepareFlowPage(ServiceClient service, string html)
     {
         var id = Guid.Parse(FlowCopyId);
         var page = service.Retrieve("powerpagecomponent", id, new ColumnSet("content", "name"));
@@ -481,11 +417,13 @@ static class AiPortalDeploy
         if (node["powerpagesiteid"] == null)
             node["powerpagesiteid"] = SiteId;
 
-        service.Update(new Entity("powerpagecomponent", id)
+        var content = node.ToJsonString(new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+        if (content.Length > 1_048_576)
+            throw new InvalidOperationException("Flow content exceeds Dataverse's 1 MB limit. Run ./deploy.sh to prepare compact inline HTML.");
+        return new Entity("powerpagecomponent", id)
         {
-            ["content"] = node.ToJsonString(new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping })
-        });
-        Console.WriteLine("Updated Flow webpage copy (" + html.Length + " chars HTML).");
+            ["content"] = content
+        };
     }
 
     static Guid UploadAssembly(ServiceClient service, string path, string name, string token, string version)

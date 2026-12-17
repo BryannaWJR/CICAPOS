@@ -1,0 +1,5 @@
+# Deployment credentials, auth cache, and local SDK
+.env.local
+.env.*.local
+.local/
+__pycache__/

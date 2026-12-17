@@ -101,35 +101,52 @@ Persona cheat sheet page (if published): `/demo/`.
 
 ---
 
-## Publish (required to go live)
+## Deploy to the existing environment
 
-**Git push does not update the portal.** Deploy from the repo root:
+**Git push does not update the portal.** Configure `.env.local` in the repository root:
 
-```bash
-# If you changed C# plugins:
-~/.dotnet/dotnet build plugins/CICAPOS.Plugins -c Release
-
-# Optional live AI keys (otherwise page deploys without browser keys)
-export NOVA_API_KEY='ak-…'
-export NOVA_OCR_API_KEY='sk-…'
-
-~/.dotnet/dotnet run --project plugins/CICAPOS.Register --configuration Release -- --ai-deploy
+```dotenv
+NOVA_API_KEY='your Chat key'
+NOVA_OCR_API_KEY='your OCR key'
+CICAPOS_USERNAME='your Microsoft work account'
 ```
 
-Success log: `AI portal deploy done`. Then open `/flow/` and **Cmd+Shift+R**.
+If the file does not exist, run `./deploy.sh` once to create it from `.env.deploy.example`, then fill in the values. The file is ignored by Git and restricted to the current user.
 
-`--ai-deploy` uploads: plugin assembly, Custom API + table permissions, Flow / Header / Home / Register HTML, `cicapos_d365ops.html`, then `PublishAllXml`.
-
-Auth: OAuth cache `/tmp/cicapossync/dvcache.bin` (`LoginPrompt=Never`). Org: `https://org1f690222.crm5.dynamics.com`.
-
-Other flags (uncommon): no args = plugin steps only; `--portal` first-time portal; `--lang`; `--committee-mail`; `--ai-diag` / `--ai-perm`.
-
----
-
-## Tests
+Deploy with one command:
 
 ```bash
-~/.dotnet/dotnet test plugins/CICAPOS.Plugins.Tests -c Release
+./deploy.sh
+```
+
+The script detects or installs .NET 8, runs the tests, prepares compact inline JavaScript without changing source files, builds the plugins and deployment tool, signs in using a Microsoft device code, and publishes the changes. Follow the terminal instructions to complete sign-in and MFA on the first run or when the cached session expires. Use a Microsoft work account with deployment permissions in the target environment, not an in-app demo account. Authentication is cached under `.local/auth/`.
+
+Requirements: macOS/Linux, Python 3, Node.js with npm, Git, and network access. curl is required for HTTPS preflight and automatic SDK installation. The JavaScript formatter is installed automatically under `.local/deploy-tools/`.
+
+Target: `https://org1f690222.crm5.dynamics.com`. The deployer updates the existing site; it does not provision a new environment or import every solution/table/YAML file.
+
+Before cloud writes, the deployer checks Dataverse HTTPS connectivity and validates the final Flow payload against the 1 MB field limit. If the normal route fails, it resolves the public Dataverse address over HTTPS and verifies a temporary, process-local route through your HTTP/HTTPS proxy (or a direct connection). TLS certificate validation remains enabled; system DNS and proxy settings are unchanged. If neither route works, it stops before deployment. Cloud writes are never automatically replayed.
+
+Published content includes the plugin assembly, AI Custom API and related permissions, Flow / Header / Home / Register HTML, portal CSS, the logo when present, and `cicapos_d365ops.html`, followed by Dataverse customization publishing. Local uncommitted changes are included. A failed deployment may leave partial updates; check the logs before retrying.
+
+Unit tests run without live AI credentials. CSS and logo files use the enhanced Power Pages file column and are downloaded again to verify their contents. Concurrent runs are rejected, and interrupted authentication cache writes cannot truncate the previous cache.
+
+The current AI integration stores the keys in Dataverse and also injects them into the portal HTML, where browser users can read them. Do not commit credentials or authentication caches.
+
+After deployment, open `/flow/` and **Cmd+Shift+R** to refresh. Verify the updated pages, logo, application submission, officer queue, and AI features.
+
+## Local checks
+
+Run all deployment checks without signing in or changing the cloud environment:
+
+```bash
+./deploy.sh --check
+```
+
+To check only network connectivity and the automatic fallback, without signing in or publishing:
+
+```bash
+./deploy.sh --network-check
 ```
 
 ---
@@ -137,8 +154,8 @@ Other flags (uncommon): no args = plugin steps only; `--portal` first-time porta
 ## Caveats
 
 - **Always hard-refresh** after deploy. If copy still looks old, you are on cache.
-- **SSL / `Authority` / exit 134** on Register: retry; empty token cache cannot prompt. Do not assume the site updated.
-- **NOVA keys:** without `NOVA_*` in the shell, deploy warns and browser live OCR/Chat may be missing. Custom API can still run if keys are already in Dataverse env `cicapos_AiAssistConfig`. Force local rules: `?ai=demo`.
+- **Authentication failures:** check the Microsoft tenant/app permissions and complete the device-code sign-in and MFA. A failed command does not confirm a successful deployment.
+- **NOVA keys:** the deployment script requires both keys by default. Use `?ai=demo` for local AI demo behavior.
 - **Demo data** lives in `localStorage` key `cic-apos-proto-v3`. Use in-app **Reset demo data** if accounts/apps look wrong. Submitted cases may also come from Dataverse.
 - **Power Pages private site:** testers need an invite / Microsoft login to *see* the site, then use demo emails inside the SPA.
 - **Do not treat `.example.com` accounts as real CIC/Okta users.**

@@ -37,17 +37,32 @@ if (!args.Contains("--lang") || File.Exists(dll))
 }
 
 Console.WriteLine("Connecting...");
-var accessToken = Environment.GetEnvironmentVariable("CICAPOS_ACCESS_TOKEN");
-var connection = string.IsNullOrWhiteSpace(accessToken)
-    ? $"AuthType=OAuth;Url={Url};SkipDiscovery=true;Authority=https://login.microsoftonline.com/common;AppId=51f81489-12ee-4a9e-aaae-a2591f45987d;RedirectUri=http://localhost;LoginPrompt=Never;TokenCacheStorePath=/tmp/cicapossync/dvcache.bin;RequireNewInstance=true"
-    : $"AuthType=OAuth;Url={Url};SkipDiscovery=true;AccessToken={accessToken};LoginPrompt=Never;RequireNewInstance=true";
-using var service = new ServiceClient(connection);
+ServiceClient service;
+try
+{
+    service = await CICAPOS.Register.DeployAuthentication.ConnectAsync(new Uri(Url));
+}
+catch (Exception ex)
+{
+    Console.Error.WriteLine("Authentication failed before deployment: " + ex.Message);
+    return 1;
+}
+using var serviceLifetime = service;
 if (!service.IsReady)
 {
     Console.Error.WriteLine(service.LastError);
     return 1;
 }
-var userId = ((WhoAmIResponse)service.Execute(new WhoAmIRequest())).UserId;
+Guid userId;
+try
+{
+    userId = ((WhoAmIResponse)service.Execute(new WhoAmIRequest())).UserId;
+}
+catch (Exception ex)
+{
+    Console.Error.WriteLine("Dataverse connection failed before deployment: " + ex.Message);
+    return 1;
+}
 Console.WriteLine("Connected as " + userId);
 if (args.Contains("--portal"))
 {
