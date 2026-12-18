@@ -571,19 +571,7 @@ input::-webkit-search-cancel-button,.modal input::-webkit-search-cancel-button{d
 #app .f>label.chk{font-weight:400!important;}
 #app .side>.card .btn.sm{width:100%!important;height:auto!important;white-space:normal!important;justify-content:flex-start;}
 #app .card.body .row>.btn,#app .card.body .row>button.btn{width:auto!important;flex:0 0 auto!important;}
-#app .pal-wizard .btn,#app .pal-page .btn,#app .pal-wizard a.btn,#app .pal-wizard button.btn,
-body.citf-flow #app .pal-wizard .btn,body.citf-flow #app .pal-page .btn,body.citf-flow #app .pal-wizard a.btn,body.citf-flow #app .pal-wizard button.btn,
-#app .pal-wizard .row>.btn,#app .pal-wizard .row>a.btn,#app .pal-wizard .row>button.btn,
-body.citf-flow #app .pal-wizard .row>.btn,body.citf-flow #app .pal-wizard .row>a.btn,body.citf-flow #app .pal-wizard .row>button.btn{
-  height:auto!important;min-height:40px!important;padding:10px 18px!important;line-height:1.2!important;box-sizing:border-box!important;border-radius:6px!important;white-space:nowrap!important;
-}
-#app .pal-wizard .btn.sm,#app .pal-page .btn.sm,body.citf-flow #app .pal-wizard .btn.sm{
-  min-height:36px!important;padding:8px 14px!important;font-size:13px!important;
-}
-#app .pal-wizard .process-actions .btn,#app .pal-wizard .ux-savebar .btn,#app .pal-wizard .ux-section-end .btn,#app .pal-wizard .aifill .btn.pri,
-body.citf-flow #app .pal-wizard .process-actions .btn,body.citf-flow #app .pal-wizard .ux-savebar .btn,body.citf-flow #app .pal-wizard .ux-section-end .btn{
-  min-height:44px!important;padding:10px 20px!important;
-}
+
 #app .pal-wizard .pal-item-card .btn,#app .pal-wizard .pal-item-footer .btn{min-height:40px!important;padding:8px 16px!important}
 .mailbox{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
 .mailbox-toolbar{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -1064,8 +1052,8 @@ body:has(.pal-surface) #modalRoot .modal :is(h2,h3,small,b,label) { font-family:
 body:has(.pal-surface) #modalRoot .modal .acts { justify-content:flex-start }
 body:has(.pal-surface) #modalRoot .pal-document-list { display:flex;flex-direction:column;gap:14px;min-width:0 }
 body:has(.pal-surface) #modalRoot .pal-document-list h2 { margin:0;padding-right:30px;font-size:17px }
-body:has(.pal-surface) #modalRoot .ux-doc-list { display:grid;gap:10px }
-body:has(.pal-surface) #modalRoot .ux-doc-row { display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px;border:1px solid #dce5e7;border-radius:8px }
+body:has(.pal-surface) #modalRoot .ux-doc-list { display:flex;flex-direction:column;gap:12px }
+body:has(.pal-surface) #modalRoot .ux-doc-row { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border:0;border-bottom:1px solid #e0e6e9;border-radius:0 }
 body:has(.pal-surface) #modalRoot .ux-doc-row > span { min-width:0;overflow-wrap:anywhere }
 
 body.citf-flow #app .pal-surface .btn { height:40px!important;min-height:40px!important;padding:0 18px!important;font-size:14px!important;line-height:1.45!important }
@@ -1090,6 +1078,174 @@ body.citf-flow #app .pal-surface .fix-btn.btn { height:auto!important;min-height
   #app .pal-surface .pal-item-card .item-footer { flex-direction:column;align-items:flex-start }
   #app .pal-surface .pal-item-card .item-footer > .row { align-self:stretch }
 }
+
+/* PAL application reference presentation, isolated from portal host styles. */
+#app .pal-surface .funding-wizard.pal-wizard{align-items:start}
+#app .pal-surface .pal-item-top{position:sticky;top:120px;z-index:6;display:flex;flex-direction:column;gap:10px;margin:0 0 14px;background:#F4F5F7;padding-bottom:6px}
+#app .pal-surface .pal-item-top .pal-product-status{position:static;margin:0}
+#app .pal-surface .pal-section-progress{background:#fff;border:1px solid #c5ddd6;border-radius:10px;padding:12px 14px 10px}
+#app .pal-surface .pal-progress-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+#app .pal-surface .pal-progress-head b{color:var(--cic-deep);font-size:14px}
+#app .pal-surface .pal-progress-head span{color:#007971;font-weight:700;font-size:14px}
+#app .pal-surface .pal-progress-track{height:6px;border-radius:99px;background:#e3eeeb;margin:8px 0 10px;overflow:hidden}
+#app .pal-surface .pal-progress-track i{display:block;height:100%;background:#007971}
+#app .pal-surface .pal-section-progress .pal-status{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;overflow:visible;padding:0}
+#app .pal-surface .pal-section-progress .pal-status-step{flex:none;min-width:0;align-items:center;justify-content:center;padding:6px 0;text-align:center}
+#app .pal-surface .pal-section-progress .pal-status-step b,#app .pal-surface .pal-section-progress .pal-status-step small{display:none}
+#app .pal-surface .pal-section-progress .pal-status-step span{width:30px;height:30px;margin:0 auto;font-size:13px;box-sizing:border-box;border:2px solid transparent}
+#app .pal-surface .pal-section-progress .pal-status-step.done span{background:#007971;color:#fff;border-color:#007971}
+#app .pal-surface .pal-section-progress .pal-status-step.todo span{background:#fff;color:#92400E;border-color:#D97706}
+#app .pal-surface .pal-section-progress .pal-status-step.on{background:transparent;border-color:transparent;box-shadow:none}
+#app .pal-surface .pal-section-progress .pal-status-step.on span{box-shadow:0 0 0 3px #9ccbbf}
+#app .pal-surface .pal-progress-legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0 0;padding:0;list-style:none;font-size:12px;color:var(--muted)}
+#app .pal-surface .pal-progress-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-sizing:border-box}
+#app .pal-surface .pal-progress-legend .done{background:#007971}
+#app .pal-surface .pal-progress-legend .todo{background:#fff;border:2px solid #D97706}
+#app .pal-surface .pal-progress-legend .here{background:#fff;box-shadow:0 0 0 2px #007971}
+#app .pal-surface .pal-product-status{background:#fff;border:1px solid #c5ddd6;border-radius:10px;padding:12px 16px 14px;margin:0 0 14px;box-shadow:0 2px 8px #08566912}
+#app .pal-surface .pal-product-status .eyebrow{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--cic-emerald);margin-bottom:8px}
+#app .pal-surface .pal-product-status dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 16px;margin:0}
+#app .pal-surface .pal-product-status dt{margin:0 0 2px;font-size:12px;color:var(--muted)}
+#app .pal-surface .pal-product-status dd{margin:0;font-size:14px;font-weight:600;color:var(--cic-deep);line-height:1.35}
+#app .pal-surface .pal-product-status dd.is-empty{color:var(--muted);font-weight:500}
+@media(max-width:800px){#app .pal-surface .pal-product-status{position:static}
+#app .pal-surface .pal-product-status dl{grid-template-columns:1fr 1fr}
+}
+#app .pal-surface .pal-status{display:flex;gap:8px;overflow:auto;padding:2px 0 14px}
+#app .pal-surface .pal-status-step{flex:1 0 108px;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px;cursor:pointer;font:inherit;min-width:0}
+#app .pal-surface .pal-status-step span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#e7efee;color:var(--cic-deep);font-size:12px;font-weight:700}
+#app .pal-surface .pal-status-step b{font-size:11px;color:var(--cic-deep);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:2.5em}
+#app .pal-surface .pal-status-step small{color:var(--muted);font-size:11px}
+#app .pal-surface .pal-status-step.on{border-color:var(--cic-emerald);background:#f3faf8}
+#app .pal-surface .pal-status-step.on span,#app .pal-surface .pal-status-step.done span{background:var(--cic-emerald);color:#fff}
+#app .pal-surface .pal-upload-gate{min-height:min(520px,68vh);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:48px 32px;border:2px dashed #7eb0a6;background:#f3faf8;border-radius:12px}
+#app .pal-surface .pal-upload-gate h2{margin:0;color:var(--cic-deep)}
+#app .pal-surface .pal-upload-gate p{margin:0;max-width:560px;line-height:1.6}
+#app .pal-surface .pal-manual-line{font-size:14px;color:var(--muted)}
+#app .pal-surface .pal-file{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:min(100%,480px);min-height:132px;padding:22px 18px;border:1px solid #9ccbbf;border-radius:10px;background:#fff;cursor:pointer}
+#app .pal-surface .pal-file:hover{border-color:var(--cic-emerald)}
+#app .pal-surface .pal-file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+#app .pal-surface .pal-file b{color:var(--cic-deep);font-size:16px}
+#app .pal-surface .pal-file small{color:var(--muted);line-height:1.45;max-width:380px}
+#app .pal-surface .pal-extract{width:min(100%,680px);text-align:left;background:#fff;border:1px solid #c7dfd9;border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+#app .pal-surface .pal-extract h3{margin:0;color:var(--cic-deep);font-size:16px}
+#app .pal-surface .pal-extract .kv{margin:0}
+#app .pal-surface .pal-readout{width:100%;margin:0;display:grid;gap:8px}
+#app .pal-surface .pal-readout div{display:grid;grid-template-columns:minmax(140px,190px) minmax(0,1fr);gap:8px 12px;align-items:baseline}
+#app .pal-surface .pal-readout dt{margin:0;color:var(--muted);font-size:13px}
+#app .pal-surface .pal-readout dd{margin:0;color:var(--cic-deep);font-weight:600}
+@media(max-width:640px){#app .pal-surface .pal-upload-gate{padding:28px 16px;min-height:420px}
+#app .pal-surface .pal-readout div{grid-template-columns:1fr;gap:2px}
+}
+#app .pal-surface .text-link{background:none;border:0;padding:0;color:var(--cic-emerald);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+
+#app .pal-surface .pal-page .card {border-radius:4px;padding:20px;gap:16px}
+#app .pal-surface .pal-page-header {line-height:1.45;margin:0 0 18px}
+#app .pal-surface .palcat {display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;padding:20px;min-height:112px;border:2px solid #9AA5B1;border-radius:10px;background:#FAFBFC;color:var(--muted);font-size:14px;font-weight:400}
+#app .pal-surface .palcat.has,#app .pal-surface .palcat:has(input:checked) {border-color:var(--cic-emerald);background:#F1F8F6;color:var(--ink)}
+#app .pal-surface .palcat > span {display:block;line-height:1.45;width:100%}
+#app .pal-surface .palcat small {display:block;margin:0 0 0 26px;font-size:smaller;line-height:1.45}
+#app .pal-surface .palcat input[type=radio] {appearance:auto;width:auto!important;height:auto!important;min-height:0;padding:0;margin:3px 3px 0 5px;vertical-align:baseline;box-shadow:none}
+#app .pal-surface .pal-page .pal-category-choices {gap:12px}
+#app .pal-surface .pal-page .process-actions {margin-top:0;gap:12px!important}
+#app .pal-surface .pal-file {font:inherit;box-sizing:border-box}
+#app .pal-surface .pal-page .portal-section-title {font-size:20px;font-weight:600}
+#app .pal-surface .pal-item-top {top:120px}
+#app .pal-surface .pal-product-status dd {overflow-wrap:anywhere}
+#app .pal-surface .pal-page .pal-product-status .eyebrow {font-size:11px}
+#app .pal-surface .pal-page .pal-progress-legend {font-size:12px}
+#app .pal-surface .pal-page .palsec {padding:20px!important}
+#app .pal-surface .pal-page .palsec .grid.g3 {grid-template-columns:repeat(2,minmax(0,1fr))}
+#app .pal-surface .pal-section-nav small {display:block}
+#app .pal-surface #pal-app-status {margin:0}
+@media(max-width:900px){#app .pal-surface .pal-page .palsec .grid.g3{grid-template-columns:1fr}}
+@media(max-width:600px){#app .pal-surface .palcat{padding:16px}#app .pal-surface .pal-item-top{position:static}}
+
+/* PAL control geometry follows the reference, including small document actions. */
+body.citf-flow #app .pal-surface .palcat {border:2px solid #9AA5B1!important;background:#FAFBFC!important}
+body.citf-flow #app .pal-surface .palcat:has(input:checked) {border-color:var(--cic-emerald)!important;background:#F1F8F6!important}
+body.citf-flow #app .pal-surface input:is([type=radio],[type=checkbox]) {width:13px!important;height:13px!important;min-width:13px!important;max-width:13px!important;min-height:13px!important;flex:0 0 13px!important;margin:3px 3px 0 5px!important;background:transparent!important}
+body.citf-flow #app .pal-surface .btn {border-radius:4px!important;line-height:1.45!important}
+body.citf-flow #app .pal-surface .btn.sm {height:32px!important;min-height:32px!important;padding:0 12px!important}
+#app .pal-surface .pal-page .portal-section:has(>.palsec) > .portal-section-title {font-size:17px;font-weight:700}
+#app .pal-surface .pal-page .palsec > .hint {font-size:14px;color:var(--ink);line-height:1.45}
+#app .pal-surface .pal-product-status dt {font-weight:400}
+#app .pal-surface input::placeholder,#app .pal-surface textarea::placeholder {color:#8A9299!important;opacity:1;font-weight:400}
+#app .pal-surface input:focus::placeholder,#app .pal-surface textarea:focus::placeholder {color:transparent!important}
+
+body.citf-flow #app .pal-surface .pal-request-actions .btn.icon-action {width:36px!important;height:36px!important;min-height:36px!important;min-width:36px!important;padding:0!important}
+#app .pal-surface .pal-request-actions {display:flex;flex-wrap:wrap;min-width:130px;gap:8px}
+
+body.citf-flow #app .pal-surface .btn.pal-new-application {height:60px!important;border-radius:10px!important;gap:12px}
+#app .pal-surface.vendor-account .card {border-radius:4px}
+#app .vendor-account .card > .hint,#app .vendor-account .card > .row > .hint {font-size:14px;color:var(--ink)}
+body:has(.pal-surface) #modalRoot .modal h2 {font-size:17px;margin:0}
+body:has(.pal-surface) #modalRoot .modal {padding:24px}
+body:has(.pal-surface) #modalRoot .modal .btn {height:40px;min-height:40px;padding:0 18px;border-radius:4px;line-height:1.45;font-weight:600}
+body:has(.pal-surface) #modalRoot .modal .btn.sm {height:32px;min-height:32px;padding:0 12px;font-size:13px}
+
+/* Match reference geometry even when the portal host overrides row buttons. */
+body.citf-flow #app .pal-surface .row > :is(button,a).btn {height:40px!important;min-height:auto!important;padding:0 18px!important;line-height:1.45!important;white-space:nowrap!important}
+body.citf-flow #app .pal-surface .row > :is(button,a).btn.sm {height:32px!important;padding:0 12px!important;font-size:13px!important}
+#app .pal-surface > a:not(.btn) {text-decoration:underline}
+#app .pal-surface .pal-file small {font-size:smaller;line-height:1.45}
+
+#app .pal-surface .pal-page > .row {justify-content:flex-start}
+
+#app .pal-surface .pal-page .card {box-shadow:none;position:static;top:auto}
+#app .pal-surface .portal-section-title {line-height:1.3}
+#app .pal-surface .pal-page .portal-section:has(>.palsec) > .portal-section-title {font-size:15px;line-height:1.3}
+#app .pal-surface .palcat > span {width:auto}
+body.citf-flow #app .pal-surface input:is([type=radio],[type=checkbox]) {min-height:0!important}
+#app .pal-surface .pal-item-intro {margin:5px 0 0;color:var(--muted)}
+#app .pal-surface .pal-item-card .item-summary p {font-size:13px;line-height:1.45}
+body.citf-flow #app .pal-surface .chk {gap:8px!important;justify-content:normal!important}
+#app .pal-surface .kv > span:nth-child(odd) {color:var(--d-muted)}
+#app .pal-surface .ux-section-end > .hint,#app .pal-surface .ux-save-status {font-size:14px;line-height:1.45;color:var(--ink)}
+#app .pal-surface .pal-page .ux-savebar {padding:14px;border:1px solid #C8D9DA;border-radius:9px;background:#fff}
+#app .pal-surface .ux-savebar > .ux-save-status {margin:0!important;flex-basis:100%;order:2}
+body.citf-flow #app .pal-surface .btn {min-height:auto!important}
+body.citf-flow #app .pal-surface .btn.sm {min-height:0!important}
+#app .pal-surface .pal-readout dt {font-weight:400}
+
+#app .pal-surface .card {border-radius:4px;box-shadow:none;position:static;top:auto}
+#app .pal-surface code {font-family:monospace;font-size:1em;color:inherit;line-height:inherit;background:none;padding:0}
+#app .pal-surface .card > p.hint {font-size:14px;line-height:1.45;color:var(--ink);margin:1em 0}
+#app .pal-surface .pal-case-note {font-size:14px;line-height:1.45;color:var(--ink);margin:0!important}
+#app .pal-surface .audit-log td {font-size:13px;line-height:1.45}
+#app .pal-surface .audit-log td:first-child {white-space:nowrap}
+#app .pal-surface .pal-page form.card > .hint {font-size:14px;line-height:1.45;color:var(--ink)}
+#app .pal-surface .tbl td a.btn {font-weight:600;text-decoration:none}
+body.citf-flow #app .pal-surface .pal-request-actions .btn.icon-action {min-height:auto!important}
+body.citf-flow #app .pal-surface .row > button.btn.pal-new-application {padding:17px 27px!important;min-height:60px!important}
+#app .pal-surface .kpi small {font-size:smaller;line-height:1.45}
+#app:has(.pal-surface,.messages-workspace) .citf-bar :is(.nav-link,.nav-ico) {white-space:nowrap}
+#app:has(.messages-workspace) .citf-bar .nav-ico.on {font-weight:600;border:0}
+body:has(.pal-surface) #modalRoot .modal-x {display:none}
+body:has(.pal-surface) #modalRoot .modal h2 {padding:0!important;margin:0!important}
+#app .pal-surface .card .row > .hint {font-size:14px;line-height:1.45;color:var(--ink)}
+#app .p-main:has(.messages-workspace) {max-width:1150px}
+
+/* Materials dialog uses the reference preview composition, with live extraction. */
+#modalRoot .modal:has(.pal-materials-title) .prefill-upload {padding:20px;gap:12px}
+#modalRoot .modal:has(.pal-materials-title) .prefill-upload label {font-weight:400;margin:0}
+#modalRoot .modal:has(.pal-materials-title) .prefill-upload p {margin:0}
+#modalRoot .modal:has(.pal-materials-title) .ux-preview h3 {margin:0;font-size:15px;line-height:1.45;font-weight:700;color:var(--ink)}
+#modalRoot .modal:has(.pal-materials-title) small {font-size:smaller;line-height:1.45}
+#modalRoot .modal:has(.pal-materials-title) .chk {display:flex;align-items:flex-start;gap:8px;font-weight:400;line-height:1.45}
+#modalRoot .modal:has(.pal-materials-title) .chk input {width:13px;height:13px;min-height:0;margin:3px 3px 3px 4px;flex:none}
+#modalRoot .modal:has(.pal-materials-title) {position:static!important;top:auto!important;margin:0!important;min-height:auto!important}
+#modalRoot .modal:has(.pal-materials-title) p {font-family:inherit!important;color:var(--ink)!important;margin:14px 0;line-height:1.45}
+#modalRoot .modal:has(.pal-materials-title) .prefill-upload p {margin:0}
+#modalRoot .modal:has(.pal-materials-title) input[type=file] {height:26px;background:transparent}
+#modalRoot .modal:has(.pal-materials-title) .chk {align-items:center}
+#modalRoot .modal:has(.pal-materials-title) .chk input {background:transparent;min-height:auto}
+#modalRoot .modal:has(.pal-materials-title) .acts .btn {min-height:auto}
+#modalRoot .modal:has(.pal-materials-title) .btn:disabled {border:1px solid #CBD2D9}
+@media(max-width:850px) { #modalRoot .modal:has(.pal-materials-title) .ux-preview {grid-template-columns:1fr} }
+
+#modalRoot .modal:has(.pal-materials-title) .pal-materials-title {outline:0!important}
+#modalRoot .modal:has(.pal-materials-title) .btn:disabled {opacity:1;cursor:not-allowed}
 </style>
 <div id="app">
 <header class="p-head citf-bar"><div class="in"><a class="citf-brand" href="#/p/home"><span class="citf-mark" aria-hidden="true">CITF</span><span class="citf-word"><b>CITF</b><small>Construction Innovation and Technology Fund</small></span></a><nav class="p-nav citf-nav" aria-label="Main"><a class="nav-link on" href="#/p/home">Sign in</a><a class="nav-link" href="#/p/register">Register company</a></nav></div></header>
@@ -3895,7 +4051,7 @@ function pHeader(on) {
     : [a('#/p/home', T('signin'), 'home'), a('#/p/register', T('reg'), 'reg')];
   return `<header class="p-head"><div class="in"><div class="logo"><div><b>CITF portal</b><small>Funding applications &amp; Pre-approved List</small></div></div><nav class="p-nav" aria-label="Main">${links.join('')}</nav></div></header>`;
 }
-const pPage = (on, body, narrow) => pHeader(on) + `<main class="p-main${on === 'pal' ? ' pal-surface' : ''} ${narrow ? 'narrow' : ''}">${body}</main>` + buddy();
+const pPage = (on, body, narrow) => pHeader(on) + `<main class="p-main${on === 'pal' ? ' pal-surface' : on === 'co' && me()?.kind === 'vendor' ? ' pal-surface vendor-account' : ''} ${narrow ? 'narrow' : ''}">${body}</main>` + buddy();
 const needLogin = () => { if (!me()) { go('#/p/home'); return true; } return false; };
 
 function vHome() {
@@ -4936,7 +5092,7 @@ const IC = {
 };
 const ico = (k, s) => `<svg width="${s || 16}" height="${s || 16}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k] || ''}</svg>`;
 { const C4_PAL_ROWS = palRequestRows;
-  palRequestRows = function (reqs) { return C4_PAL_ROWS(reqs).replace(/<(a|button)([^>]*class="btn sm[^>]*?)>(Continue|View|Withdraw|Acknowledgement)<\/(?:a|button)>/g, (all, tag, attrs, label) => { const icons = {Continue:'edit', View:'eye', Withdraw:'x', Acknowledgement:'doc'}; return `<${tag}${attrs.replace(/class="([^"]+)"/, 'class="$1 icon-action"')} title="${label}" data-tooltip="${label}" aria-label="${label}">${ico(icons[label])}</${tag}>`; }); }; }
+  palRequestRows = function (reqs) { return C4_PAL_ROWS(reqs).replace(/<(a|button)([^>]*class="btn sm[^>]*?)>(Continue|View|Open case|Correspondence|Withdraw|Acknowledgement)<\/(?:a|button)>/g, (all, tag, attrs, label) => { const icons = {Continue:'edit', View:'eye', 'Open case':'chat', Correspondence:'chat', Withdraw:'x', Acknowledgement:'doc'}; return `<${tag}${attrs.replace(/class="([^"]+)"/, 'class="$1 icon-action"')} title="${label}" data-tooltip="${label}" aria-label="${label}">${ico(icons[label])}</${tag}>`; }); }; }
 const ROLE = () => UI.d365User.split('(')[1] || '';
 const isOfficer = () => /Review Officer|Vetting Officer/.test(ROLE()); const isApprover = () => ROLE().startsWith('Approver'); const isFinance = () => ROLE().startsWith('Finance'); const isAdminD = () => ROLE().startsWith('Administrator');
 const meD = () => UI.d365User.split(' (')[0];
@@ -5229,10 +5385,14 @@ function render() {
   document.title = (area === 'd' ? 'D365 – ' : 'Portal – ') + 'CIC APOS prototype';
   if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); if (sel && el.setSelectionRange) try { el.setSelectionRange(sel[0], sel[1]); } catch (e) {} } }
   paintToast(); paintModal();
-  try { portalSectionHeadings(); } catch (eHead) {} }
+  try { portalSectionHeadings(); paintPalProductStatus(); } catch (eHead) {} }
 function portalSectionHeadings() {
   if (route().area !== 'p' || ['internal', 'internalapp'].includes(route().parts[0])) return;
   const main = document.querySelector('.p-main'); if (!main) return; let index = 0;
+  if (main.classList.contains('vendor-account')) {
+    const titles = {'Your CIC services':'Your CIC Services','Company profile':'Company Profile','Users and application access':'Users and Application Access','Document vault':'Document Vault'};
+    main.querySelectorAll('h2').forEach(h => { if (titles[h.textContent]) h.textContent = titles[h.textContent]; });
+  }
   for (const card of [...main.querySelectorAll('.card')]) {
     if (card.parentElement && card.parentElement.classList.contains('portal-section')) continue;
     const first = card.firstElementChild, heading = first && first.matches('h2,h3') ? first : (first && first.matches('.row') ? [...first.children].find(n => n.matches('h2,h3')) : null);
@@ -5251,7 +5411,7 @@ function vPalCase(id) {
   const rows = (p.history || []).slice();
   if (p.submittedOn && !rows.some(r => /submitted/i.test(r.what || ''))) rows.push({ on: p.submittedOn, status: p.status, what: (p.kind || 'Application') + ' submitted', by: 'Vendor' });
   rows.sort((a, b) => String(b.on).localeCompare(String(a.on)));
-  const log = `<div class="card"><div class="row between"><h2>History</h2><span class="hint">Status log</span></div><p class="hint">Status changes on this case. The log is append-only.</p><div class="scroll"><table class="tbl"><thead><tr><th>When</th><th>Status</th><th>Action</th><th>By</th></tr></thead><tbody>${rows.map(r => `<tr><td>${fmtDT(r.on)}</td><td>${pill(r.status || p.status)}</td><td>${esc(r.what)}</td><td>${esc(r.by || 'System')}</td></tr>`).join('') || '<tr><td colspan="4">No status entries yet.</td></tr>'}</tbody></table></div></div>`;
+  const log = `<div class="card"><div class="row between"><h2>History</h2><span class="hint">Status log</span></div><p class="hint pal-case-note">Status changes on this case. The log is append-only.</p><div class="scroll"><table class="tbl audit-log"><thead><tr><th>When</th><th>Status</th><th>Action</th><th>By</th></tr></thead><tbody>${rows.map(r => `<tr><td>${fmtDT(r.on)}</td><td>${pill(r.status || p.status)}</td><td>${esc(r.what)}</td><td>${esc(r.by || 'System')}</td></tr>`).join('') || '<tr><td colspan="4">No status entries yet.</td></tr>'}</tbody></table></div></div>`;
   const detail = p.items && p.items.length ? palReqBody(p) : `<div class="card"><h2>Request</h2><p>${esc(p.name || '')}</p><p>${esc(p.just || p.note || '')}</p>${p.proposed ? `<div class="kv"><span>Proposed price</span><span>${money(p.proposed.price)}</span><span>Proposed specification</span><span>${esc(p.proposed.spec || '–')}</span></div>` : ''}</div>`;
   const hold = listed ? `<div class="note info">Listed item <b>${esc(listed.code)}</b> stays on the Pre-approved List at ${money(listed.price)} until CIC approves this ${esc((p.kind || 'request').toLowerCase())}.</div>` : '';
   const queries = tks().filter(x => x.caseType === 'PAL' && x.caseId === id);
@@ -6371,7 +6531,7 @@ function palNoteBody(p) {
 }
 function uxSectionName(p, n) {
   const names = ['Technical Specifications and Versions', 'Manufacturer and Supplier', 'Launch, Origin and Local Development', 'Core Functions', 'Core Innovation', 'Core Merits Against CITF Objectives', 'Awards or Patents', 'Job References', 'Price Details'];
-  if (p && palUiKind(p.scheme) === 'course') { names[0] = 'Course Details and Syllabus'; names[1] = 'Training Provider and Supplier'; names[3] = 'Learning Outcomes'; names[7] = 'Training References'; names[8] = 'Course Fees'; }
+  if (p && palCat(p.scheme).kind === 'course') { names[0] = 'Course Details and Syllabus'; names[1] = 'Training Provider and Supplier'; names[3] = 'Learning Outcomes'; names[7] = 'Training References'; names[8] = 'Course Fees'; }
   return names[n - 1] || 'Supporting Documents';
 }
 function uxOpenSection(n) {
@@ -6705,6 +6865,68 @@ function palGaps(p) { const g = []; p.items = p.items || []; p.decl = p.decl || 
   if (p.items.some(it => it.local === 'Yes') && !(p.decl && p.decl.local)) g.push('Declaration: local development');
   if (!p.decl || !p.decl.signer) g.push('Declaration: name and title of the authorised signatory'); return g; }
 const palStep = ['Category', 'Application Items', 'Declarations & Uploads', 'Review & Submit'];
+function palProductBits(p, it) {
+  const k = palCat(p.scheme).kind;
+  const blank = v => { const s = String(v || '').trim(); return s || 'Not entered'; };
+  const price = +it.price ? money(+it.price) + (it.unit ? ' ' + String(it.unit).trim() : '') : '';
+  return [
+    [k === 'course' ? 'Course' : 'Product', blank(it.name)],
+    [k === 'course' ? 'Course code' : 'Model', blank(it.model)],
+    ['Version', blank(it.version)],
+    ['Unit price', blank(price)]
+  ];
+}
+function palProductStatus(p, it) {
+  return `<aside class="pal-product-status" id="pal-product-status" aria-label="Product details"><span class="eyebrow">Product details</span><dl>${palProductBits(p, it).map(([label, value]) => `<div><dt>${esc(label)}</dt><dd class="${value === 'Not entered' ? 'is-empty' : ''}">${esc(value)}</dd></div>`).join('')}</dl></aside>`;
+}
+function paintPalProductStatus() {
+  const bar = document.getElementById('pal-product-status');
+  if (!bar) return;
+  const [pg, id, step] = route().parts;
+  if (pg !== 'palapp' || !String(step || '').startsWith('i-')) return;
+  const p = S.palApps.find(x => x.id === id);
+  const it = p && p.items.find(x => 'i-' + x.id === step);
+  if (!p || !it) return;
+  palProductBits(p, it).forEach(([label, value], i) => {
+    const cell = bar.querySelectorAll('dl > div')[i];
+    const dd = cell && cell.querySelector('dd');
+    if (!dd) return;
+    dd.textContent = value;
+    dd.classList.toggle('is-empty', value === 'Not entered');
+  });
+}
+function palSectionBar(p, it) {
+  const names = Array.from({length:10}, (_, i) => i === 9 ? 'Supporting Documents' : uxSectionName(p, i + 1));
+  const cur = UI.palSection || 1;
+  const left = 10 - cur;
+  const leftText = left === 0 ? 'Last page' : left + ' page' + (left === 1 ? '' : 's') + ' left';
+  const states = names.map((_, i) => {
+    const n = i + 1;
+    const gaps = palItemGaps(p, it).filter(g => g.startsWith(n + ' ·') || (n === 10 && g.startsWith('Uploads')));
+    return gaps.length ? 'todo' : 'done';
+  });
+  const complete = states.filter(s => s === 'done').length;
+  return `<div class="pal-section-progress"><div class="pal-progress-head"><b>${cur}. ${esc(names[cur - 1])}</b><span>Page ${cur} of 10 · ${leftText} · ${complete} of 10 complete</span></div><div class="pal-progress-track" role="img" aria-label="${complete} of 10 sections complete"><i style="width:${complete / 10 * 100}%"></i></div><nav class="pal-status" aria-label="Item sections">${names.map((name, i) => {
+    const n = i + 1;
+    const state = states[i];
+    const on = cur === n;
+    const status = state === 'done' ? 'Complete' : 'To complete';
+    return `<button type="button" class="pal-status-step ${state}${on ? ' on' : ''}" data-act="uxSection" data-n="${n}" aria-current="${on ? 'step' : 'false'}" aria-label="${n}. ${esc(name)}. ${status}${on ? '. This page' : ''}" title="${esc(name)} · ${status}"><span>${n}</span></button>`;
+  }).join('')}</nav><ul class="pal-progress-legend"><li><i class="done"></i>Complete</li><li><i class="todo"></i>To complete</li><li><i class="here"></i>This page</li></ul></div>`;
+}
+function palItemTop(p, it) {
+  return `<div class="pal-item-top">${palSectionBar(p, it)}${palProductStatus(p, it)}</div>`;
+}
+// Display names/order follow the reference; existing storage keys stay unchanged.
+function palPresentationUploads() {
+  return [['Photos','image','Photos'],['Video','video','Video'],['Catalogue','pdf','Catalogue'],['Data sheet','pdf','Data sheet'],['Reference letter','pdf','Reference letter'],['Test report','pdf','Test report'],['Authorisation letter','pdf','Sole agent / authorisation letter'],['Specification','pdf','Specification'],['Patent documents','pdf','Patent documentation'],['Price list','pdf','Price list'],['Performance comparison','pdf','Performance comparison']];
+}
+function palUploadGate(p, it) {
+  const doc = UI.palGateDoc && UI.palGateDoc.appId === p.id && UI.palGateDoc.itemId === it.id ? UI.palGateDoc : null;
+  const f = doc && doc.result && doc.result.fields || {};
+  const preview = doc ? `<div class="pal-extract" aria-live="polite"><h3>${doc.loading ? 'Reading ' : 'Details read from '}${esc(doc.name)}</h3><p>${doc.loading ? 'AI is reading the document. Please wait.' : 'Nothing is written onto the item until you confirm. You can correct every field on the form afterwards.'}</p>${doc.loading ? '' : `<dl class="pal-readout"><div><dt>Name</dt><dd>${esc(f.name || '–')}</dd></div><div><dt>Model</dt><dd>${esc(f.model || '–')}</dd></div><div><dt>Manufacturer / provider</dt><dd>${esc(f.mf || '–')}</dd></div><div><dt>Unit rate</dt><dd>${f.price ? money(+f.price) + ' ' + esc(f.unit || '') : '–'}</dd></div></dl>`}<div class="row"><button type="button" class="btn" data-act="palGateClear">Choose another file</button><button type="button" class="btn pri pal-upload-cta" data-act="palGateConfirm" data-id="${p.id}" data-it="${it.id}" ${doc.loading ? 'disabled' : ''}>Confirm and fill the form</button></div></div>` : `<label class="pal-file"><input type="file" data-act="palGateFile" data-id="${p.id}" data-it="${it.id}" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"><b>Choose a file</b><small>PDF or image, up to 2 MB. AI reads your document and previews the extracted details. Review and confirm before filling the form.</small></label>`;
+  return `<div class="pal-upload-gate"><h2>Upload your materials first</h2><p>Upload a brochure, catalogue, data sheet, specification or course outline so AI can extract the item details.</p>${preview}<p class="pal-manual-line">Prefer to type the details yourself? <button type="button" class="text-link" data-act="palManual" data-id="${p.id}" data-it="${it.id}">Enter the details manually</button></p></div><div class="row"><a class="btn ghost" href="#/p/palapp/${p.id}/2">Back to items</a><button type="button" class="btn ghost" data-act="palDraft" data-id="${p.id}">Save as draft</button></div>`;
+}
 function palApplicationComplete(p) {
   p.items = p.items || []; p.decl = p.decl || {};
   return [!!p.scheme, !!p.items.length && p.items.every(it => !palItemGaps(p, it).length), !!(p.decl.stat && p.decl.signer && p.decl.title && (!p.items.some(it => it.local === 'Yes') || p.decl.local)), p.status !== 'Draft'];
@@ -6727,7 +6949,7 @@ function portalFieldExample(name){const [pg,id]=route().parts;if(route().area!==
 function palTableExample(p,group,key){if(group==='job')return {project:p.scheme==='BIMT'?'e.g. Site engineer BIM training':'e.g. Kai Tak development',client:'e.g. Example Construction Limited',year:'e.g. 2025',contact:'e.g. Alex Chan, 2345 6789'}[key]||'';return {price:'e.g. 7200',note:'e.g. Previous annual rate'}[key]||'';}
 function uxPalReview(p){return `<div class="ux-review"><h3>Review Your Item Details</h3>${palReqBody(p)}${p.status==='Draft'?p.items.map((it,i)=>`<a class="btn sm" href="#/p/palapp/${p.id}/i-${it.id}">Edit item ${i+1}</a>`).join(' '):''}</div>`;}
 function palItemsPanel(p) {
-  const k = palUiKind(p.scheme);
+  const k = palCat(p.scheme).kind;
   return `<div class="card"><div class="row between pal-items-head"><div><h2>Items in This Application</h2><p class="pal-item-intro">Add each ${k === 'course' ? 'course' : 'product'} separately, then complete its details and supporting documents.</p></div><button class="btn pri pal-add-item" data-act="palItemNew" data-id="${p.id}">+ Add ${k === 'course' ? 'course' : 'item'}</button></div>${p.items.map((it, i) => { const g = palItemGaps(p, it); return `<article class="pal-item-card"><div class="item-summary"><div><h3>${i + 1}. ${esc(it.name || 'New ' + (k === 'course' ? 'Course' : 'Item'))}</h3><p>${esc([it.model, it.version].filter(Boolean).join(' · ') || 'Details not entered yet')}</p>${it.mf ? `<p>${esc(it.mf)}</p>` : ''}</div><div class="item-price">${+it.price ? `<b>${money(+it.price)}</b><br><small>${esc(it.unit || '')}</small>` : '<span class="hint">Price not entered</span>'}</div></div><div class="item-footer"><div>${g.length ? `<span class="pill warn">${g.length} to complete</span>` : '<span class="pill ok">Complete</span>'}<p class="hint">${Object.keys(it.files || {}).length} supporting file(s)${it.local === 'Yes' ? ' · Locally developed' : ''}</p></div><div class="row"><a class="btn" href="#/p/palapp/${p.id}/i-${it.id}">Edit Details</a><button class="btn ghost" data-act="palItemDel" data-id="${p.id}" data-it="${it.id}" aria-label="Remove">Remove</button></div></div></article>`; }).join('') || `<div class="pal-empty"><h3>Add Your First ${k === 'course' ? 'Course' : 'Item'}</h3><p>You can enter details yourself or review suggestions from your documents.</p></div>`}</div><div class="row process-actions"><a class="btn ghost" href="#/p/palapp/${p.id}/1">Back</a><button type="button" class="btn ghost" data-act="palDraft" data-id="${p.id}">Save as draft</button><a class="btn pri" href="#/p/palapp/${p.id}/3" data-act="palNavigate" data-id="${p.id}" data-next="3">Continue</a></div>`;
 }
 
@@ -6743,15 +6965,15 @@ function vPalApply(id, step) { if (needLogin()) return ''; const p = palAppById(
       Promise.resolve(writeRef).then(function () { try { save(); } catch (eSave) {} }).catch(function (ePush) { console.warn('pal ref', ePush); });
     }
   }
-  const cat = palCat(p.scheme), k = palUiKind(p.scheme);
+  const cat = palCat(p.scheme), k = palCat(p.scheme).kind;
   let body = '';
   if (String(step).startsWith('i-')) { const it = p.items.find(x => x.id === step.slice(2)); if (!it) { go('#/p/palapp/' + p.id + '/2'); return ''; } const i = p.items.indexOf(it);
-    const sec = (n, inner) => `<section id="pal-section-${n}" class="card palsec" ${n !== (UI.palSection || 1) ? 'hidden' : ''}><h3><span class="num">${n}</span> ${esc(uxSectionName(p, n))}</h3>${inner}<div class="ux-section-end"><span class="hint">Section ${n} of 9${it.aiFilled ? ' · Suggested information: check against your source' : ''}</span><button type="button" class="btn" data-act="uxSectionNext" data-n="${n}">${n === 9 ? 'Mark reviewed & review documents' : 'Mark reviewed & next'}</button></div></section>`;
+    const sec = (n, inner) => `<section id="pal-section-${n}" class="card palsec" ${n !== (UI.palSection || 1) ? 'hidden' : ''}><h3><span class="num">${n}</span> ${esc(uxSectionName(p, n))}</h3>${inner}<div class="ux-section-end"><span class="hint">Section ${n} of 10${it.aiFilled ? ' · Suggested information: check against your source' : ''}</span><button type="button" class="btn" data-act="uxSectionNext" data-n="${n}">Continue</button></div></section>`;
     const jobs = (it.jobs || []).concat([{}, {}, {}]).slice(0, 3), hist = (it.hist || []).concat([{}, {}, {}]).slice(0, 3);
-    body = `<form data-form onsubmit="return false" class="col" style="gap:14px"><div class="row between"><h2 style="margin:0">Item ${i + 1}: ${esc(it.name || 'New ' + (k === 'course' ? 'course' : k === 'software' ? 'software' : 'technology'))}</h2><span class="pill info">${esc(cat.name)}</span></div>
-      <div class="aifill"><div><b>✨ Fill this form from your documents</b><br><small>Use a brochure, presentation or course outline to suggest answers. Review suggestions before applying them.</small></div><button class="btn pri" type="button" data-act="palPrefill" data-id="${p.id}" data-it="${it.id}">${it.aiFilled ? 'Review document suggestions' : 'Upload & preview suggestions'}</button></div>
+    body = `<form data-form onsubmit="return false" class="col" style="gap:14px">${palItemTop(p, it)}<div class="row between"><h2 style="margin:0">Item ${i + 1}: ${esc(it.name || 'New ' + (k === 'course' ? 'course' : k === 'software' ? 'software' : 'technology'))}</h2><span class="pill info">${esc(cat.name)}</span></div>
+      <p class="pal-manual-line">Have a brochure or data sheet? <button type="button" class="text-link" data-act="palPrefill" data-id="${p.id}" data-it="${it.id}">Upload materials</button></p>
       ${it.aiFilled ? '<div class="note ok" style="font-size:13px">Suggestions applied. Review each section and confirm the details before submitting.</div>' : ''}
-      <div class="note info" style="font-size:13px">* Required to submit. Review each section before saving your item.</div>
+      <div class="note info" style="font-size:13px">* Required to submit. This working field set can change after CIC confirms the exact list. Review each section before saving your item.</div>
       ${sec(1, `<div class="grid g3">${fld(k === 'course' ? 'Course name' : 'Product / system name', 'name', it.name, {req:1})}${k === 'course' ? fld('Course code', 'model', it.model) : fld('Model number', 'model', it.model, {req:1})}${fld(k === 'course' ? 'Course version / syllabus year' : 'Current version / firmware', 'version', it.version)}</div>
         ${fld(k === 'course' ? 'Course outline (duration, mode, entry level, assessment)' : 'Technical specifications (key parameters, capacity, accuracy, power, compatibility)', 'spec', it.spec, {type:'textarea', req:1, rows:3})}${fld('Version updates (what changed in each version and when)', 'versions', it.versions, {type:'textarea', rows:2, ph:'e.g. v5.0 (03/2026): adds PPE detection; v4.2 (09/2025): night mode'})}`)}
       ${sec(2, `<div class="grid g3">${fld(k === 'course' ? 'Training provider' : 'Manufacturer', 'mf', it.mf, {req:1})}${fld('Country / place', 'mfCountry', it.mfCountry)}${fld('Website', 'mfWeb', it.mfWeb)}</div><div class="grid g3">${fld('Supplier / local agent in Hong Kong', 'supplier', it.supplier || '', {req:1})}${fld('Supplier contact (name, phone, email)', 'supContact', it.supContact)}${fld('Sole agent in Hong Kong?', 'sole', it.sole || 'No', {type:'select', blank:false, options:['No', 'Yes']})}</div>`)}
@@ -6765,33 +6987,31 @@ function vPalApply(id, step) { if (needLogin()) return ''; const p = palAppById(
       ${sec(9, `<div class="grid g3">${fld('Unit', 'unit', it.unit || (k === 'course' ? 'per participant' : k === 'software' ? 'per user licence per year' : 'per set'), {})}${fld('Current unit rate (HK$)', 'price', it.price, {type:'number', req:1})}${k === 'tech' ? fld('Rental rate (HK$ / month, if offered)', 'rental', it.rental, {type:'number'}) : fld(k === 'course' ? 'Duration (hours)' : 'Minimum licence term (months)', 'term', it.term, {type:'number'})}</div>
         <span class="hint">Price history – previous rates for the same item (helps CIC compare prices at listing and annual review).</span><div class="scroll"><table class="tbl"><thead><tr><th>Effective from</th><th>Unit rate (HK$)</th><th>Remarks</th></tr></thead><tbody>${hist.map((h, n) => `<tr><td><input type="date" name="h${n}_date" value="${esc(h.date || '')}" style="height:32px" aria-label="Price ${n + 1} date"></td><td><input type="number" name="h${n}_price" placeholder="${esc(palTableExample(p,'history','price'))}" value="${esc(h.price || '')}" style="width:140px;height:32px" aria-label="Price ${n + 1}"></td><td><input name="h${n}_note" placeholder="${esc(palTableExample(p,'history','note'))}" value="${esc(h.note || '')}" style="width:100%;height:32px" aria-label="Price ${n + 1} remarks"></td></tr>`).join('')}</tbody></table></div>`)}
       <section id="pal-section-10" class="card palsec" ${(UI.palSection || 1) !== 10 ? 'hidden' : ''}><h3><span class="num">↑</span> Technical information for this item</h3><span class="hint">Files are renamed automatically so each one says what it is, e.g. <code>${esc(palFileName(p, i, it, 'Catalogue', 'pdf'))}</code></span>
-        <div class="scroll"><table class="tbl"><tbody>${PAL_UPLOADS.map(([t, ext]) => { const f = (it.files || {})[t]; return `<tr><td style="width:170px">${t}${t === 'Catalogue' || t === 'Data sheet' ? ' *' : ''}</td><td>${f ? '📄 <code>' + esc(f) + '</code>' : '<span class="hint">Not uploaded</span>'}</td><td style="width:150px"><button class="btn sm ${f ? 'ghost' : ''}" type="button" data-act="palUp" data-id="${p.id}" data-it="${it.id}" data-t="${t}">${f ? 'Replace' : 'Upload sample'}</button></td></tr>`; }).join('')}</tbody></table></div><span class="hint">* Catalogue or data sheet. Photos JPEG/PNG; video MP4 up to 200 MB; documents PDF up to ${rule('maxFile')} MB.</span></section>
-      <div class="row ux-savebar process-actions"><span class="hint ux-save-status">Draft saved in this browser</span><button class="btn ghost" type="button" data-act="palItemSave" data-id="${p.id}" data-it="${it.id}" data-draft="1">Save as draft</button><button class="btn pri" data-act="palItemSave" data-id="${p.id}" data-it="${it.id}">Continue</button><a class="btn ghost" href="#/p/palapp/${p.id}/2">Back to items</a></div></form>`; }
+        <div class="scroll"><table class="tbl"><tbody>${palPresentationUploads().map(([t, ext, label]) => { const f = (it.files || {})[t]; return `<tr><td style="width:240px">${label}${t === 'Catalogue' || t === 'Data sheet' ? ' *' : ''}${['Catalogue','Specification','Price list','Authorisation letter','Patent documents','Performance comparison'].includes(t) ? ' <span class="pill info">AI</span>' : ''}</td><td>${f ? '📄 <code>' + esc(f) + '</code>' : '<span class="hint">Not uploaded</span>'}</td><td style="width:150px"><button class="btn sm ${f ? 'ghost' : ''}" type="button" data-act="palUp" data-id="${p.id}" data-it="${it.id}" data-t="${t}">${f ? 'Replace' : 'Upload sample'}</button></td></tr>`; }).join('')}</tbody></table></div><span class="hint">* Catalogue or data sheet. Photos JPEG/PNG; video MP4 up to 200 MB; documents PDF up to ${rule('maxFile')} MB. AI documents ask you to confirm the extracted fields before they are saved. The field list is the working set until CIC confirms it after award.</span></section>
+      <div class="row ux-savebar process-actions"><a class="btn ghost" href="#/p/palapp/${p.id}/2">Back to items</a><span class="hint ux-save-status">Draft saved in this browser</span><button class="btn ghost" type="button" data-act="palItemSave" data-id="${p.id}" data-it="${it.id}" data-draft="1">Save as draft</button><button class="btn pri" data-act="palItemSave" data-id="${p.id}" data-it="${it.id}">Save &amp; Return to Items</button></div></form>`;
+    if (!(it.manualEntry || it.aiFilled || it.name || palItemStarted(it))) body = palItemTop(p, it) + palUploadGate(p, it);
+  }
   else if (+step === 1 || !step) body = `<form class="card" data-form onsubmit="return false"><h2>Select Your Application Category</h2><p class="sub" style="margin:0">Categories follow the current CITF categorisation. One application covers one category; it can include several items.</p>
-    <div class="grid g3 pal-category-choices">${palCats().map(c => `<label class="palcat ${p.scheme === c.code ? 'has' : ''}" style="flex-direction:column;align-items:flex-start;gap:4px;cursor:pointer"><span><input type="radio" name="scheme" value="${esc(c.code)}" ${p.scheme === c.code ? 'checked' : ''}> <b>${esc(c.name)}</b></span><small>${esc(c.desc)}</small><small class="hint">${esc(c.eg)}</small></label>`).join('')}</div>${err('pcat')}
+    <div class="grid g3 pal-category-choices">${palCats().map(c => `<label class="drop palcat ${p.scheme === c.code ? 'has' : ''}" style="flex-direction:column;align-items:flex-start;gap:4px;cursor:pointer"><span><input type="radio" name="scheme" value="${esc(c.code)}" ${p.scheme === c.code ? 'checked' : ''}> <b>${esc(c.name)}</b></span><small>${esc(c.desc)}</small><small class="hint">${esc(c.eg)}</small></label>`).join('')}</div>${err('pcat')}
     <div class="row process-actions"><button class="btn ghost" type="button" data-act="palCatSave" data-id="${p.id}" data-draft="1">Save as draft</button><button class="btn pri" data-act="palCatSave" data-id="${p.id}">Continue</button></div></form>`;
   else if (+step === 2) body = palItemsPanel(p);
   else if (+step === 3) { const D = p.decl || {}; const anyLocal = p.items.some(it => it.local === 'Yes');
-    body = `<form class="card" data-form onsubmit="return false"><div class="row between"><h2>Technical declarations</h2><button class="btn sm" type="button" data-act="palDeclPrefill" data-id="${p.id}">✨ Prefill from company profile</button></div>
+    body = `<form class="card" data-form onsubmit="return false"><div class="row between"><h2>Technical Declarations</h2><button class="btn sm" type="button" data-act="palDeclPrefill" data-id="${p.id}">Fill signatory from company profile</button></div>
       <div class="decl"><label class="chk"><input type="checkbox" name="stat" ${D.stat ? 'checked' : ''}> <span><b>Full Compliance with Statutory Requirements *</b><br>We declare that every item in this application complies with all applicable Hong Kong statutory requirements (including safety, electrical, radio-frequency and environmental regulations), and that we hold the licences and certificates needed to supply it.</span></label></div>
       <div class="decl ${anyLocal ? '' : 'off'}"><label class="chk"><input type="checkbox" name="local" ${D.local ? 'checked' : ''} ${anyLocal ? '' : 'disabled'}> <span><b>Local Development${anyLocal ? ' *' : ''}</b><br>We declare that the item(s) marked “locally developed” (${esc(p.items.filter(it => it.local === 'Yes').map(it => it.name).join(', ') || 'none in this application')}) were researched, designed and developed in Hong Kong, and that the proof uploaded is genuine.</span></label></div>
       <div class="decl"><label class="chk"><input type="checkbox" name="ip" ${D.ip ? 'checked' : ''}> <span><b>Intellectual property and pricing</b><br>We have the right to supply the items, and the unit rates offered to CITF applicants will not exceed those quoted here during the listing period.</span></label></div>
       <div class="grid g2">${fld('Authorised signatory – name', 'signer', D.signer || '', {req:1})}${fld('Title', 'title', D.title || '', {req:1})}</div>
-      <h3>Technical information submitted</h3><div class="scroll"><table class="tbl"><thead><tr><th>Item</th>${PAL_UPLOADS.map(u => `<th>${u[0]}</th>`).join('')}<th>Local dev. proof</th><th>Action</th></tr></thead><tbody>${p.items.map((it, i) => `<tr><td><a href="#/p/palapp/${p.id}/i-${it.id}">${esc(it.name || 'Item ' + (i + 1))}</a></td>${PAL_UPLOADS.map(u => `<td>${(it.files || {})[u[0]] ? '✓' : '–'}</td>`).join('')}<td>${it.local === 'Yes' ? ((it.files || {})['Local development proof'] ? '✓' : '<span style="color:var(--err)">needed</span>') : 'n/a'}</td><td><button type="button" class="btn sm" data-act="palDocuments" data-id="${p.id}" data-it="${it.id}">Documents</button></td></tr>`).join('')}</tbody></table></div>
-      <span class="hint">Upload or replace files on each item’s page. AI/OCR reads the document matrix (authorisation, specification, catalogue, patent, price list, performance comparison) and checks they match the details entered.</span>
+      <h3>Technical Information Submitted</h3><div class="scroll"><table class="tbl"><thead><tr><th>Item</th>${palPresentationUploads().map(u => `<th>${u[2]}</th>`).join('')}<th>Local dev. proof</th><th>Action</th></tr></thead><tbody>${p.items.map((it, i) => `<tr><td><a href="#/p/palapp/${p.id}/i-${it.id}">${esc(it.name || 'Item ' + (i + 1))}</a></td>${palPresentationUploads().map(u => `<td>${(it.files || {})[u[0]] ? '✓' : '–'}</td>`).join('')}<td>${it.local === 'Yes' ? ((it.files || {})['Local development proof'] ? '✓' : '<span style="color:var(--err)">needed</span>') : 'n/a'}</td><td><button type="button" class="btn sm" data-act="palDocuments" data-id="${p.id}" data-it="${it.id}">Documents</button></td></tr>`).join('')}</tbody></table></div>
+      <span class="hint">Select Documents beside an item to add or replace its supporting files.</span>
       <div class="row process-actions"><a class="btn ghost" href="#/p/palapp/${p.id}/2">Back</a><button class="btn ghost" type="button" data-act="palDeclSave" data-id="${p.id}" data-draft="1">Save as draft</button><button class="btn pri" data-act="palDeclSave" data-id="${p.id}">Continue</button></div></form>`; }
   else { const g = palGaps(p);
     try { ensurePalAiSummary(p); } catch (eSum) {}
-    const applicantSum = (p.ai && isDetailedPalSummary(p.ai.summary)) ? palApplicantFromForm(p) : (p.ai && p.ai.summary);
-    const sumBox = applicantSum
-      ? `<details class="pal-ai-summary"><summary>${esc(locText('AI submission summary'))}</summary>${renderAiSummary(applicantSum, p.ai.risks, p.ai.score)}</details>`
-      : `<details class="pal-ai-summary"><summary>${esc(locText('AI submission summary'))}</summary><p class="sub"><span class="ai-spin"></span> ${esc(locText('AI writing listing summary…'))}</p></details>`;
     body = `<div class="card"><h2>Review and Submit</h2>${g.length ? `<div class="note err"><b>Complete these before submitting:</b><ul class="validation-issues">${g.map(x => `<li><span>${esc(x)}</span><button type="button" class="btn fix-btn" data-act="palReviewFix" data-id="${p.id}" data-msg="${esc(x)}">Fix</button></li>`).join('')}</ul></div>` : '<div class="note ok">✓ All required information, declarations and files are in place.</div>'}
-      <div class="kv"><span>Category</span><span>${esc(cat.name)}</span><span>Items</span><span>${p.items.length}</span><span>Files</span><span>${sum(p.items, it => Object.keys(it.files || {}).length)} ${esc(locText('uploaded, all renamed by the system'))}</span><span>Signed by</span><span>${esc((p.decl || {}).signer || '–')} ${p.decl && p.decl.title ? '(' + esc(p.decl.title) + ')' : ''}</span></div>
-      ${uxPalReview(p)}${sumBox}<div class="row process-actions"><a class="btn ghost" href="#/p/palapp/${p.id}/3">Back</a><button class="btn ghost" type="button" data-act="palDraft" data-id="${p.id}" data-step="4">Save as draft</button><button class="btn pri" data-act="palSubmit" data-id="${p.id}" ${g.length ? 'disabled' : ''}>Submit application</button></div></div>`; }
+      <div class="kv"><span>Category</span><span>${esc(cat.name)}</span><span>Items</span><span>${p.items.length}</span><span role="button" tabindex="0" data-act="palAiSummary" data-id="${p.id}" title="View AI submission summary" aria-label="View AI submission summary">Files</span><span>${sum(p.items, it => Object.keys(it.files || {}).length)} ${esc(locText('uploaded, all renamed by the system'))}</span><span>Authorised signatory</span><span>${esc((p.decl || {}).signer || '–')} ${p.decl && p.decl.title ? '(' + esc(p.decl.title) + ')' : ''}</span></div>
+      ${uxPalReview(p)}<div class="row process-actions"><a class="btn ghost" href="#/p/palapp/${p.id}/3">Back</a><button class="btn ghost" type="button" data-act="palDraft" data-id="${p.id}" data-step="4">Save as draft</button><button class="btn pri" data-act="palSubmit" data-id="${p.id}" ${g.length ? 'disabled' : ''}>Submit application</button></div></div>`; }
   return pPage('pal', `<a href="#/p/pal">← Pre-approved List</a><div class="row between"><div><h1>${esc(p.ref || 'New application')} · Pre-approved List Application</h1><p class="sub">${esc(myCo().nameEn)} · ${p.scheme ? esc(cat.name) : 'category not chosen'} · Draft</p></div>${pill('Draft')}</div><div class="funding-wizard pal-wizard">${palApplicationSidebar(p, step)}<div class="pal-page"><p class="pal-page-header">Step ${String(step).startsWith('i-') ? 2 : +step || 1} of 4 · ${palStep[String(step).startsWith('i-') ? 1 : (+step || 1) - 1]}</p>${body}</div></div>`); }
 
-function palReqBody(p) { if (!p.items) return ''; const k = palUiKind(p.scheme);
+function palReqBody(p) { if (!p.items) return ''; const k = palCat(p.scheme).kind;
   return `<h3>Items (${p.items.length}) · ${esc(palCat(p.scheme).name)}</h3>${p.items.map((it, i) => `<details class="palx" ${i === 0 ? 'open' : ''}><summary><b>${i + 1}. ${esc(it.name)}</b> ${esc(it.model || '')} · ${money(+it.price)} ${esc(it.unit || '')}${it.local === 'Yes' ? ' · <span class="pill info">Locally developed</span>' : ''}</summary>
     <div class="kv" style="font-size:13px"><span>1 Specification</span><span>${esc(it.spec || '–')}${it.versions ? '<br><i>Versions:</i> ' + esc(it.versions) : ''}</span><span>2 ${k === 'course' ? 'Provider' : 'Manufacturer'} / supplier</span><span>${esc(it.mf || '–')}${it.mfCountry ? ' (' + esc(it.mfCountry) + ')' : ''} · supplier ${esc(it.supplier || '–')}${it.sole === 'Yes' ? ' · sole agent' : ''}</span><span>3 Launch / origin</span><span>${it.launch ? fmtD(it.launch) : '–'} · ${esc(it.origin || '–')} · local: ${esc(it.local || 'No')}</span>
     <span>4 Core functions</span><span>${esc(it.functions || '–')}</span><span>5 Innovation</span><span>${esc(it.innovation || '–')}</span><span>6 Merits</span><span>${esc((it.obj || []).join(', '))}<br>${esc(it.merits || '')}</span><span>7 Awards / patents</span><span>${esc(it.awards || '–')}</span>
@@ -6838,6 +7058,36 @@ Object.assign(A, {
     go('#/p/palapp/' + p.id + '/2'); },
   palItemNew(el) { const p = palAppById(el.dataset.id), it = {id:uid('pi'), files:{}, obj:[], jobs:[], hist:[], reviewedSections:[]}; UI.palSection = 1; p.items.push(it); save(); go('#/p/palapp/' + p.id + '/i-' + it.id); },
   palItemDel(el) { const p = S.palApps.find(x => x.id === el.dataset.id); p.items = p.items.filter(i => i.id !== el.dataset.it); save(); render(); },
+  palManual(el) { const p = palAppById(el.dataset.id), it = p && p.items.find(x => x.id === el.dataset.it); if (!it || p.status !== 'Draft' || p.companyId !== myCo()?.id) return; UI.palGateDoc = null; it.manualEntry = true; save(); render(); },
+  async palGateFile(el) {
+    const file = el.files && el.files[0], p = palAppById(el.dataset.id), it = p && p.items.find(x => x.id === el.dataset.it);
+    if (!file || !it || p.status !== 'Draft' || p.companyId !== myCo()?.id) return;
+    if (file.size > 2 * 1024 * 1024) { el.value = ''; return toast('Choose a file up to 2 MB.', true); }
+    if (!/\.(pdf|png|jpe?g)$/i.test(file.name)) { el.value = ''; return toast('Choose a PDF or image.', true); }
+    const doc = { appId:p.id, itemId:it.id, name:file.name, size:file.size, loading:true };
+    UI.palGateDoc = doc; render();
+    try {
+      const payload = await CitfAi.readFile(file);
+      if (UI.palGateDoc !== doc) return;
+      const k = palUiKind(p.scheme);
+      const result = await CitfAi.assist({action:'prefill', schemaKey:k === 'course' ? 'pal_course' : 'pal_product', docType:k, fileName:payload.fileName, fileBase64:payload.fileBase64});
+      if (UI.palGateDoc !== doc || !p.items.includes(it) || p.status !== 'Draft') return;
+      if (!result || !result.fields || !Object.keys(result.fields).length) throw new Error('No item details were found in the document. Choose another file.');
+      doc.result = result; doc.loading = false;
+      if (route().parts[1] === p.id && route().parts[2] === 'i-' + it.id) render();
+    } catch (error) {
+      if (UI.palGateDoc !== doc) return;
+      UI.palGateDoc = null; render(); toast(error && error.message || 'Could not read that file.', true);
+    }
+  },
+  palGateClear() { UI.palGateDoc = null; render(); },
+  palGateConfirm(el) {
+    const p = palAppById(el.dataset.id), it = p && p.items.find(x => x.id === el.dataset.it), doc = UI.palGateDoc;
+    if (!it || !doc || doc.loading || !doc.result || doc.appId !== p.id || doc.itemId !== it.id || p.status !== 'Draft' || p.companyId !== myCo()?.id) return;
+    it.prefillDocument = {name:doc.name, size:doc.size, on:now().toISOString()};
+    UI.palGateDoc = null; UI.palSection = 1;
+    palApplyExtracted(p, it, p.items.indexOf(it), palUiKind(p.scheme), doc.result, 'the uploaded file');
+  },
   palCollect(el) { const p = S.palApps.find(x => x.id === el.dataset.id), it = p.items.find(i => i.id === el.dataset.it), f = el.closest('form'); if (!f) return it; const d = formData(f);
     ['name', 'model', 'version', 'spec', 'versions', 'mf', 'mfCountry', 'mfWeb', 'supplier', 'supContact', 'sole', 'launch', 'origin', 'local', 'functions', 'innovation', 'merits', 'awards', 'unit', 'price', 'rental', 'term'].forEach(k => { if (d[k] !== undefined) it[k] = typeof d[k] === 'string' ? d[k].trim() : d[k]; });
     it.obj = [].concat(d.obj || []); it.jobs = [0, 1, 2].map(n => ({project:d['job' + n + '_project'], client:d['job' + n + '_client'], year:d['job' + n + '_year'], contact:d['job' + n + '_contact']})).filter(j => j.project || j.client);
@@ -6864,18 +7114,17 @@ Object.assign(A, {
     email('palAck', me().email, {Name:me().name, Ref:p.ref}); save(); go('#/p/pal'); queueDvPal(p); },
   palOpenDraft(el) { go('#/p/palapp/' + el.dataset.id + '/' + (el.dataset.s || 2)); },
 });
+document.addEventListener('keydown', e => {
+  if (e.target.dataset.act === 'palAiSummary' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); A.palAiSummary(e.target); }
+});
+document.addEventListener('input', e => {
+  if (!e.target.closest('.pal-page form') || !document.getElementById('pal-product-status')) return;
+  const b = e.target.closest('form').querySelector('[data-act="palItemSave"]');
+  if (b) { A.palCollect(b); paintPalProductStatus(); }
+});
 document.addEventListener('change', e => {
   if (e.target.id === 'pal-section-select') { uxOpenSection(+e.target.value); return; }
-  if (e.target.id === 'pal-prefill-file') {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    if (file.size > 2 * 1024 * 1024) { e.target.value = ''; return toast('Choose a file up to 2 MB.', true); }
-    if (!/\.(pdf|docx|png|jpe?g)$/i.test(file.name)) { e.target.value = ''; return toast('Choose a PDF, Word document or image.', true); }
-    UI.prefillDocument = { name: file.name, size: file.size, on: now().toISOString() };
-    const status = document.getElementById('pal-prefill-status'); if (status) status.textContent = 'Selected: ' + file.name;
-    const btn = document.querySelector('[data-act="uxApplySuggestions"]'); if (btn) btn.disabled = false;
-    return;
-  }
+  if (e.target.id === 'pal-prefill-file') { A.palPrefillFile(e.target); return; }
   if (e.target.name === 'local' && e.target.closest('.palsec')) { const b = e.target.closest('form').querySelector('[data-act=palItemSave]'); if (b) { A.palCollect(b); save(); render(); } }
 });
 const PAL_SAMPLE = {
@@ -7831,24 +8080,69 @@ document.addEventListener('change', function(e){
     }).finally(done);
   };
   A.palPrefill = function (el) {
+    uxSaveCurrent();
     const ctx = palItemContext(el);
-    if (!ctx) return;
-    const schemaKey = ctx.k === 'course' ? 'pal_course' : 'pal_product';
-    const label = ctx.k === 'course' ? 'Choose the course outline (PDF or image)…' : 'Choose the catalogue or data sheet (PDF or image)…';
-    return withPickedFile(label, function (file) {
-      const busy = function (msg) { if (typeof showAiBusy === 'function') showAiBusy(msg); else toast(msg); };
-      const done = function () { if (typeof hideAiBusy === 'function') hideAiBusy(); };
-      busy('AI reading the file…');
-      return CitfAi.assist({
-        action: 'prefill',
-        schemaKey: schemaKey,
-        docType: ctx.k,
-        fileName: file.fileName,
-        fileBase64: file.fileBase64
-      }).then(function (res) {
-        palApplyExtracted(ctx.p, ctx.it, ctx.i, ctx.k, res, 'the uploaded file');
-      }).finally(done);
+    if (!ctx || ctx.p.status !== 'Draft' || ctx.p.companyId !== myCo()?.id) return;
+    const state = UI.palPrefillState = {appId:ctx.p.id, itemId:ctx.it.id, document:null, result:null, loading:false};
+    modal(`<h2 class="pal-materials-title" tabindex="-1">Review Document Suggestions</h2><p>Preview answers from your document. Existing answers will be kept unless you explicitly replace them.</p><div class="prefill-upload"><label for="pal-prefill-file"><b>Upload product materials for AI prefill</b></label><input id="pal-prefill-file" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"><p id="pal-prefill-status" role="status">Choose a brochure, catalogue or course outline (PDF, JPEG or PNG image), up to 2 MB.</p><small>AI reads the file for suggestions. Review the extracted answers before applying them.</small></div><div class="ux-preview"><div><h3>Your Current Item</h3><p>${esc(ctx.it.name || 'Not entered')}</p><p>Unit rate: ${ctx.it.price ? money(+ctx.it.price) : 'Not entered'}</p></div><div><h3>Suggested from Document</h3><p id="pal-suggested-name">Choose a document</p><p id="pal-suggested-price">Unit rate: Not entered</p><small id="pal-suggested-source">Document preview</small></div></div><p class="hint">Suggestions include specifications, provider, functions, benefits, references and pricing. Review all sections after applying.</p><label class="chk"><input name="uxOverwrite" type="checkbox"> Replace existing answers with the document suggestions</label><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="uxApplySuggestions" disabled>Apply suggestions &amp; review</button></div>`, true);
+    setTimeout(() => {
+      if (UI.palPrefillState === state && document.activeElement?.id === 'pal-prefill-file') document.querySelector('.pal-materials-title')?.focus({preventScroll:true});
+    }, 40);
+  };
+  A.palPrefillFile = async function (el) {
+    const state = UI.palPrefillState, p = state && palAppById(state.appId), it = p && p.items.find(x => x.id === state.itemId), file = el.files && el.files[0];
+    if (!file || !it || p.status !== 'Draft' || p.companyId !== myCo()?.id) return;
+    if (file.size > 2 * 1024 * 1024 || !/\.(pdf|png|jpe?g)$/i.test(file.name)) {
+      const message = file.size > 2 * 1024 * 1024 ? 'Choose a file up to 2 MB.' : 'Choose a PDF or image.';
+      state.token = {}; state.document = null; state.result = null; state.loading = false;
+      el.value = '';
+      document.getElementById('pal-prefill-status').textContent = message;
+      document.getElementById('pal-suggested-name').textContent = 'Choose a document';
+      document.getElementById('pal-suggested-price').textContent = 'Unit rate: Not entered';
+      document.getElementById('pal-suggested-source').textContent = 'Document preview';
+      const apply = document.querySelector('[data-act="uxApplySuggestions"]'); if (apply) apply.disabled = true;
+      return toast(message, true);
+    }
+    const token = state.token = {};
+    state.document = {name:file.name, size:file.size}; state.result = null; state.loading = true;
+    const current = () => UI.palPrefillState === state && state.token === token && !!document.getElementById('pal-prefill-file');
+    const paint = (message) => {
+      if (!current()) return;
+      const f = state.result && state.result.fields || {};
+      document.getElementById('pal-prefill-status').textContent = message;
+      document.getElementById('pal-suggested-name').textContent = state.loading ? 'Reading document…' : (f.name || 'Not found in document');
+      document.getElementById('pal-suggested-price').textContent = 'Unit rate: ' + (f.price ? money(+f.price) : 'Not entered');
+      document.getElementById('pal-suggested-source').textContent = file.name;
+      const apply = document.querySelector('[data-act="uxApplySuggestions"]'); if (apply) apply.disabled = state.loading || !state.result;
+    };
+    paint('Reading: ' + file.name);
+    try {
+      const payload = await CitfAi.readFile(file);
+      if (!current()) return;
+      const k = palUiKind(p.scheme);
+      const result = await CitfAi.assist({action:'prefill', schemaKey:k === 'course' ? 'pal_course' : 'pal_product', docType:k, fileName:payload.fileName, fileBase64:payload.fileBase64});
+      if (!current() || !p.items.includes(it)) return;
+      if (!result || !result.fields || !Object.keys(result.fields).length) throw new Error('No item details were found in the document. Choose another file.');
+      state.result = result; state.loading = false; paint('Selected: ' + file.name);
+    } catch (error) {
+      if (!current()) return;
+      state.loading = false; state.result = null; paint('Could not read: ' + file.name); toast(error && error.message || 'Could not read that file.', true);
+    }
+  };
+  A.uxApplySuggestions = function (el) {
+    const state = UI.palPrefillState, p = state && palAppById(state.appId), it = p && p.items.find(x => x.id === state.itemId);
+    if (!it || !state.result || state.loading || p.status !== 'Draft' || p.companyId !== myCo()?.id) return;
+    const overwrite = !!formData(el).uxOverwrite, before = JSON.parse(JSON.stringify(it));
+    closeModal(); UI.palPrefillState = null;
+    palApplyExtracted(p, it, p.items.indexOf(it), palUiKind(p.scheme), state.result, 'the uploaded file');
+    if (!overwrite) Object.entries(before).forEach(([key, value]) => {
+      if (key === 'files' || key === 'fileAi') it[key] = Object.assign({}, it[key], value);
+      else if (value !== '' && value != null && (!Array.isArray(value) || value.length)) it[key] = value;
     });
+    it.aiChecked = true; it.aiGaps = palItemGaps(p, it);
+    it.prefillDocument = Object.assign({}, state.document, {on:now().toISOString()});
+    it.aiFilled = true; UI.palSection = 1; save(); render();
+    toast('Suggestions applied. Review each section, including price details.');
   };
 
   A.palItemSave = function (el) {
@@ -9598,15 +9892,15 @@ function bellSvg() {
 function usesApplicantDashboardStyle() {
   const {area, parts} = route();
   const dashboard = parts[0] === 'citf' && ['', 'applications', 'summary', 'sites'].includes(parts[1] || '');
-  const funding = ['apply','messages','notifications','pal','palapp','palcase'].includes(parts[0]);
-  return area === 'p' && (dashboard || funding) && !!myCo() && (me().kind !== 'vendor' || ['pal','palapp','palcase'].includes(parts[0]));
+  const funding = ['apply','messages','notifications','pal','palapp','palcase'].includes(parts[0]) || (parts[0] === 'company' && me()?.kind === 'vendor');
+  return area === 'p' && (dashboard || funding) && !!myCo() && (me().kind !== 'vendor' || ['pal','palapp','palcase','messages','notifications','company'].includes(parts[0]));
 }
 pHeader = function () {
   const u = me(), c = myCo();
   const vendor = !!(u && u.kind === 'vendor');
   const dashboard = usesApplicantDashboardStyle();
   const brand = dashboard
-    ? `<a class="citf-brand" href="#/p/citf" aria-label="CITF home"><img class="citf-logo" src="/citf-logo.png" alt="CITF 建造業創科基金"></a>`
+    ? `<a class="citf-brand" href="${vendor ? '#/p/pal' : '#/p/citf'}" aria-label="CITF home"><img class="citf-logo" src="/citf-logo.png" alt="CITF 建造業創科基金"></a>`
     : `<a class="citf-brand" href="${u ? (vendor ? '#/p/pal' : '#/p/citf') : '#/p/home'}" aria-label="CITF home"><span class="citf-mark" aria-hidden="true">CITF</span><span class="citf-word"><b>CITF</b><small>Construction Innovation and Technology Fund</small></span></a>`;
   if (!u || !c) {
     const pg = route().parts[0] || 'home';
@@ -10087,12 +10381,19 @@ function syncQuotationEditor() {
 }
 
 Object.assign(A, {
+  palAiSummary(el) {
+    const p = palAppById(el.dataset.id);
+    if (!p || p.companyId !== myCo()?.id) return;
+    ensurePalAiSummary(p);
+    const summary = p.ai && !isDetailedPalSummary(p.ai.summary) ? p.ai.summary : palApplicantFromForm(p);
+    modal(`<h2>AI submission summary</h2>${renderAiSummary(summary, p.ai && p.ai.risks, p.ai && p.ai.score)}<div class="acts"><button type="button" class="btn" data-act="close">Close</button></div>`, true);
+  },
   palDocuments(el) {
     const p = palAppById(el.dataset.id), it = p && p.items.find(item => item.id === el.dataset.it);
     if (!it || p.companyId !== myCo()?.id) return;
     if (typeof uxSaveCurrent === 'function') uxSaveCurrent();
-    const uploads = PAL_UPLOADS.concat(it.local === 'Yes' ? [['Local development proof', 'pdf']] : []);
-    modal(`<div class="pal-document-list"><h2>Documents · ${esc(it.name || 'Item')}</h2><p>Catalogue or data sheet required. Other evidence is optional unless applicable.</p><div class="ux-doc-list">${uploads.map(([type]) => `<div class="ux-doc-row"><span><b>${esc(type)}</b><br><small>${esc((it.files || {})[type] || 'Not uploaded')}</small></span><button type="button" class="btn sm" data-act="palUp" data-id="${p.id}" data-it="${it.id}" data-t="${esc(type)}">${(it.files || {})[type] ? 'Replace' : 'Upload'}</button></div>`).join('')}</div><div class="acts"><button type="button" class="btn" data-act="close">Done</button></div></div>`, true);
+    const uploads = palPresentationUploads().concat(it.local === 'Yes' ? [['Local development proof', 'pdf', 'Local development proof']] : []);
+    modal(`<div class="pal-document-list"><h2>Documents · ${esc(it.name || 'Item')}</h2><p>Catalogue or data sheet required. Other evidence is optional unless applicable.</p><div class="ux-doc-list">${uploads.map(([type, ext, label]) => `<div class="ux-doc-row"><span><b>${esc(label)}</b><br><small>${esc((it.files || {})[type] || 'Not uploaded')}</small></span><button type="button" class="btn sm" data-act="palUp" data-id="${p.id}" data-it="${it.id}" data-t="${esc(type)}">${(it.files || {})[type] ? 'Replace' : 'Upload'}</button></div>`).join('')}</div><div class="acts"><button type="button" class="btn" data-act="close">Done</button></div></div>`, true);
   },
   palReviewFix(el) {
     const p = palAppById(el.dataset.id);
