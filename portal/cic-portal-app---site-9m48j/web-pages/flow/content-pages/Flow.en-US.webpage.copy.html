@@ -1245,6 +1245,31 @@ body:has(.pal-surface) #modalRoot .modal h2 {padding:0!important;margin:0!import
 
 #modalRoot .modal:has(.pal-materials-title) .pal-materials-title {outline:0!important}
 #modalRoot .modal:has(.pal-materials-title) .btn:disabled {opacity:1;cursor:not-allowed}
+
+/* Application case view: isolate host-theme corrections from other portal pages. */
+#app#app .application-detail :is(a,b,strong,small,span,h1,h2,p){font-family:inherit}
+#app#app .application-detail .sub{font-size:14px;line-height:1.6}
+#app#app .application-detail .dash-back{display:inline;margin:0;font-size:14px;font-weight:400;line-height:1.45;text-decoration:underline}
+#app#app .application-detail .stage-nav{margin:0}
+#app#app .application-detail .steps{margin:0 0 24px}
+#app#app .application-detail .steps li.done i{background:#187748}
+#app#app .application-detail .hint{font-size:14px;line-height:1.45;color:var(--ink)}
+#app#app .application-detail .card p.hint{margin:14px 0}
+#app#app .application-detail .tbl small{font-size:smaller}
+#app#app .application-detail .pill{line-height:1.45!important}
+#app#app:has(.application-detail) header.citf-bar{background:#0B7A62!important}
+#app#app:has(.application-detail) .citf-bar .in{padding:10px 24px}
+#app#app:has(.application-detail) .citf-brand{background:white;border-radius:8px;padding:4px 10px 4px 6px;line-height:0}
+#app#app .application-detail{padding-bottom:100px}
+/* Header navigation links must not override the account menu's layout. */
+#app#app:has(> .application-detail) > .citf-bar .co-drop{width:220px;min-width:0;max-width:calc(100vw - 32px);box-sizing:border-box}
+#app#app:has(> .application-detail) > .citf-bar .co-drop :is(a,button){display:block;width:100%;box-sizing:border-box;padding:10px 12px;border:0;font:inherit;font-size:16px;font-weight:600;line-height:24px;text-align:left;color:var(--ink);white-space:normal;text-decoration:none}
+#app#app:has(> .application-detail) > .citf-bar .co-drop a{color:var(--ink)!important}
+#app#app:has(> .application-detail) > .citf-bar .co-drop button{font-size:14px;line-height:1.45}
+#app#app:has(> .application-detail) > .citf-bar .co-drop strong{white-space:normal;overflow-wrap:anywhere}
+#app#app:has(> .application-detail) > .citf-bar .co-drop :is(a,button):hover{background:var(--cic-pale);color:var(--cic-deep)}
+@media(max-width:640px){#app#app:has(> .application-detail) > .citf-bar .co-drop{position:fixed;right:16px;top:auto;margin-top:6px}#app#app:has(.application-detail) .citf-bar .in{padding:12px 16px}#app#app .application-detail .steps.case-steps{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+
 </style>
 <div id="app">
 <header class="p-head citf-bar"><div class="in"><a class="citf-brand" href="#/p/home"><span class="citf-mark" aria-hidden="true">CITF</span><span class="citf-word"><b>CITF</b><small>Construction Innovation and Technology Fund</small></span></a><nav class="p-nav citf-nav" aria-label="Main"><a class="nav-link on" href="#/p/home">Sign in</a><a class="nav-link" href="#/p/register">Register company</a></nav></div></header>
@@ -1291,7 +1316,8 @@ function portalOfficerRoute(user) {
     { email: 'carmen.lau@harbourbuild.example.com', pw: 'Passw0rd!', id: 'u-carmen', companyId: 'c1', kind: 'applicant', name: 'Carmen Lau', role: 'Company Admin' },
     { email: 'kenny.wong@harbourbuild.example.com', pw: 'Passw0rd!', id: 'u-kenny', companyId: 'c1', kind: 'applicant', name: 'Kenny Wong', role: 'Company User' },
     { email: 'grace.ho@smartsite.example.com', pw: 'Passw0rd!', id: 'u-grace', companyId: 'c3', kind: 'vendor', name: 'Grace Ho', role: 'Company Admin' },
-    { email: 'ivan.cheng@kmic.example.com', pw: 'Passw0rd!', id: 'u-ivan', companyId: 'c2', kind: 'applicant', name: 'Ivan Cheng', role: 'Company Admin' }
+    { email: 'ivan.cheng@kmic.example.com', pw: 'Passw0rd!', id: 'u-ivan', companyId: 'c2', kind: 'applicant', name: 'Ivan Cheng', role: 'Company Admin' },
+    { email: 'company.admin.preview@example.com', pw: 'Passw0rd!', id: 'u-company-preview', companyId: 'c1', kind: 'applicant', name: 'Company Preview Admin', role: 'Company Admin', companyPortalEntry:true }
   ];
   function show(form, msg) {
     var old = form.querySelector('[data-boot-err]');
@@ -1364,7 +1390,7 @@ function portalOfficerRoute(user) {
       S.sessions.portal = u.id;
       writeStore(S);
       if (typeof load === 'function') { try { load(); } catch (e2) {} }
-      enter(form, u.kind === 'vendor' ? '#/p/pal' : '#/p/company');
+      enter(form, u.companyPortalEntry ? '#/p/hub' : u.kind === 'vendor' ? '#/p/pal' : '#/p/company');
     }
     var n = 0;
     (function waitMain() {
@@ -1380,6 +1406,168 @@ function portalOfficerRoute(user) {
   }, true);
 })();
 </script>
+<style>
+/* Company Portal geometry and tokens follow the supplied hub prototype. */
+#app#app .company-portal .internal-filters{display:grid!important;grid-template-columns:minmax(0,1fr) 240px!important;gap:20px!important}
+#app#app .company-portal .kv{display:grid!important;grid-template-columns:180px 1fr!important;gap:6px 12px!important;font-size:13px!important}
+#app#app .company-portal .kv span:nth-child(odd){color:var(--d-muted)!important}
+#app#app .company-portal .br-mismatch{color:var(--err)!important}
+@media(max-width:600px){#app#app .company-portal .internal-filters{grid-template-columns:1fr!important}}
+#app#app .company-portal{
+  /* CIC Foundation / Colours; legacy variable names retained for existing templates. */
+  --cic-emerald:#007971; --cic-deep:#085669; --cic-teal:#109B9D; --cic-pale:#CFE9E6;
+  --navy:var(--cic-emerald); --navy-d:var(--cic-deep); --gold:var(--cic-pale); --gold-ink:var(--cic-deep);
+  --bg:#F4F5F7; --card:#FFFFFF; --line:#DDE1E6; --line-2:#EEF0F2;
+  --ink:#1F2933; --ink-2:#3E4C59; --muted:#52606D; --field:#9AA5B1;
+  --ok:#1E6B3A; --ok-bg:#E3F4E8; --warn:#92400E; --warn-bg:#FFF4E5; --err:#B42318; --err-bg:#FDECEA;
+  --info:#0F5BA8; --info-bg:#E8F0FA;
+  --d-bar:var(--cic-deep); --d-bg:#F3F2F1; --d-line:#E1DFDD; --d-pri:var(--cic-emerald); --d-ink:#242424; --d-muted:#605E5C;
+  --demo:#F4F5F7; --demo-ink:var(--ink); --demo-muted:var(--muted);
+font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.45;min-height:100vh;}
+#app#app .company-portal *{all:revert!important;box-sizing:border-box!important}
+#app#app .company-portal *{box-sizing: border-box !important;}
+#app#app .company-portal a{color: var(--navy) !important;}
+#app#app .company-portal a:hover{color: var(--navy-d) !important;}
+#app#app .company-portal button,#app#app .company-portal input,#app#app .company-portal select,#app#app .company-portal textarea{font: inherit !important; color: inherit !important;}
+#app#app .company-portal :focus-visible{outline: 2px solid var(--cic-deep) !important; outline-offset: 2px !important;}
+#app#app .company-portal .sr{position: absolute !important; left: -9999px !important;}
+#app#app .company-portal .demo{position: sticky !important; top: 0px !important; z-index: 50 !important; background: var(--demo) !important; color: var(--demo-ink) !important; display: flex !important; flex-wrap: wrap !important; gap: 8px 12px !important; align-items: center !important; padding: 8px 16px !important; font-size: 13px !important;}
+#app#app .company-portal .demo b{font-size: 14px !important; margin-right: 4px !important;}
+#app#app .company-portal .demo .seg{display: inline-flex !important; border: 1px solid var(--line) !important; border-radius: 6px !important; overflow: hidden !important;}
+#app#app .company-portal .demo .seg a{padding: 6px 12px !important; color: var(--demo-muted) !important; text-decoration: none !important;}
+#app#app .company-portal .demo .seg a.on{background: var(--gold) !important; color: rgb(27, 38, 51) !important; font-weight: 600 !important;}
+#app#app .company-portal .demo .sp{flex: 1 1 0% !important;}
+#app#app .company-portal .demo button{background: rgb(255, 255, 255) !important; border: 1px solid var(--line) !important; color: var(--demo-ink) !important; border-radius: 6px !important; padding: 6px 12px !important; cursor: pointer !important;}
+#app#app .company-portal .demo button:hover{border-color: var(--cic-emerald) !important; background: var(--cic-pale) !important;}
+#app#app .company-portal .demo{border-bottom: 1px solid var(--line) !important;}
+#app#app .company-portal .demo .seg a:hover{background: rgb(232, 238, 238) !important; color: var(--cic-deep) !important;}
+#app#app .company-portal .demo .badge{background: var(--gold) !important; color: rgb(27, 38, 51) !important; border-radius: 9px !important; padding: 0px 6px !important; font-size: 11px !important; font-weight: 700 !important; margin-left: 4px !important;}
+#app#app .company-portal .p-head{background: var(--navy) !important; color: rgb(255, 255, 255) !important;}
+#app#app .company-portal .p-head .in{max-width: 1200px !important; margin: 0px auto !important; padding: 12px 24px !important; display: flex !important; flex-wrap: wrap !important; gap: 12px !important; align-items: center !important; justify-content: space-between !important;}
+#app#app .company-portal .logo{display: flex !important; align-items: center !important; gap: 12px !important;}
+#app#app .company-portal .logo .mark{width: 38px !important; height: 38px !important; border: 2px solid var(--gold) !important; border-radius: 4px !important; display: flex !important; align-items: center !important; justify-content: center !important; font-size: 10px !important; font-weight: 700 !important; color: var(--gold) !important;}
+#app#app .company-portal .logo b{display: block !important; font-size: 16px !important;}
+#app#app .company-portal .logo small{color: rgb(200, 211, 224) !important; font-size: 12px !important;}
+#app#app .company-portal .p-nav{display: flex !important; flex-wrap: wrap !important; gap: 20px !important; align-items: center !important;}
+#app#app .company-portal .p-nav a{color: rgb(255, 255, 255) !important; text-decoration: none !important; padding-bottom: 2px !important; border-bottom: 2px solid transparent !important;}
+#app#app .company-portal .p-nav a.on{font-weight: 600 !important; border-bottom-color: var(--gold) !important;}
+#app#app .company-portal .p-nav .who{color: rgb(200, 211, 224) !important;}
+#app#app .company-portal .p-main{max-width: 1150px !important; margin: 0px auto !important; padding: 28px 24px 60px !important; display: flex !important; flex-direction: column !important; gap: 18px !important;}
+#app#app .company-portal .p-main.narrow{max-width: 760px !important;}
+#app#app .company-portal h1{margin: 0px !important; font-size: 24px !important; font-weight: 600 !important; color: var(--navy) !important;}
+#app#app .company-portal h2{margin: 0px !important; font-size: 17px !important; color: var(--navy) !important;}
+#app#app .company-portal h3{margin: 0px !important; font-size: 15px !important;}
+#app#app .company-portal .sub{margin: 4px 0px 0px !important; color: var(--muted) !important;}
+#app#app .company-portal .card{background: var(--card) !important; border: 1px solid var(--line) !important; border-radius: 6px !important; padding: 20px !important; display: flex !important; flex-direction: column !important; gap: 14px !important;}
+#app#app .company-portal .grid{display: grid !important; gap: 14px !important;}
+#app#app .company-portal .g2{grid-template-columns: repeat(2, minmax(0px, 1fr)) !important;}
+#app#app .company-portal .g3{grid-template-columns: repeat(3, minmax(0px, 1fr)) !important;}
+@media (max-width: 760px){#app#app .company-portal .g2,#app#app .company-portal .g3{grid-template-columns: 1fr !important;}}
+#app#app .company-portal .row{display: flex !important; flex-wrap: wrap !important; gap: 12px !important; align-items: center !important;}
+#app#app .company-portal .row.between{justify-content: space-between !important;}
+#app#app .company-portal .col{display: flex !important; flex-direction: column !important; gap: 6px !important;}
+#app#app .company-portal .f{display: flex !important; flex-direction: column !important; gap: 5px !important; min-width: 0px !important;}
+#app#app .company-portal .f > label,#app#app .company-portal .f > .lb{font-size: 13px !important; font-weight: 600 !important;}
+#app#app .company-portal .f input[type="text"],#app#app .company-portal .f input[type="email"],#app#app .company-portal .f input[type="password"],#app#app .company-portal .f input[type="date"],#app#app .company-portal .f input[type="datetime-local"],#app#app .company-portal .f input[type="number"],#app#app .company-portal .f input[type="tel"],#app#app .company-portal .f select,#app#app .company-portal .f textarea{height: 40px !important; border: 1px solid var(--field) !important; border-radius: 4px !important; padding: 0px 10px !important; background: rgb(255, 255, 255) !important; width: 100% !important;}
+#app#app .company-portal .f textarea{height: auto !important; padding: 8px 10px !important; resize: vertical !important;}
+#app#app .company-portal .f input[readonly],#app#app .company-portal .f input:disabled,#app#app .company-portal .f select:disabled{background: var(--bg) !important; color: var(--muted) !important;}
+#app#app .company-portal .f .hint{font-size: 12px !important; color: var(--muted) !important;}
+#app#app .company-portal .f .er{font-size: 12px !important; color: var(--err) !important;}
+#app#app .company-portal .f.bad input,#app#app .company-portal .f.bad select,#app#app .company-portal .f.bad textarea{border-color: var(--err) !important;}
+#app#app .company-portal .opts{display: flex !important; flex-wrap: wrap !important; gap: 8px 20px !important;}
+#app#app .company-portal .opts label,#app#app .company-portal .chk{display: flex !important; gap: 8px !important; align-items: center !important; font-weight: 400 !important;}
+#app#app .company-portal .btn{height: 40px !important; padding: 0px 18px !important; border-radius: 4px !important; border: 1px solid var(--navy) !important; background: rgb(255, 255, 255) !important; color: var(--navy) !important; font-weight: 600 !important; cursor: pointer !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important; text-decoration: none !important; white-space: nowrap !important;}
+#app#app .company-portal .btn.pri{background: var(--navy) !important; color: rgb(255, 255, 255) !important;}
+#app#app .company-portal .btn.ok{background: var(--ok) !important; border-color: var(--ok) !important; color: rgb(255, 255, 255) !important;}
+#app#app .company-portal .btn.danger{border-color: var(--err) !important; color: var(--err) !important;}
+#app#app .company-portal .btn.ghost{border-color: var(--field) !important; color: var(--ink-2) !important;}
+#app#app .company-portal .btn.sm{height: 32px !important; padding: 0px 12px !important; font-size: 13px !important;}
+#app#app .company-portal .btn:disabled{background: rgb(203, 210, 217) !important; border-color: rgb(203, 210, 217) !important; color: rgb(255, 255, 255) !important; cursor: not-allowed !important;}
+#app#app .company-portal .pill{display: inline-block !important; font-size: 12px !important; font-weight: 600 !important; padding: 3px 10px !important; border-radius: 12px !important; background: rgb(238, 240, 242) !important; color: var(--ink-2) !important; white-space: nowrap !important;}
+#app#app .company-portal .pill.ok{background: var(--ok-bg) !important; color: var(--ok) !important;}
+#app#app .company-portal .pill.warn{background: var(--warn-bg) !important; color: var(--warn) !important;}
+#app#app .company-portal .pill.info{background: var(--info-bg) !important; color: var(--info) !important;}
+#app#app .company-portal .pill.err{background: var(--err-bg) !important; color: var(--err) !important;}
+#app#app .company-portal .note{border-radius: 6px !important; padding: 12px 16px !important; font-size: 14px !important;}
+#app#app .company-portal .note.info{background: rgb(225, 235, 245) !important; color: var(--navy-d) !important;}
+#app#app .company-portal .note.warn{background: var(--warn-bg) !important; color: rgb(107, 62, 0) !important; border: 1px solid rgb(240, 184, 102) !important;}
+#app#app .company-portal .note.err{background: var(--err-bg) !important; color: var(--err) !important;}
+#app#app .company-portal .note.ok{background: var(--ok-bg) !important; color: var(--ok) !important;}
+#app#app .company-portal .tbl{width: 100% !important; border-collapse: collapse !important; font-size: 14px !important;}
+#app#app .company-portal .tbl th{text-align: left !important; background: var(--bg) !important; padding: 10px 12px !important; font-weight: 600 !important; border-bottom: 1px solid var(--line) !important;}
+#app#app .company-portal .tbl td{padding: 12px !important; border-bottom: 1px solid var(--line-2) !important; vertical-align: top !important;}
+#app#app .company-portal .tbl tr.click{cursor: pointer !important;}
+#app#app .company-portal .tbl tr.click:hover td{background: rgb(248, 250, 252) !important;}
+#app#app .company-portal .scroll{overflow-x: auto !important; background: rgb(255, 255, 255) !important; border: 1px solid var(--line) !important; border-radius: 6px !important;}
+#app#app .company-portal .drop{border: 2px dashed var(--field) !important; border-radius: 6px !important; padding: 14px !important; background: rgb(250, 251, 252) !important; display: flex !important; flex-wrap: wrap !important; gap: 10px !important; align-items: center !important; justify-content: space-between !important; color: var(--muted) !important;}
+#app#app .company-portal .kpis{display: grid !important; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important; gap: 12px !important;}
+#app#app .company-portal .kpi{background: rgb(255, 255, 255) !important; border: 1px solid var(--line) !important; border-radius: 6px !important; padding: 14px !important;}
+#app#app .company-portal .kpi small{color: var(--muted) !important;}
+#app#app .company-portal .kpi b{display: block !important; font-size: 26px !important;}
+#app#app .company-portal .p-head{background: rgb(18, 50, 79) !important;}
+@media print{#app#app .company-portal body *{visibility: hidden !important;}}
+#app#app .company-portal .p-head,#app#app .company-portal .p-main{font-family: "Fira Sans", "Noto Sans TC", "Segoe UI", system-ui, sans-serif !important;}
+#app#app .company-portal .p-head{background: rgb(255, 255, 255) !important; color: var(--cic-deep) !important; border-bottom: 1px solid var(--line) !important;}
+#app#app .company-portal .p-head .in{padding-top: 16px !important; padding-bottom: 16px !important;}
+#app#app .company-portal .p-nav a{padding: 8px 0px !important; border-bottom-width: 3px !important; color: var(--ink-2) !important;}
+#app#app .company-portal .p-nav a.on{color: var(--cic-emerald) !important; border-bottom-color: var(--cic-emerald) !important;}
+#app#app .company-portal .p-main{gap: 20px !important;}
+#app#app .company-portal .p-main h1{font-size: 28px !important; line-height: 1.25 !important; font-weight: 700 !important; color: var(--cic-deep) !important;}
+#app#app .company-portal .p-main h2{font-size: 20px !important; line-height: 1.25 !important; font-weight: 600 !important; color: var(--cic-deep) !important;}
+#app#app .company-portal .p-main :is(.card, .scroll, .kpi, .side > .menu){border-radius: 4px !important;}
+#app#app .company-portal .p-main .card{gap: 16px !important;}
+#app#app .company-portal .p-main .kpi b{color: var(--cic-deep) !important;}
+#app#app .company-portal .p-main .tbl th{background: var(--cic-pale) !important; color: var(--cic-deep) !important;}
+#app#app .company-portal .p-main .note.info{background: var(--cic-pale) !important; color: var(--cic-deep) !important; border-left: 3px solid var(--cic-emerald) !important;}
+#app#app .company-portal :is(.p-main, .gw) :is(input[type="checkbox"], input[type="radio"]){accent-color: var(--cic-emerald) !important;}
+@media (max-width: 600px){#app#app .company-portal .p-head .in{padding: 14px 16px !important;}}
+@media (max-width: 600px){#app#app .company-portal .p-nav{gap: 8px 16px !important;}}
+@media (max-width: 600px){#app#app .company-portal .p-main{padding: 24px 16px 40px !important;}}
+@media (max-width: 600px){#app#app .company-portal .p-main h1{font-size: 24px !important;}}
+#app#app .company-portal .p-main{padding-bottom: 100px !important; scroll-margin-top: 90px !important;}
+#app#app .company-portal .p-main .card{border-radius: 10px !important;}
+#app#app .company-portal .p-main .sub{line-height: 1.6 !important;}
+#app#app .company-portal .p-head .in{min-height: 92px !important; padding: 20px 24px !important; gap: 20px !important;}
+#app#app .company-portal .p-head .p-nav{gap: 12px 24px !important;}
+#app#app .company-portal .p-head .p-nav a{font-size: 16px !important; line-height: 1.5 !important;}
+@media (max-width: 850px){#app#app .company-portal .p-head .in{align-items: flex-start !important; gap: 16px !important;}}
+@media (max-width: 850px){#app#app .company-portal .p-head .p-nav{width: 100% !important; gap: 8px 20px !important;}}
+@media (max-width: 600px){#app#app .company-portal .p-head .in{min-height: 80px !important; padding: 16px !important;}}
+#app#app .company-portal .internal-history{padding-left: 20px !important; margin: 0px !important;}
+#app#app .company-portal .internal-history li{padding: 0px 0px 16px !important;}
+#app#app .company-portal .internal-history small{color: var(--muted) !important;}
+#app#app .company-portal .internal-history p{margin: 5px 0px 0px !important;}
+#app#app .company-portal .portal-section{min-width: 0px !important; display: flex !important; flex-direction: column !important; gap: 14px !important;}
+#app#app .company-portal .portal-section > .portal-section-title{color: var(--cic-deep) !important; line-height: 1.3 !important; margin: 0px !important;}
+#app#app .company-portal .portal-section > .card{margin: 0px !important; width: 100% !important; min-width: 0px !important;}
+#app#app .company-portal .p-head.citf-bar{position: sticky !important; top: 48px !important; z-index: 40 !important; background: rgb(11, 122, 98) !important; color: rgb(255, 255, 255) !important; border-bottom: 0px !important;}
+#app#app .company-portal .citf-bar .in{align-items: center !important; min-height: 72px !important; padding: 10px 24px !important;}
+#app#app .company-portal .citf-nav{margin-left: auto !important; align-items: center !important; gap: 6px 18px !important;}
+#app#app .company-portal .hub-title{color: rgb(255, 255, 255) !important; font-weight: 700 !important; font-size: 18px !important; text-decoration: none !important; white-space: nowrap !important;}
+#app#app .company-portal .citf-nav .nav-link{font-size: 15px !important; font-weight: 600 !important; color: rgb(255, 255, 255) !important; border-bottom: 3px solid transparent !important; padding: 8px 0px !important; text-decoration: none !important;}
+#app#app .company-portal .citf-nav .nav-link.on{color: rgb(255, 255, 255) !important; border-bottom-color: rgb(255, 255, 255) !important;}
+#app#app .company-portal .nav-sep{color: rgba(255, 255, 255, 0.55) !important; font-weight: 400 !important; padding: 0px 4px !important; user-select: none !important; line-height: 1 !important;}
+#app#app .company-portal .co-menu{position: relative !important;}
+#app#app .company-portal .co-logo{width: 42px !important; height: 42px !important; border-radius: 50% !important; border: 0px !important; background: rgb(255, 255, 255) !important; color: rgb(0, 121, 113) !important; font-weight: 700 !important; font-size: 13px !important; letter-spacing: 0.03em !important; display: grid !important; place-items: center !important; cursor: pointer !important; padding: 0px !important;}
+#app#app .company-portal .co-drop{display: none !important; position: absolute !important; right: 0px !important; top: calc(100% + 6px) !important; min-width: 220px !important; background: rgb(255, 255, 255) !important; border: 1px solid var(--line) !important; border-radius: 10px !important; box-shadow: rgba(8, 86, 105, 0.14) 0px 12px 28px !important; padding: 8px !important; z-index: 60 !important; flex-direction: column !important; gap: 4px !important;}
+#app#app .company-portal .co-drop strong{display: block !important; padding: 8px 10px 6px !important; color: var(--cic-deep) !important; font-size: 13px !important; line-height: 1.4 !important;}
+#app#app .company-portal .co-drop button{display: block !important; width: 100% !important; text-align: left !important; background: none !important; border: 0px !important; border-radius: 6px !important; padding: 10px 12px !important; font-style: inherit !important; font-variant: inherit !important; font-stretch: inherit !important; font-size: inherit !important; line-height: inherit !important; font-family: inherit !important; font-optical-sizing: inherit !important; font-size-adjust: inherit !important; font-kerning: inherit !important; font-feature-settings: inherit !important; font-variation-settings: inherit !important; font-language-override: inherit !important; font-weight: 600 !important; color: var(--ink) !important; text-decoration: none !important; cursor: pointer !important;}
+@media (max-width: 640px){#app#app .company-portal .citf-bar .in{padding: 12px 16px !important; min-height: 64px !important; gap: 10px !important;}}
+@media (max-width: 640px){#app#app .company-portal .citf-nav{width: 100% !important; justify-content: flex-start !important; gap: 8px 14px !important;}}
+@media (max-width: 640px){#app#app .company-portal .citf-nav .nav-link{font-size: 14px !important;}}
+#app#app .company-portal .p-nav a{white-space: nowrap !important;}
+#app#app .company-portal .co-drop button[aria-current="true"]{background: rgb(244, 251, 248) !important; color: rgb(11, 122, 98) !important;}
+#app#app .company-portal .citf-bar .co-drop .who-role{display: block !important; padding: 0px 10px 6px !important; font-size: 12px !important; color: var(--muted) !important; font-weight: 500 !important;}
+#app#app .company-portal .co-menu.open .co-drop{display:flex!important}
+#app#app .company-portal .p-head.citf-bar{top:0!important}
+#app#app .company-portal [hidden]{display:none!important}
+#app#app .company-portal .registration-particulars{display:flex!important;flex-direction:column!important;gap:16px!important}#app#app .company-portal .registration-particulars>summary{cursor:pointer!important;font-weight:600!important}
+#app#app .company-portal input::placeholder,#app#app .company-portal textarea::placeholder{color:rgb(138,146,153)!important;opacity:1!important}
+#app#app .company-portal .kpi b[style*="20px"]{font-size:20px!important}#app#app .company-portal input[name^=code]{height:36px!important;width:140px!important;border:1px solid var(--field)!important;border-radius:4px!important;padding:0 8px!important}
+#app#app .company-portal .co-logo:hover,#app#app .company-portal .co-menu.open .co-logo,#app#app .company-portal .co-menu:focus-within .co-logo{background:#e7f6f3!important;color:#085669!important}
+#app#app .company-portal .co-drop button:hover{background:var(--cic-pale)!important;color:var(--cic-deep)!important}#app#app .company-portal .co-drop::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}
+#app#app .company-portal .p-main .btn:not(:disabled):not(.pri):not(.ok):not(.danger):hover{background:var(--cic-pale)!important;border-color:var(--cic-emerald)!important;color:var(--cic-deep)!important}#app#app .company-portal .p-main .btn.pri:not(:disabled):hover{background:var(--cic-deep)!important;border-color:var(--cic-deep)!important;color:#fff!important}
+</style>
 <div id="modalRoot"></div>
 <div id="toastRoot" aria-live="polite"></div>
 <script>
@@ -1625,7 +1813,8 @@ function ensureDemoPortalAccounts() {
     { email: 'carmen.lau@harbourbuild.example.com', companyId: 'c1', role: 'Company Admin', name: 'Carmen Lau', kind: 'applicant' },
     { email: 'kenny.wong@harbourbuild.example.com', companyId: 'c1', role: 'Company User', name: 'Kenny Wong', kind: 'applicant' },
     { email: 'grace.ho@smartsite.example.com', companyId: 'c3', role: 'Company Admin', name: 'Grace Ho', kind: 'vendor' },
-    { email: 'ivan.cheng@kmic.example.com', companyId: 'c2', role: 'Company Admin', name: 'Ivan Cheng', kind: 'applicant' }
+    { email: 'ivan.cheng@kmic.example.com', companyId: 'c2', role: 'Company Admin', name: 'Ivan Cheng', kind: 'applicant' },
+    { email: 'company.admin.preview@example.com', companyId: 'c1', role: 'Company Admin', name: 'Company Preview Admin', kind: 'applicant', companyPortalEntry:true }
   ];
   specs.forEach(spec => {
     let u = S.users.find(x => String(x.email || '').toLowerCase() === spec.email);
@@ -1637,15 +1826,15 @@ function ensureDemoPortalAccounts() {
       if (!u.kind) u.kind = spec.kind;
       if (!u.name) u.name = spec.name;
     }
+    if (spec.companyPortalEntry) { u.companyPortalEntry = true; delete u.localCompanyPreview; }
   });
   if (S.sessions && S.sessions.portal && !S.users.find(x => x.id === S.sessions.portal)) {
     let email = '';
     try { email = String(new URLSearchParams(location.search).get('email') || '').trim().toLowerCase(); } catch (e) {}
-    const u = (email && S.users.find(x => x.email.toLowerCase() === email)) || S.users.find(x => x.email === 'kenny.wong@harbourbuild.example.com');
+    const u = (email && S.users.find(x => !x.companyPortalEntry && x.email.toLowerCase() === email)) || S.users.find(x => x.email === 'kenny.wong@harbourbuild.example.com');
     S.sessions.portal = u ? u.id : null;
   }
 }
-
 /**
  * CICAPOS AI Assist client – mirrors plugins/CICAPOS.Plugins/Ai
  * Actions: prefill | validate_upload | validate_form | suggest
@@ -3232,7 +3421,7 @@ const me = () => (S.users || []).find(u => u.id === (S.sessions || {}).portal);
 const myCo = () => { const u = me(); return u ? (company(u.companyId) || null) : null; };
 const isAdmin = () => (me() || {}).role === 'Company Admin';
 const L = {
-  EN:{home:'Home', citf:'CITF Applications', pal:'Pre-approved List', co:'My Company', signin:'Sign in', reg:'Register company', out:'Sign out'},
+  EN:{home:'Home', citf:'CITF Applications', pal:'Pre-approved List', co:'My Company', signin:'Sign in', reg:'Register company', out:'Log out'},
   TC:{home:'首頁', citf:'CITF 申請', pal:'預先批核清單', co:'我的公司', signin:'登入', reg:'公司登記', out:'登出'},
   SC:{home:'首頁', citf:'CITF 申請', pal:'預先批核清單', co:'我的公司', signin:'登入', reg:'公司登記', out:'登出'}};
 L.SC = L.TC;
@@ -3240,7 +3429,7 @@ const T = k => (L[UI.lang] || L.EN)[k] || L.EN[k];
 const I18N_ROWS = [
   ["CIC Company Portal","建造業議會公司入口網站"],
   ["CITF Application Portal & Pre-approved List · Power Pages","CITF 申請入口及預先批核清單 · Power Pages"],
-  ["Messages","訊息"],["Notifications","通知"],["Sign in","登入"],["Sign out","登出"],
+  ["Messages","訊息"],["Notifications","通知"],["Sign in","登入"],["Log out","登出"],
   ["My Company","我的公司"],["CITF Applications","CITF 申請"],["Pre-approved List","預先批核清單"],
   ["Register company","公司登記"],["Register your company","登記你的公司"],
   ["One company account and one sign-in for CITF and other CIC services.","一個公司帳戶，即可登入 CITF 及其他建造業議會服務。"],
@@ -4064,7 +4253,7 @@ function vHome() {
     <div class="row citf-signin-actions"><button class="btn pri" data-act="login">Sign in</button><button class="btn ghost" type="button" data-act="iamsmart">Sign in with iAM Smart <small>(optional)</small></button></div>
     <span>New company? <a href="#/p/register">Register your company</a> · Already registered, waiting for approval? <a href="#/p/track">Track my registration</a></span></form>
   <div class="card" style="flex:1 1 300px"><h2>Demo Accounts</h2><p style="margin:0;font-size:13px">Password for all: <b>Passw0rd!</b></p>
-    ${[['carmen.lau@harbourbuild.example.com', 'Main contractor · Company Admin · applications, Q&A, DR'], ['kenny.wong@harbourbuild.example.com', 'Same company · Company User'], ['grace.ho@smartsite.example.com', 'Vendor · Pre-approved List'], ]
+    ${[['carmen.lau@harbourbuild.example.com', 'Main contractor · Company Admin · applications, Q&A, DR'], ['kenny.wong@harbourbuild.example.com', 'Same company · Company User'], ['grace.ho@smartsite.example.com', 'Vendor · Pre-approved List'], ['company.admin.preview@example.com', 'Company Portal · Company Admin']]
       .map(x => `<button class="btn sm ghost" style="justify-content:flex-start;height:auto;padding:8px 12px;white-space:normal;text-align:left" data-act="fillLogin" data-e="${x[0]}">${x[0]}<br><small style="font-weight:400">${x[1]}</small></button>`).join('')}</div></div>`);
 }
 
@@ -4140,10 +4329,10 @@ function coProfile(c) { const ro = !isAdmin(); const lock = !!c.pendingChange; c
   <div class="grid g2">${fld('Registered address', 'address', c.address, {ro})}${fld('Correspondence address', 'corr', c.corr, {ro})}</div>
   <div class="grid g3">${fld('Contact person', 'cName', ct.name, {ro})}${fld('Telephone', 'cPhone', ct.phone, {ro})}${fld('Mobile', 'cMobile', ct.mobile, {ro})}</div>
   ${ro ? '' : `<div class="row"><button class="btn pri" data-act="coSave">${c.status === 'RFI' ? 'Resubmit to CIC' : 'Save changes'}</button><span class="hint">Changing the English or Chinese name or BR number locks those fields until a CIC Officer re-verifies them.</span></div>`}</form>`; }
-function coUsers(c, users) {
+function coUsers(c, users, actual) {
   return `<div class="card"><div class="row between"><h2>Users and application access</h2>${isAdmin() ? '<button class="btn pri sm" data-act="inviteDlg">+ Invite user</button>' : ''}</div>
   <div class="scroll"><table class="tbl"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>CITF</th><th>Pre-approved List</th><th>Last sign-in</th></tr></thead><tbody>
-  ${users.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.email)}</td><td>${esc(x.role)}</td>${['citf', 'pal'].map(k => `<td><input type="checkbox" data-act="ent" data-u="${x.id}" data-k="${k}" ${((x.ents || c.ents) || {})[k] ? 'checked' : ''} ${isAdmin() && x.role !== 'Company Admin' ? '' : 'disabled'} aria-label="${k}"></td>`).join('')}<td>${x.pending ? pill('Invited') : fmtDT(x.last || addDays(now(), -1))}</td></tr>`).join('')}</tbody></table></div>
+  ${users.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.email)}</td><td>${esc(x.role)}</td>${['citf', 'pal'].map(k => `<td><input type="checkbox" data-act="ent" data-u="${x.id}" data-k="${k}" ${((x.ents || c.ents) || {})[k] ? 'checked' : ''} ${isAdmin() && x.role !== 'Company Admin' ? '' : 'disabled'} aria-label="${k}"></td>`).join('')}<td>${x.pending ? pill('Invited') : x.last ? fmtDT(x.last) : actual ? 'Not recorded' : fmtDT(addDays(now(), -1))}</td></tr>`).join('')}</tbody></table></div>
   <span class="hint">User changes sync to Okta in real time (SCIM). Company Admins manage their own staff without asking CIC.</span></div>`; }
 function coDocs(c) { const docs = (c.docs && c.docs.length) ? c.docs : [{type:'BR certificate', file:'BR_' + (c.br || '') + '.pdf'}];
   return `<div class="card"><div class="row between"><h2>Document vault</h2><button class="btn sm pri" data-act="vaultUp">Upload renewed BR</button></div>
@@ -5046,7 +5235,7 @@ function vAppView(id, tab) {
   const warn = a.status === 'Pending information' && stage === 'application' ? `<div class="note warn">CIC needs more information. <a href="#/p/app/${a.id}/qa">Answer the queries</a>.</div>` : '';
   const aiNote = stage === 'application' && ['Vetting in progress','Under review','Pending committee','Pending information'].includes(a.status) && a.aiQuality
     ? `<div class="note info">AI quality check source: <b>${esc(a.aiQuality.source || 'unknown')}</b>${a.aiQuality.model ? ' · ' + esc(a.aiQuality.model) : ''}. A CIC officer reviews the findings. AI does not approve the application.</div>` : '';
-  return pPage('citf', `<div><a class="dash-back" href="#/p/citf/applications">← My Application</a><div class="row between"><h1>${esc(a.ref)}</h1>${pill(a.status)}</div><p class="sub">${esc((a.schemes || []).join(', '))} · ${esc(a.project || 'Project not set')}${a.submittedOn ? ' · submitted ' + fmtD(a.submittedOn) + ' · pledged result ' + fmtD(pledgeDate(a)) : ''}</p></div>${stageNav}${stepper}${aiNote}${warn}${subnav}${body}`);
+  return pPage('citf', `<div><a class="dash-back" href="#/p/citf/applications">← My Application</a><div class="row between"><h1>${esc(a.ref)}</h1>${pill(a.status)}</div><p class="sub">${esc((a.schemes || []).join(', '))} · ${esc(a.project || 'Project not set')}${a.submittedOn ? ' · submitted ' + fmtD(a.submittedOn) + ' · pledged result ' + fmtD(pledgeDate(a)) : ''}</p></div>${stageNav}${stepper}${aiNote}${warn}${subnav}${body}`).replace('class="p-main ', 'class="p-main application-detail ');
 }
 function changeTab(a) { const cr = a.change;
   if (a.status !== 'Approved') return '<div class="card"><span>Change requests and withdrawals are available after approval.</span></div>';
@@ -5094,7 +5283,7 @@ const ico = (k, s) => `<svg width="${s || 16}" height="${s || 16}" viewBox="0 0 
   palRequestRows = function (reqs) { return C4_PAL_ROWS(reqs).replace(/<(a|button)([^>]*class="btn sm[^>]*?)>(Continue|View|Open case|Correspondence|Withdraw|Acknowledgement)<\/(?:a|button)>/g, (all, tag, attrs, label) => { const icons = {Continue:'edit', View:'eye', 'Open case':'chat', Correspondence:'chat', Withdraw:'x', Acknowledgement:'doc'}; return `<${tag}${attrs.replace(/class="([^"]+)"/, 'class="$1 icon-action"')} title="${label}" data-tooltip="${label}" aria-label="${label}">${ico(icons[label])}</${tag}>`; }); }; }
 const ROLE = () => UI.d365User.split('(')[1] || '';
 const isOfficer = () => /Review Officer|Vetting Officer/.test(ROLE()); const isApprover = () => ROLE().startsWith('Approver'); const isFinance = () => ROLE().startsWith('Finance'); const isAdminD = () => ROLE().startsWith('Administrator');
-const meD = () => UI.d365User.split(' (')[0];
+const meD = () => inCompanyPortal() && companyPortalOfficer() ? me().name + ' (CIC Officer demo)' : UI.d365User.split(' (')[0];
 const dot = (t) => { const c = {Verified:'#107C10', Approved:'#107C10', Paid:'#107C10', Listed:'#107C10', Active:'#107C10', Sent:'#107C10', Completed:'#107C10', 'Finance signed off':'#107C10', Endorsed:'#107C10', Pass:'#107C10',
   Available:'#107C10', Unavailable:'#C19C00', Masked:'#C19C00', 'Full value':'#107C10', 'Awaiting CIC':'#C19C00', 'Awaiting applicant':'#0F6CBD', Closed:'#8A8886', Suspended:'#C19C00', Locked:'#C50F1F', Deactivated:'#8A8886', 'Pending Vetting':'#C19C00', 'New – unassigned':'#C19C00', 'In review':'#0F6CBD', 'Awaiting information (RFI)':'#8A8886', 'Profile change to review':'#C19C00', High:'#C50F1F', Medium:'#C19C00', Low:'#107C10', RFI:'#C19C00', 'Pending information':'#C19C00', Queued:'#C19C00', 'Pending approval':'#C19C00', 'Pending review':'#C19C00', Circulated:'#C19C00', 'Not started':'#8A8886', Draft:'#8A8886',
   Submitted:'#0F6CBD', 'Vetting in progress':'#0F6CBD', Vetting:'#0F6CBD', 'Under review':'#0F6CBD', 'Pending committee':'#5C2E91', Scheduled:'#0F6CBD', 'Under internal review':'#0F6CBD', 'DR approved – pending transfer':'#0F6CBD', 'In progress':'#0F6CBD', 'Invitations sent':'#0F6CBD',
@@ -5670,7 +5859,7 @@ var A = window.A = {
       saveFile((title.replace(/\W+/g,'_') || 'export').slice(0,40) + '_' + now().toISOString().slice(0,10) + '.xlsx', xlsx([[title.slice(0,28), rows.length && Array.isArray(rows[0]) ? rows : [['(no table)']]]])); toast('Excel downloaded'); },
   noop() { toast('Not part of this prototype'); }, close() { closeModal(); }, scrim() { closeModal(); }, goto(el) { go(el.dataset.h); }, refresh() { if (dvAvailable()) { toast('Refreshing from Dataverse…'); dvHydrate().then(() => { render(); }); } else { render(); toast('Refreshed'); } },
   openMail() { mailbox(); }, guide() { guide(); }, reset() { dlg('Reset demo data?', '<p style="margin:0">All changes made in this browser are discarded and the sample data is restored.</p>', 'resetDo', 'Reset'); },
-  resetDo() { try { localStorage.removeItem(KEY); } catch (e) {} S = seed(); try { ensureDemoPortalAccounts(); } catch (e2) {} save(); UI.reg = null; UI.chat = []; UI.buddyChat = []; UI.drForm = null; closeModal(); go(DEFAULT_ROUTE); toast('Demo data reset'); },
+  resetDo() { try { localStorage.removeItem(KEY); } catch (e) {} S = seed(); try { ensureDemoPortalAccounts(); } catch (e2) {} save(); UI.reg = null; UI.companyRegistrationDrafts = {}; UI.chat = []; UI.buddyChat = []; UI.drForm = null; closeModal(); go(DEFAULT_ROUTE); toast('Demo data reset'); },
   login(el) { const d = formData(el); UI.login = d;
     try { ensureDemoPortalAccounts(); } catch (e0) {}
     const email = String(d.email || '').trim().toLowerCase();
@@ -5696,14 +5885,14 @@ var A = window.A = {
   bell() { const n = myNotes(); modal(`<h2>Notifications</h2>${n.map(x => `<a class="todo" href="${x[1]}" data-act="noteGo" data-h="${x[1]}" style="display:block;margin-bottom:6px"><span>${esc(x[0])}</span></a>`).join('') || '<span>No new notifications.</span>'}`); },
   noteGo(el) { closeModal(); go(el.dataset.h); },
   extSys() { toast('Opens the external CIC system with single sign-on (no second login)'); },
-  regBR(el) { const d = Object.assign(UI.reg, formData(el)); Object.assign(d, {brFile:'BR_Certificate_Lantau.pdf', aiDone:true, br:'68899001', branch:'000', brExpiry:'2027-10-15', nameEn:'Lantau Smart Construction Limited', nameTc:'大嶼智能建造有限公司', address:'Room 1203, 12/F, Tower 2, Lantau Plaza, Tung Chung'}); render(); toast('AI read the BR certificate and pre-filled 6 fields'); },
-  otpSend(el) { const d = Object.assign(UI.reg, formData(el)); const k = el.dataset.k; if (k === 'E' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.cEmail || '')) { UI.err = {cEmail:'Enter a valid email first'}; return render(); }
+  regBR(el) { const d = Object.assign(registrationDraft(), formData(el)); Object.assign(d, {brFile:'BR_Certificate_Lantau.pdf', aiDone:true, br:'68899001', branch:'000', brExpiry:'2027-10-15', nameEn:'Lantau Smart Construction Limited', nameTc:'大嶼智能建造有限公司', address:'Room 1203, 12/F, Tower 2, Lantau Plaza, Tung Chung'}); render(); toast('AI read the BR certificate and pre-filled 6 fields'); },
+  otpSend(el) { const d = Object.assign(registrationDraft(), formData(el)); const k = el.dataset.k; if (k === 'E' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.cEmail || '')) { UI.err = {cEmail:'Enter a valid email first'}; return render(); }
     if (k === 'M' && !/^[4-9]\d{3} ?\d{4}$/.test(d.cMobile || '')) { UI.err = {cMobile:'Enter an 8-digit Hong Kong mobile number'}; return render(); }
     UI.err = {}; d['sent' + k] = true; if (k === 'E') { email('otp', d.cEmail, {Code:'246810'}); toast('Code emailed – see Demo mailbox (246810)'); } else toast('SMS sent to ' + d.cMobile + ' (demo code 135790)'); save(); render(); },
-  otpCheck(el) { const d = Object.assign(UI.reg, formData(el)); const k = el.dataset.k; const ok = (k === 'E' ? '246810' : '135790') === (d['code' + k] || '').trim();
+  otpCheck(el) { const d = Object.assign(registrationDraft(), formData(el)); const k = el.dataset.k; const ok = (k === 'E' ? '246810' : '135790') === (d['code' + k] || '').trim();
     UI.err = ok ? {} : {['otp' + k]:'Code is not correct'}; if (ok) d['otp' + k] = true; render(); },
   pics() { modal(`<h2>Personal Information Collection Statement</h2><p style="margin:0">[Sample PICS] The CIC collects the personal data in this form to verify your company, administer CITF and other CIC services, and contact you. Data may be shared with CIC’s service providers for these purposes. You may request access to or correction of your data by writing to the CIC Data Protection Officer.</p><div class="acts"><button class="btn pri" data-act="close">Close</button></div>`); },
-  regSubmit(el) { const d = Object.assign(UI.reg, formData(el)); const e = {};
+  regSubmit(el) { const d = Object.assign(registrationDraft(), formData(el)); const e = {};
     ['nameEn', 'type', 'address', 'cName', 'cEmail', 'cMobile', 'brExpiry'].forEach(k => { if (!String(d[k] || '').trim()) e[k] = 'Required'; });
     if (!/^\d{8}$/.test(d.br || '')) e.br = 'BR number must be 8 digits'; if (!/^\d{3}$/.test(d.branch || '')) e.branch = 'Branch code must be 3 digits';
     if (!d.otpE) e.otpE = 'Verify your email with the one-time code'; if (!d.otpM) e.otpM = 'Verify your mobile with the one-time code'; if (!d.consent1) e.consent1 = 'Consent is required to register';
@@ -5713,11 +5902,11 @@ var A = window.A = {
     const id = uid('c'); S.companies[id] = {id, nameEn:d.nameEn, nameTc:d.nameTc, type:d.type, br:d.br, branch:d.branch, brExpiry:d.brExpiry, address:d.address, corr:d.corr, website:d.website, domain:d.domain, status:'Pending Vetting', companyId:'', submittedOn:now().toISOString(), risk:'Low',
       contact:{name:d.cName, title:d.cTitle, email:d.cEmail, phone:d.cPhone, mobile:d.cMobile}, shareholders:[], sites:[], bank:null, docs:[{type:'BR certificate', file:d.brFile || 'BR.pdf', on:now().toISOString()}], ai:{flags:['All BR fields match the form', 'BR expiry ' + fmtD(d.brExpiry) + ' – valid']}, checklist:{}, history:[{on:now().toISOString(), what:'Registration submitted via Company Portal (email + mobile OTP verified, PICS consent ' + (d.consent2 ? 'incl. marketing' : 'collection only') + ')', by:d.cName}], ents:{citf:true, pal:d.type === 'Materials / Product Supplier'}};
     S.users.push({id:uid('u'), email:d.cEmail, pw:'Passw0rd!', companyId:id, role:'Company Admin', name:d.cName, kind:d.type === 'Materials / Product Supplier' ? 'vendor' : 'applicant'});
-    email('coSubmitted', d.cEmail, {Name:d.cName, Company:d.nameEn}); UI.newCo = id; S.lastReg = id; UI.reg = null; S.regDraft = null; save(); go('#/p/regdone'); },
+    email('coSubmitted', d.cEmail, {Name:d.cName, Company:d.nameEn}); UI.newCo = id; S.lastReg = id; clearRegistrationDraft(); save(); go('#/p/regdone'); },
   coSave(el) { const c = myCo(), d = formData(el); if (c.status === 'RFI' && (c.rfiDocs || []).some(r => !r.file)) { toast('Upload every requested document before resubmitting', true); return; }
     if (c.status === 'RFI' && c.rfiDocs) { c.rfiDocs.forEach(r => { c.docs.push({type:r.type, file:r.file, on:r.on, rfi:true, aiNote:r.aiNote}); if (/^BR/.test(r.type)) c.brRenewed = true; });
       c.history.push({on:now().toISOString(), what:'RFI documents uploaded: ' + c.rfiDocs.map(r => r.type).join(', '), by:me().name}); c.ai.flags = c.ai.flags.filter(f => !(c.brRenewed && /Company name on BR/.test(f))); c.rfiDocs = null; } const crit = {}; if (d.nameEn !== c.nameEn) crit.nameEn = d.nameEn; if (d.nameTc !== c.nameTc) crit.nameTc = d.nameTc; if (d.br !== c.br) crit.br = d.br;
-    Object.assign(c, {type:d.type, website:d.website, address:d.address, corr:d.corr}); Object.assign(c.contact, {name:d.cName, phone:d.cPhone, mobile:d.cMobile});
+    Object.assign(c, {type:inCompanyPortal() && !String(d.type || '').trim() ? c.type : d.type, website:d.website, address:d.address, corr:d.corr}); Object.assign(c.contact, {name:d.cName, phone:d.cPhone, mobile:d.cMobile});
     c.history.push({on:now().toISOString(), what:'Profile updated (operational fields)', by:me().name});
     if (Object.keys(crit).length) { c.pendingChange = crit; c.history.push({on:now().toISOString(), what:'Legal field change submitted – locked for CIC review', by:me().name}); toast('Saved. Legal-field changes are locked until CIC re-verifies them'); }
     else toast(c.status === 'RFI' ? 'Resubmitted to CIC' : 'Saved – recorded in the audit log');
@@ -6210,7 +6399,7 @@ Object.assign(A, {
     if (!d.cat) { er.textContent = 'Choose a reason category'; return; } if (String(d.reason || '').trim().length < 20) { er.textContent = 'Write a rationale of at least 20 characters'; return; }
     if ((k === 'Deactivate' || k === 'Reactivate') && !d.conf) { er.textContent = 'Confirm the approval first'; return; }
     const from = c.status; c.status = g.to; if (k === 'Suspend') c.reviewBy = d.review;
-    audit({by:meD(), role:ROLE(), entity:'Company · ' + c.nameEn, action:k, from:from === 'Verified' ? 'Active' : from, to:g.to === 'Verified' ? 'Active' : g.to, category:d.cat, reason:d.reason.trim() + (d.review ? ' (review by ' + fmtD(d.review) + ')' : '')});
+    audit({by:meD(), role:inCompanyPortal() && companyPortalOfficer() ? 'CIC Officer demo' : ROLE(), entity:'Company · ' + c.nameEn, action:k, from:from === 'Verified' ? 'Active' : from, to:g.to === 'Verified' ? 'Active' : g.to, category:d.cat, reason:d.reason.trim() + (d.review ? ' (review by ' + fmtD(d.review) + ')' : '')});
     c.history.push({on:now().toISOString(), what:'Account ' + k.toLowerCase() + ' – ' + d.cat, by:meD()});
     S.users.filter(u => u.companyId === c.id).forEach(u => email('gov', u.email, {Name:u.name, Company:c.nameEn, Action:g.to === 'Verified' ? 'reactivated' : g.to.toLowerCase()}));
     save(); closeModal(); render(); toast(`Account ${g.to === 'Verified' ? 'active' : g.to.toLowerCase()} · Okta updated · users emailed · audit entry #${S.audit.length}`); },
@@ -7860,11 +8049,11 @@ const APP_CATS = [['Levy-paying contractor', 'Paid levy to CIC for construction 
   ['Professional institution', 'Manpower Development only', ''], ['Trade association / labour union', 'Manpower Development; needs size self-declaration', ''], ['Statutory organisation', 'Local collaborative courses only', 'stat']];
 const HK_BANKS = ['004 The Hongkong and Shanghai Banking Corporation', '012 Bank of China (Hong Kong)', '024 Hang Seng Bank', '003 Standard Chartered Bank (Hong Kong)', '009 China Construction Bank (Asia)', '015 The Bank of East Asia', '072 Industrial and Commercial Bank of China (Asia)', '018 China CITIC Bank International'];
 const catKey = c => (APP_CATS.find(x => x[0] === c) || [])[2] || '';
-function vRegister() { const d = UI.reg || (UI.reg = Object.assign({type:'', otpE:false, otpM:false}, S.regDraft || {})); const ai = d.aiDone, k = catKey(d.appCat), sh = (d.sh || [{}, {}, {}]).concat([{}, {}, {}]).slice(0, 3);
+function vRegister() { const d = registrationDraft(); const ai = d.aiDone, k = catKey(d.appCat), sh = (d.sh || [{}, {}, {}]).concat([{}, {}, {}]).slice(0, 3);
   const up = (key, label, act, note) => `<div class="drop ${d[key] ? 'has' : ''}"><span>${d[key] ? '📄 ' + esc(d[key]) + (note ? ' · <b style="color:var(--ok)">' + note + '</b>' : '') : label}</span><button class="btn sm ${d[key] ? 'ghost' : 'pri'}" type="button" data-act="${act}">${d[key] ? 'Replace' : 'Upload sample'}</button></div>${err(key)}`;
   return pPage('reg', `<div><h1>Register Your Company</h1><p class="sub">One account per applicant (company or organisation). The particulars below follow the CITF Application Portal; CIC vets them before your account is activated.</p></div>
   <div class="aifill"><div><b>✨ Fill most of this form from your documents</b><br><small>Upload your BR certificate, latest Annual Return and a recent bank statement – AI reads them and fills the fields marked AI.</small></div><button class="btn pri" type="button" data-act="regAll">Upload all three samples</button></div>
-  <form class="card" data-form onsubmit="return false" autocomplete="off">
+  <form class="card" data-form data-registration-owner="${esc(registrationOwner() || 'public')}" onsubmit="return false" autocomplete="off">
     <h2>1. Applicant Category</h2><span class="hint">Who can apply depends on your category (CITF Guide to Application).</span>
     <div class="grid g2">${APP_CATS.map(c => `<label class="chk drop ${d.appCat === c[0] ? 'has' : ''}" style="justify-content:flex-start;align-items:flex-start"><input type="radio" name="appCat" value="${esc(c[0])}" data-act="regCat" ${d.appCat === c[0] ? 'checked' : ''}> <span><b>${esc(c[0])}</b><br><small>${esc(c[1])}</small></span></label>`).join('')}</div>${err('appCat')}
     ${k === 'levy' ? `<div class="grid g2">${fld('Levy-paying Contractor Number', 'levyNo', d.levyNo, {req:1, hint:'Checked against CIC levy records (LACS)'})}<div class="col" style="justify-content:flex-end">${d.levyOk ? '<span class="pill ok" style="align-self:flex-start">✓ ' + esc(d.levyOk) + '</span>' : '<button class="btn sm" type="button" data-act="regLevy">Check CIC levy record</button>'}</div></div>` : ''}
@@ -7897,14 +8086,41 @@ function vRegister() { const d = UI.reg || (UI.reg = Object.assign({type:'', otp
     <div class="f"><label class="chk"><input type="checkbox" name="consent2" ${d.consent2 ? 'checked' : ''}> I agree to receive news about CIC events and funding schemes (optional, separate consent).</label></div>
     <div class="row between"><button class="btn pri" data-act="regSubmit">Submit registration</button><button class="btn ghost" type="button" data-act="regDraft">Save as draft</button><span class="hint">Fields marked * are required. <span class="pill info">AI</span> = read from your documents – please check.</span></div>
   </form>`); }
-function regKeep(el) { const d = Object.assign(UI.reg, formData(el)); d.sh = [0, 1, 2].map(i => ({name:d['sh' + i + '_name'], kind:d['sh' + i + '_kind'], br:d['sh' + i + '_br'], pct:d['sh' + i + '_pct']})); return d; }
+function inCompanyRegistration() { const r = route(); return r.area === 'p' && r.parts[0] === 'hub' && r.parts[1] === 'register'; }
+function registrationOwner() { const u = me(); return inCompanyRegistration() && u && myCo() ? JSON.stringify([u.companyId, u.id]) : null; }
+function registrationDraft() {
+  if (!inCompanyRegistration()) return UI.reg || (UI.reg = Object.assign({type:'', otpE:false, otpM:false}, S.regDraft || {}));
+  const owner = registrationOwner();
+  if (!owner) throw new Error('Sign in to open this registration draft.');
+  UI.companyRegistrationDrafts = UI.companyRegistrationDrafts || {};
+  return UI.companyRegistrationDrafts[owner] || (UI.companyRegistrationDrafts[owner] = Object.assign({type:'Main Contractor', otpE:false, otpM:false}, JSON.parse(JSON.stringify((S.companyRegistrationDrafts || {})[owner] || {}))));
+}
+function storeRegistrationDraft(d) {
+  const copy = JSON.parse(JSON.stringify(d));
+  if (!inCompanyRegistration()) { S.regDraft = copy; return; }
+  const owner = registrationOwner(); if (!owner) throw new Error('Sign in to save this registration draft.');
+  S.companyRegistrationDrafts = S.companyRegistrationDrafts || {};
+  S.companyRegistrationDrafts[owner] = copy;
+}
+function clearRegistrationDraft() {
+  if (!inCompanyRegistration()) { UI.reg = null; S.regDraft = null; return; }
+  const owner = registrationOwner();
+  if (owner) { delete (UI.companyRegistrationDrafts || {})[owner]; delete (S.companyRegistrationDrafts || {})[owner]; }
+}
+function regKeep(el) {
+  const owner = registrationOwner() || 'public', form = el && el.closest && el.closest('form');
+  if (form && form.dataset.registrationOwner && form.dataset.registrationOwner !== owner) throw new Error('This registration form belongs to a previous session. Reopen Registration.');
+  const values = formData(el), d = Object.assign(registrationDraft(), values);
+  d.sh = [0, 1, 2].map(i => Object.fromEntries(['name','kind','br','pct'].map(k => [k, Object.prototype.hasOwnProperty.call(values,'sh' + i + '_' + k) ? values['sh' + i + '_' + k] : ((d.sh || [])[i] || {})[k]]))); return d;
+}
+document.addEventListener('input', e => { if (inCompanyRegistration() && e.target.closest('form[data-registration-owner]')) { storeRegistrationDraft(regKeep(e.target)); save(); } });
 Object.assign(A, {
   regCat(el) { const d = regKeep(el); d.appCat = el.value; d.levyOk = ''; render(); },
   regLevy(el) { const d = regKeep(el); if (!/^LC-?\d{5,}$/i.test(d.levyNo || '')) { UI.err = {levyNo:'Enter the number in the format LC-0012345'}; return render(); } UI.err = {}; d.levyOk = 'LACS: levy paid in the last 24 months (latest ' + fmtD(addDays(now(), -38)) + ')'; render(); },
   regNar(el) { const d = regKeep(el); Object.assign(d, {nar1:'NAR1_' + (d.br || '68899001') + '_2026.pdf', narAi:true, sh:[{name:'Lantau Holdings Limited', kind:'Company', br:'60011223', pct:'70'}, {name:'Yeung Tak Man', kind:'Individual', br:'', pct:'30'}, {}]}); if (!d.mgName) { d.mgName = 'Yeung Tak Man'; d.mgTitle = 'Director'; } render(); toast('AI read the Annual Return: 2 shareholders and the director filled'); },
   regStmt(el) { const d = regKeep(el); Object.assign(d, {stmt:'Bank_statement_' + now().toISOString().slice(0, 7) + '.pdf', stmtAi:true, stmtDate:addDays(now(), -18).slice(0, 10), bankName:HK_BANKS[0], bankAcct:'511-278830-838', bankHolder:d.nameEn || 'Lantau Smart Construction Limited'}); render(); toast('AI read the bank statement: bank, account number and holder filled'); },
   regAll(el) { A.regBR(el); const d = regKeep(el); A.regNar(el); A.regStmt(el); if (!d.appCat) { d.appCat = APP_CATS[0][0]; d.levyNo = 'LC-0123456'; } if (!d.staff) d.staff = '36'; render(); toast('AI filled the form from 3 documents – check the fields marked AI'); },
-  regDraft(el) { const d = regKeep(el); S.regDraft = JSON.parse(JSON.stringify(d)); save(); toast('Draft saved. You can continue later.'); go('#/p/home'); },
+  regDraft(el) { const d = regKeep(el); storeRegistrationDraft(d); save(); toast('Draft saved. You can continue later.'); go('#/p/home'); },
 });
 { const f = A.regBR; A.regBR = function (el) { regKeep(el); return f.call(this, el); }; }
 { const f = A.otpSend; A.otpSend = function (el) { regKeep(el); return f.call(this, el); }; }
@@ -8025,12 +8241,17 @@ document.addEventListener('change', function(e){
   };
 
   A.regAll = function (el) {
-    withPickedFile('Choose BR / NAR1 / bank PDF…', function (file) {
+    const owner = registrationOwner();
+    const ownerDraft = owner ? registrationDraft() : null;
+    return withPickedFile('Choose BR / NAR1 / bank PDF…', function (file) {
+      if (owner !== registrationOwner() || (owner && UI.companyRegistrationDrafts?.[owner] !== ownerDraft) || el.isConnected === false) return null;
       toast('AI reading BR, Annual Return and bank statement…');
       return CitfAi.assist({ action: 'prefill', schemaKey: 'company_registration', docType: 'br_nar1_bank', fileName: file.fileName, fileBase64: file.fileBase64 }).then(res => {
+        if (owner !== registrationOwner() || (owner && UI.companyRegistrationDrafts?.[owner] !== ownerDraft) || el.isConnected === false) return null;
         const d = regKeep(el); const f = res.fields || {};
         Object.assign(d, {
           brFile: d.brFile || file.fileName || ('BR_' + (f.br || '68899001') + '.pdf'),
+          brExtracted:{nameEn:f.nameEn,br:f.br,branch:f.branch,brExpiry:f.brExpiry,address:f.address},
           br: f.br || d.br, branch: f.branch || d.branch, brExpiry: f.brExpiry || d.brExpiry,
           nameEn: f.nameEn || d.nameEn, nameTc: f.nameTc || d.nameTc, address: f.address || d.address,
           staff: f.staff || d.staff || '36', aiDone: true,
@@ -8042,7 +8263,7 @@ document.addEventListener('change', function(e){
         });
         try { d.sh = JSON.parse(f.shareholdersJson || '[]'); } catch (e) {}
         if (!d.appCat) { d.appCat = APP_CATS[0][0]; d.levyNo = d.levyNo || 'LC-0123456'; }
-        UI.reg = d; render();
+        render();
         toast('AI filled the form from document · ' + res.source + ' – check fields marked AI');
       });
     });
@@ -9337,6 +9558,9 @@ function internalSeesAll() {
   return /Administrator|\bAdmin\b|Peter Yip|Approver/i.test(u);
 }
 function portalSignOutHome() {
+  UI.companyRegistrationDrafts = {};
+  UI.companyPortalReview = null;
+  delete S.sessions.companyPortalOfficer;
   UI.internalSignedOut = true;
   UI.internalOfficer = '';
   UI.d365User = '';
@@ -9402,7 +9626,7 @@ function internalShell(body) {
   var sub = palOnly ? 'Pre-approved List' : both ? 'Funding and Pre-approved List' : 'Funding applications';
   var nav = palOnly ? 'PAL applications' : both ? 'Applications' : 'My Assigned Applications';
   var initials = name.split(/\s+/).map(function (part) { return part[0]; }).join('').slice(0, 2).toUpperCase();
-  var account = name ? '<span class="nav-sep" aria-hidden="true">|</span><details class="internal-account"><summary class="co-logo" aria-label="' + esc(name) + ', ' + esc(sub) + '">' + esc(initials) + '</summary><div class="co-drop"><strong>' + esc(name) + '</strong><small>' + esc(sub) + '</small><a href="/flow/#/p/home" data-act="internalSignOut">Sign out</a></div></details>' : '';
+  var account = name ? '<span class="nav-sep" aria-hidden="true">|</span><details class="internal-account"><summary class="co-logo" aria-label="' + esc(name) + ', ' + esc(sub) + '">' + esc(initials) + '</summary><div class="co-drop"><strong>' + esc(name) + '</strong><small>' + esc(sub) + '</small><a href="/flow/#/p/home" data-act="internalSignOut">Log out</a></div></details>' : '';
   var enqOn = route().parts[1] === 'enquiries';
   var enqAllowed = internalEnquiryAccess().signedIn;
   var enqCount = enqAllowed ? internalEnquiryRows().filter(function (e) { return !['Closed', 'Answered'].includes(e.status); }).length : 0;
@@ -10058,7 +10282,7 @@ function bellSvg() {
 function usesApplicantDashboardStyle() {
   const {area, parts} = route();
   const dashboard = parts[0] === 'citf' && ['', 'applications', 'summary', 'sites'].includes(parts[1] || '');
-  const funding = ['apply','messages','notifications','pal','palapp','palcase'].includes(parts[0]) || (parts[0] === 'company' && me()?.kind === 'vendor');
+  const funding = ['app','apply','messages','notifications','pal','palapp','palcase'].includes(parts[0]) || (parts[0] === 'company' && me()?.kind === 'vendor');
   return area === 'p' && (dashboard || funding) && !!myCo() && (me().kind !== 'vendor' || ['pal','palapp','palcase','messages','notifications','company'].includes(parts[0]));
 }
 pHeader = function () {
@@ -10275,7 +10499,7 @@ try { (function () {
     else if (!hash || hash === '#' || hash.indexOf('#/d/') !== 0) CUR = '#/p/internal';
   } else if (email) {
     var u = S.users.find(function (x) { return x.email.toLowerCase() === email; });
-    if (u) {
+    if (u && !u.companyPortalEntry && email !== 'company.admin.preview@example.com') {
       S.sessions.portal = u.id;
       u.last = now().toISOString();
       save();
@@ -10571,6 +10795,370 @@ Object.assign(A, {
     } else go('#/p/palapp/' + p.id + '/' + (/category/i.test(message) ? 1 : /least one item/i.test(message) ? 2 : 3));
   }
 });
+/* Company Portal composes the existing company forms and their delegated actions. */
+const companyPortalTabs = [['home','Company home',''],['register','Registration','register'],['profile','Profile','profile'],['users','Users','users'],['docs','Documents','docs']];
+function companyPortalPill(value) { return pill(value).replace(/>[^<]*<\/span>$/,'>'+esc(value)+'</span>'); }
+function inCompanyPortal() { return route().area === 'p' && route().parts[0] === 'hub'; }
+function companyPortalDemoIdentity() {
+  const u = me();
+  return !!(u && u.companyPortalEntry && u.role === 'Company Admin' && u.email === 'company.admin.preview@example.com');
+}
+function companyPortalOfficer() { return companyPortalDemoIdentity() && S.sessions.companyPortalOfficer === me().id; }
+function companyPortalOfficerRows() {
+  if (!inCompanyPortal() || !companyPortalOfficer()) return [];
+  return Object.values(S.companies).map(c => {
+    const e = c.companyPortalEvidence || {}, br = e.br || {}, ct = c.contact || {};
+    return {...c, submitted:c.submittedOn || '', addressIn:c.address || '–', addressOcr:br.address || 'Not recorded',
+      nameOcr:br.nameEn || 'Not recorded', brOcr:br.br || 'Not recorded', expOcr:br.brExpiry || 'Not recorded', branchOcr:br.branch || 'Not recorded',
+      email:ct.email || '–', mobile:ct.mobile || '–', contact:ct.name || '–', title:ct.title || '',
+      emailOk:e.otpE === true, mobileOk:e.otpM === true};
+  });
+}
+function companyPortalQueueState() { return UI.companyPortalQueue || (UI.companyPortalQueue = {st:'',type:'',sort:'newest'}); }
+function companyPortalShell(tab, body) {
+  const c = myCo(), u = me(), officer = companyPortalOfficer(), who = officer ? 'CIC Officer' : u.role;
+  const nav = (officer ? [['queue','Vetting queue','queue']] : companyPortalTabs).map(([key,label,path]) => `<a class="nav-link ${tab === key ? 'on' : ''}" href="#/p/hub${path ? '/' + path : ''}" ${tab === key ? 'aria-current="page"' : ''}>${label}</a>`).join('');
+  const menu = `<div class="co-menu"><button type="button" class="co-logo" data-act="companyMenu" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(who)}">${officer ? 'CO' : esc(companyInitials(c))}</button><div class="co-drop" role="menu"><strong>${esc(who)}</strong><span class="who-role">Company Portal</span>${companyPortalDemoIdentity() ? `<button type="button" role="menuitem" data-act="hubRole" data-role="admin" ${!officer ? 'aria-current="true"' : ''}>Company Admin</button><button type="button" role="menuitem" data-act="hubRole" data-role="officer" ${officer ? 'aria-current="true"' : ''}>CIC Officer</button><button type="button" role="menuitem" data-act="signOut">Log out</button>` : `<button type="button" role="menuitem" aria-current="true">${esc(who)}</button><button type="button" role="menuitem" data-act="signOut">Log out</button>`}</div></div>`;
+  return `<div class="company-portal"><header class="p-head citf-bar"><div class="in"><a class="hub-title" href="#/p/hub">Company Portal</a><nav class="p-nav citf-nav" aria-label="Company Portal">${nav}<span class="nav-sep" aria-hidden="true">|</span>${menu}</nav></div></header><main class="p-main">${body}</main></div>`;
+}
+function companyPortalData() {
+  const c = myCo(), ct = c.contact || {}, users = (S.users || []).filter(u => u.companyId === c.id);
+  const active = users.filter(u => !u.pending && !['Inactive','Deactivated','Locked','Invited'].includes(u.status));
+  const fields = [c.nameEn,c.nameTc,c.type,c.br,c.address,c.website,ct.name,ct.email,ct.mobile];
+  return {profile:Object.assign({}, c, {pending:c.pendingChange ? Object.entries(c.pendingChange).map(([k,v]) => k + ': ' + v).join('; ') : '', cName:ct.name, cTitle:ct.title, cEmail:ct.email, cPhone:ct.phone, cMobile:ct.mobile, pref:ct.pref || 'Email', admins:active.filter(u => u.role === 'Company Admin').length, users:active.length, complete:Math.round(fields.filter(Boolean).length / fields.length * 100), audit:c.history || []}), users:users.map(u => ({name:u.name,email:u.email,role:u.role,citf:!!(u.ents || c.ents || {}).citf,pal:!!(u.ents || c.ents || {}).pal,state:u.pending ? 'Invited' : u.status || 'Active'})), docs:(c.docs || []).map(d => { const expiry=d.expiry || (/^BR certificate$/i.test(d.type || '') ? c.brExpiry : ''), days=companyExpiryDays(expiry); return {type:d.type,file:d.file,ver:'v'+(d.v || 1),prev:d.prev || '',sum:/^[a-f0-9]{64}$/i.test(d.hash || '') ? d.hash : 'Not recorded',scan:'Not available',on:d.on ? fmtD(d.on) : 'Not recorded',exp:expiry || '–',alert:days !== null && days <= 60 ? (days < 0 ? 'Expired' : days + ' days') : ''}; })};
+}
+function companyProfileField(label,name,value,opt) {
+  const lock = !!myCo().pendingChange && ['nameEn','nameTc','br','branch','brExpiry'].includes(name), ro = !isAdmin() || lock;
+  return fld(label,name,value,Object.assign({},opt || {},{ro,dis:ro}));
+}
+function companyTypeOptions(value) { return value && !TYPES.includes(value) ? TYPES.concat([value]) : TYPES; }
+function companyHongKongDay(date) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Hong_Kong',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date).map(p=>[p.type,p.value]));
+  return Date.UTC(+parts.year,+parts.month-1,+parts.day)/864e5;
+}
+function companyExpiryDays(value) {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const plain = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return null;
+  if (plain && (date.getUTCFullYear()!==+plain[1] || date.getUTCMonth()!==+plain[2]-1 || date.getUTCDate()!==+plain[3])) return null;
+  return companyHongKongDay(date)-companyHongKongDay(now());
+}
+function companyRegistrationExtraFields(d) {
+  const keys = ['appCat','staff','sizeDecl','mgName','mgTitle','bankName','bankAcct','bankHolder','declTrue','stmt','sh'];
+  if (!keys.some(k => UI.err[k]) && !d.appCat && !d.bankAcct && !(d.sh || []).some(x => x.name)) return '';
+  return `<details open class="registration-particulars"><summary>Application particulars</summary><p class="hint">Complete the existing application requirements before submission.</p><div class="grid g2">${fld('Applicant category','appCat',d.appCat,{type:'select',options:APP_CATS.map(c => c[0]),req:1})}${fld('Levy-paying Contractor Number','levyNo',d.levyNo)}${fld('Specialist trade registration','stcsNo',d.stcsNo)}${fld('Consultant list','consList',d.consList)}${fld('Statutory organisation','statOrg',d.statOrg)}${fld('Establishing ordinance','statOrd',d.statOrd)}${fld('Persons directly employed','staff',d.staff,{type:'number',req:1})}</div><label class="chk"><input type="checkbox" name="sizeDecl" ${d.sizeDecl ? 'checked' : ''}> I declare the company size and direct employment are true. *</label><h2>Management representative</h2><div class="grid g3">${fld('Full name','mgName',d.mgName,{req:1})}${fld('Title','mgTitle',d.mgTitle,{req:1})}${fld('Email','mgEmail',d.mgEmail,{type:'email'})}</div><h2>Company bank account</h2><div class="drop"><span>${esc(d.stmt || 'Bank statement from the last 3 months')}</span><button class="btn sm" type="button" data-act="regStmt">Upload sample statement</button></div><div class="grid g3">${fld('Bank','bankName',d.bankName,{type:'select',options:HK_BANKS,req:1})}${fld('Account number','bankAcct',d.bankAcct,{req:1})}${fld('Account holder','bankHolder',d.bankHolder,{req:1})}</div><h2>Shareholders</h2>${[0,1,2].map(i => {const x=(d.sh || [])[i] || {}; return `<div class="grid g3">${fld('Name','sh'+i+'_name',x.name)}${fld('Type','sh'+i+'_kind',x.kind || 'Company',{type:'select',options:['Company','Individual']})}${fld('BR number','sh'+i+'_br',x.br)}${fld('Shareholding %','sh'+i+'_pct',x.pct,{type:'number'})}</div>`;}).join('')}<label class="chk"><input type="checkbox" name="declTrue" ${d.declTrue ? 'checked' : ''}> I confirm the information and documents are true and complete. *</label><button class="btn ghost" type="button" data-act="regDraft">Save as draft</button></details>`;
+}
+function companyPortalHome() {
+  const p = companyPortalData().profile, exp = companyExpiryDays(p.brExpiry);
+  const alerts = [];
+  if (exp !== null && exp <= 60) alerts.push(['BR certificate', p.brExpiry, exp]);
+  (myCo().docs || []).filter(d => !/^BR certificate$/i.test(d.type || '')).forEach(d => { const days = companyExpiryDays(d.expiry); if (days !== null && days <= 60) alerts.push([d.type, d.expiry, days]); });
+  return companyPortalShell('home', `<div class="row between"><div><h1>${esc(p.nameEn)}</h1><p class="sub">${esc(p.nameTc)} · ${esc(p.type)}</p></div>${companyPortalPill(p.pending ? 'Re-verification' : p.status)}</div>
+  ${p.pending ? `<div class="note warn">Legal entity name, BR number or the BR certificate is locked. CIC must verify the change before it goes live. ${esc(p.pending)}</div>` : ''}
+  <div class="kpis"><div class="kpi"><small>CIC CompanyID</small><b style="font-size:20px">${esc(p.companyId)}</b></div><div class="kpi"><small>Verification</small><b style="font-size:20px">${esc(p.status)}</b></div><div class="kpi"><small>Company Admins</small><b>${p.admins}</b></div><div class="kpi"><small>Active users</small><b>${p.users}</b></div><div class="kpi"><small>Profile completeness</small><b>${p.complete}%</b></div></div>
+  <div class="card"><h2>Compliance alerts</h2>${alerts.map(a => `<div class="note ${a[2] <= 7 ? 'err' : 'warn'}">${esc(a[0])} expires ${esc(fmtD(a[1]))} · ${a[2]} days · alert at 60, 30 and 7 days</div>`).join('')}<p class="hint">Alerts are shown to the Company Admin here.</p></div>
+  <div class="grid g2"><a class="card" href="#/p/hub/profile"><h2>Operational profile</h2><p>Update contacts, phones, addresses and communication preferences. Legal name and BR number stay locked until CIC re-verifies them.</p></a><a class="card" href="#/p/hub/users"><h2>User directory</h2><p>The first approved user is Company Admin and can onboard colleagues without CIC.</p></a><a class="card" href="#/p/hub/docs"><h2>Document vault</h2><p>Compliance documents with version, checksum, timestamp and virus-scan result.</p></a><a class="card" href="#/p/hub/register"><h2>New registration</h2><p>Walk through identity verification, OTP and CompanyID issue.</p></a></div>`);
+}
+function companyPortalRegistration() {
+  const d = registrationDraft();
+  return companyPortalShell('register', `<div><h1>Register your company</h1><p class="sub">Email and mobile must both be verified before the form can be submitted. A CompanyID is issued only after CIC approves the registration.</p></div>
+  <form class="card" data-form data-registration-owner="${esc(registrationOwner())}" onsubmit="return false">
+    <h2>Business Registration certificate</h2>
+    <div class="drop ${d.brFile ? 'has' : ''}"><span>${d.brFile ? '📄 ' + esc(d.brFile) + (d.aiDone ? ' · AI read the certificate and filled the fields marked AI' : '') : 'Upload the BR certificate (PDF or JPEG)'}</span><button class="btn sm ${d.brFile ? 'ghost' : 'pri'}" type="button" data-act="regBR">${d.brFile ? 'Replace' : 'Upload sample BR'}</button></div>
+    ${d.nar1 ? `<div class="drop has"><span>📄 ${esc(d.nar1)} · NAR1 annual return</span></div>` : `<div class="drop"><span>NAR1 annual return, where the company must file one</span><button class="btn sm" type="button" data-act="regNar">Upload sample NAR1</button></div>`}
+    <div class="grid g3">${fld('BR number', 'br', d.br, {req:1, ai:d.aiDone})}${fld('Branch', 'branch', d.branch, {req:1, ai:d.aiDone})}${fld('BR expiry', 'brExpiry', d.brExpiry, {type:'date', req:1, ai:d.aiDone})}</div>
+    <h2>Company</h2>
+    <div class="grid g2">${fld('Legal name (English)', 'nameEn', d.nameEn, {req:1, ai:d.aiDone})}${fld('Legal name (Traditional Chinese)', 'nameTc', d.nameTc, {ai:d.aiDone})}</div>
+    <div class="grid g3">${fld('Company type', 'type', d.type, {type:'select', req:1, options:companyTypeOptions(d.type)})}${fld('Corporate email domain', 'domain', d.domain, {ph:'company.com.hk'})}${fld('Official website', 'website', d.website, {ph:'https://'})}</div>
+    <div class="grid g2">${fld('Registered office address', 'address', d.address, {req:1, ai:d.aiDone})}${fld('Correspondence address', 'corr', d.corr, {hint:'Leave blank if it is the same'})}</div>
+    <h2>Designated contact</h2>
+    <div class="grid g3">${fld('Full name', 'cName', d.cName, {req:1})}${fld('Title', 'cTitle', d.cTitle)}${fld('Direct telephone', 'cPhone', d.cPhone)}</div>
+    <div class="grid g2"><div class="col">${fld('Official email', 'cEmail', d.cEmail, {type:'email', req:1})}${d.otpE ? '<span class="pill ok">Email verified</span>' : `<div class="row">${d.sentE ? '<input name="codeE" placeholder="6-digit code" style="height:36px;width:140px;border:1px solid var(--field);border-radius:4px;padding:0 8px"><button class="btn sm" type="button" data-act="otpCheck" data-k="E">Verify</button>' : ''}<button class="btn sm ghost" type="button" data-act="otpSend" data-k="E">${d.sentE ? 'Resend code' : 'Send email code'}</button></div>`}</div>
+    <div class="col">${fld('Mobile', 'cMobile', d.cMobile, {req:1})}${d.otpM ? '<span class="pill ok">Mobile verified</span>' : `<div class="row">${d.sentM ? '<input name="codeM" placeholder="6-digit code" style="height:36px;width:140px;border:1px solid var(--field);border-radius:4px;padding:0 8px"><button class="btn sm" type="button" data-act="otpCheck" data-k="M">Verify</button>' : ''}<button class="btn sm ghost" type="button" data-act="otpSend" data-k="M">${d.sentM ? 'Resend code' : 'Send mobile code'}</button></div>`}</div></div>
+    <h2>Personal Information Collection Statement</h2>
+    <div class="note info">Personal data is collected under the Personal Data (Privacy) Ordinance (Cap. 486) to verify the company and administer CIC services. The two consents are separate.</div>
+    <label class="chk"><input type="checkbox" name="consent1" ${d.consent1 ? 'checked' : ''}> I have read the PICS and agree to CIC using the data to verify this company and provide CIC services. *</label>
+    <label class="chk"><input type="checkbox" name="consent2" ${d.consent2 ? 'checked' : ''}> I agree to receive news about CIC events and funding schemes. This consent is optional and separate.</label>
+    <div class="row"><button class="btn pri" data-act="regSubmit">Submit registration</button><span class="hint">Demo: 246810 email / 135790 SMS.</span></div>
+    ${companyRegistrationExtraFields(d)}
+  </form>`);
+}
+function companyPortalProfile() {
+  const p = companyPortalData().profile;
+  return companyPortalShell('profile', `<div class="row between"><div><h1>Company profile</h1><p class="sub">${esc(p.companyId)} · changes to contacts and addresses are written to the audit log</p></div>${companyPortalPill(p.pending ? 'Re-verification' : p.status)}</div>
+  ${p.pending ? `<div class="note warn">Locked pending CIC re-verification: ${esc(p.pending)}</div>` : '<div class="note info">Legal name, BR number and a new BR certificate cannot go live until a CIC Officer verifies them again.</div>'}
+  <form class="card" data-form onsubmit="return false">
+    <h2>Legal entity · protected</h2>
+    <div class="grid g2">${companyProfileField('Legal name (English)', 'nameEn', p.nameEn)}${companyProfileField('Legal name (Traditional Chinese)', 'nameTc', p.nameTc)}</div>
+    <div class="grid g3">${companyProfileField('BR number', 'br', p.br)}${companyProfileField('Branch', 'branch', p.branch)}${companyProfileField('BR expiry', 'brExpiry', p.brExpiry, {type:'date'})}</div>
+    <div class="drop"><span>${p.brFile ? '📄 ' + esc(p.brFile) + ' · re-upload locks the BR fields' : 'Re-upload BR certificate'}</span>${isAdmin() ? '<button class="btn sm" type="button" data-act="vaultUp" title="Adds a local sample renewal record">Upload renewed BR</button>' : ''}</div>
+    <h2>Operational profile · self-service</h2>
+    <div class="grid g3">${companyProfileField('Company type', 'type', p.type, {type:'select', options:companyTypeOptions(p.type)})}${companyProfileField('Website', 'website', p.website)}${companyProfileField('Email domain', 'domain', p.domain)}</div>
+    <div class="grid g2">${companyProfileField('Registered office', 'address', p.address)}${companyProfileField('Correspondence address', 'corr', p.corr)}</div>
+    <div class="grid g3">${companyProfileField('Contact person', 'cName', p.cName)}${companyProfileField('Title', 'cTitle', p.cTitle)}${companyProfileField('Communication preference', 'pref', p.pref || 'Email', {type:'select', options:['Email', 'SMS', 'Email and SMS']})}</div>
+    <div class="grid g3">${companyProfileField('Official email', 'cEmail', p.cEmail)}${companyProfileField('Direct telephone', 'cPhone', p.cPhone)}${companyProfileField('Mobile', 'cMobile', p.cMobile)}</div>
+    ${isAdmin() ? '<button class="btn pri" data-act="coSave">Save profile</button>' : ''}
+  </form>
+  <div class="card"><h2>Audit log</h2><ol class="internal-history">${(p.audit || []).slice().reverse().map(h => `<li><small>${fmtDT(h.on)}</small><p>${esc(h.what)}</p></li>`).join('')}</ol></div>`);
+}
+function companyPortalUsers() {
+  const rows = companyPortalData().users;
+  return companyPortalShell('users', `<div class="row between"><div><h1>Corporate user directory</h1><p class="sub">Company Admin assigns access. CIC is not asked to create each user.</p></div>${isAdmin() ? '<button class="btn pri" data-act="inviteDlg">Onboard a colleague</button>' : ''}</div>
+  <div class="card"><div class="scroll"><table class="tbl"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>CITF</th><th>Pre-approved List</th><th>Status</th></tr></thead><tbody>
+  ${rows.map(u => `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.role)}</td><td>${u.citf ? 'Yes' : '–'}</td><td>${u.pal ? 'Yes' : '–'}</td><td>${companyPortalPill(u.state)}</td></tr>`).join('')}
+  </tbody></table></div></div>`);
+}
+function companyPortalDocuments() {
+  return companyPortalShell('docs', `<div><h1>Corporate document vault</h1><p class="sub">Each file records its version, checksum and timestamp. Virus scanning is not connected in this preview.</p></div>
+  <div class="card"><div class="scroll"><table class="tbl"><thead><tr><th>Document</th><th>File</th><th>Version</th><th>Checksum</th><th>Scan</th><th>Stored</th><th>Expiry alert</th></tr></thead><tbody>
+  ${companyPortalData().docs.map(d => `<tr><td>${esc(d.type)}</td><td>${esc(d.file)}${d.prev && d.prev !== '–' ? '<br><small>Previous ' + esc(d.prev) + '</small>' : ''}</td><td>${esc(d.ver)}</td><td>${esc(d.sum)}</td><td>${companyPortalPill(d.scan === 'Clean' ? 'Clean' : d.scan)}</td><td>${esc(d.on)}</td><td>${d.alert ? companyPortalPill(d.alert) + ' · ' + esc(d.exp) : '–'}</td></tr>`).join('')}
+  </tbody></table></div>${isAdmin() ? '<button class="btn" data-act="companyDocAdd">Upload a compliance document</button>' : ''}</div>`);
+}
+Object.assign(A, {
+  companyDocAdd() {
+    if (!inCompanyPortal() || !isAdmin() || !myCo()) return;
+    modal(`<h2>Upload a compliance document</h2>${fld('Category','t','Business licence',{type:'select',options:['BR certificate','NAR1 annual return','Business licence','Authorisation letter']})}${fld('File name','f','Licence_2027.pdf',{req:1})}<p class="hint">This demo stores a file record. File bytes and virus scanning are not available.</p><span class="er" id="companyDocErr"></span><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="companyDocSave">Store document</button></div>`,true);
+  },
+  companyDocSave(el) {
+    if (!inCompanyPortal() || !isAdmin() || !myCo()) return;
+    const d=formData(el), c=myCo(), type=String(d.t || ''), file=String(d.f || '').trim();
+    if (!['BR certificate','NAR1 annual return','Business licence','Authorisation letter'].includes(type) || !file) { document.getElementById('companyDocErr').textContent='Choose a category and enter a file name.'; return; }
+    if (type === 'BR certificate') { A.vaultUp(); c.docs.at(-1).file=file; }
+    else { c.docs=c.docs || []; c.docs.push({type,file,v:c.docs.filter(x=>x.type===type).length+1,on:now().toISOString(),companyPortalSample:true}); }
+    c.history=c.history || []; c.history.push({on:now().toISOString(),what:'Sample compliance document recorded: '+file,by:me().name});
+    save(); closeModal(); render(); toast('Sample document recorded. No file bytes uploaded or virus scan performed.');
+  }
+});
+function companyPortalQueue() {
+  if (!inCompanyPortal() || !companyPortalOfficer()) return '';
+  const H = {...companyPortalQueueState(), queue:companyPortalOfficerRows()}, q = (H.st || ''), ty = (H.type || '');
+  let rows = H.queue.filter(c => (!q || c.status === q) && (!ty || c.type === ty));
+  rows = rows.slice().sort((a, b) => H.sort === 'oldest' ? a.submitted.localeCompare(b.submitted) : b.submitted.localeCompare(a.submitted));
+  const types = [...new Set(H.queue.map(c => c.type).filter(Boolean))];
+  return companyPortalShell('queue', `<div class="row between"><div><h1>Company vetting queue</h1><p class="sub">Pending registrations for CIC Officers. Filter by status or company type, and sort by submission time.</p></div>${companyPortalPill(rows.length + ' shown')}</div>
+  <div class="card"><div class="internal-filters"><div class="f"><label for="hq-st">Status</label><select id="hq-st" data-act="hubFilter" data-k="st"><option value="">All statuses</option>${[...new Set(['Pending Vetting', 'RFI', 'Verified', 'Rejected', 'Suspended', ...H.queue.map(c => c.status)])].map(s => `<option value="${esc(s)}" ${H.st === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
+  <div class="f"><label for="hq-ty">Company type</label><select id="hq-ty" data-act="hubFilter" data-k="type"><option value="">All types</option>${types.map(s => `<option value="${esc(s)}" ${H.type === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
+  <div class="f"><label for="hq-sort">Submission time</label><select id="hq-sort" data-act="hubFilter" data-k="sort"><option value="newest" ${H.sort === 'newest' ? 'selected' : ''}>Newest first</option><option value="oldest" ${H.sort === 'oldest' ? 'selected' : ''}>Oldest first</option></select></div></div>
+  <div class="scroll"><table class="tbl"><thead><tr><th>Company</th><th>Type</th><th>Submitted</th><th>BR expiry</th><th>Status</th><th></th></tr></thead><tbody>
+  ${rows.map(c => `<tr><td><b>${esc(c.nameEn)}</b><br><small>${esc(c.nameTc)}</small></td><td>${esc(c.type)}</td><td>${(c.submitted ? fmtDT(c.submitted) : '–')}</td><td>${(companyExpiryDays(c.brExpiry) !== null ? fmtD(c.brExpiry) : '–')}</td><td>${companyPortalPill(c.status)}</td><td><a class="btn sm" href="#/p/hub/vet/${c.id}">Open</a></td></tr>`).join('') || '<tr><td colspan="6">No registrations match these filters.</td></tr>'}
+  </tbody></table></div></div>`);
+}
+function companyPortalVet(id) {
+  if (!inCompanyPortal() || !companyPortalOfficer()) return '';
+  const c = companyPortalOfficerRows().find(x => x.id === id);
+  if (!c) return companyPortalShell('queue', '<div class="card"><h1>Registration not in the queue</h1><p><a href="#/p/hub/queue">Back to the queue</a></p></div>');
+  const rows = [['Legal name (English)', c.nameEn, c.nameOcr], ['BR number', c.br, c.brOcr], ['Branch', c.branch, c.branchOcr], ['Expiry', c.brExpiry, c.expOcr], ['Registered address', c.addressIn, c.addressOcr]];
+  const ck = c.companyPortalChecklist || {};
+  const items = ['BR number matches the certificate', 'Legal name matches the certificate', 'BR is in date', 'Email and mobile were verified', 'PICS consent is recorded', 'NAR1 is on file where required'];
+  const portalDone = items.every((_, i) => ck[i]);
+  const done = portalDone && c.checklist?.[1] && c.checklist?.[2];
+  const pend = c.status === 'Pending Vetting' || c.status === 'RFI';
+  return companyPortalShell('queue', `<a href="#/p/hub/queue">Back to the queue</a><div class="row between"><div><h1>${esc(c.nameEn)}</h1><p class="sub">${esc(c.type)} · submitted ${(c.submitted ? fmtDT(c.submitted) : '–')}${c.companyId ? ' · ' + esc(c.companyId) : ''}</p></div>${companyPortalPill(c.status)}</div>
+  <div class="grid g2"><section class="card"><h2>Entered by the applicant</h2><div class="kv"><span>Contact</span><span>${esc(c.contact)} · ${esc(c.title)}</span><span>Email</span><span>${esc(c.email)} ${c.emailOk ? '· verified' : '· not verified'}</span><span>Mobile</span><span>${esc(c.mobile)} ${c.mobileOk ? '· verified' : '· not verified'}</span><span>Domain / website</span><span>${esc(c.domain || '–')} · ${esc(c.website || '–')}</span></div></section>
+  <section class="card"><h2>Read from the BR certificate</h2><p class="hint">AI extraction. The officer confirms it; a mismatch is not silently overwritten.</p><div class="scroll"><table class="tbl"><thead><tr><th>Field</th><th>Applicant</th><th>From BR</th></tr></thead><tbody>${rows.map(r => { const mis = r[2] !== 'Not recorded' && String(r[1]) !== String(r[2]); return `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${mis ? '<b class="br-mismatch">' + esc(r[2]) + ' · mismatch</b>' : esc(r[2])}</td></tr>`; }).join('')}</tbody></table></div></section></div>
+  <section class="card"><h2>Verification checklist</h2>${items.map((t, i) => `<label class="chk"><input type="checkbox" data-act="hubCk" data-id="${c.id}" data-i="${i}" ${ck[i] ? 'checked' : ''} ${pend ? '' : 'disabled'}> ${esc(t)}</label>`).join('')}${pend && portalDone ? `<details open><summary>Existing statutory review requirements</summary>${[[1,'Company legitimacy (Companies Registry search)'],[2,'Statutory standing – no adverse records']].map(([k,label])=>`<label class="chk"><input type="checkbox" data-act="coCk" data-id="${c.id}" data-k="${k}" ${c.checklist?.[k]?'checked':''}> ${label}</label>`).join('')}</details>`:''}</section>
+  ${pend ? `<div class="row"><button class="btn pri" data-act="hubApprove" data-id="${c.id}" ${done ? '' : 'disabled'}>Approve and issue CompanyID</button><button class="btn" data-act="hubRfi" data-id="${c.id}">Request further information</button><button class="btn danger" data-act="hubReject" data-id="${c.id}">Reject</button><span class="hint">${done ? 'Remarks are required for a request or a rejection, and a demo email is recorded.' : 'Complete the checklist before approving.'}</span></div>` : ''}
+  ${['Verified','Suspended','Locked','Deactivated'].includes(c.status) ? `<div class="card"><h2>Account governance</h2><p>Each action needs a reason and is written to the audit log. A demo email is recorded.</p><div class="row">${Object.entries(GOV).filter(([k,g])=>g.from.includes(c.status)).map(([k])=>`<button class="btn ${k==='Deactivate'?'danger':''}" data-act="hubGov" data-id="${c.id}" data-a="${k}">${k}</button>`).join('')}</div></div>` : ''}
+  ${c.rfi ? `<div class="note warn">Last request to the applicant: ${esc(c.rfi)}</div>` : ''}`);
+}
+function companyPortalView(tab, id) {
+  if (needLogin()) return '';
+  if (!myCo()) return pPage('co','<div class="note err">Company record is unavailable.</div>');
+  if (companyPortalOfficer()) return tab === 'vet' ? companyPortalVet(id) : companyPortalQueue();
+  if (['queue','vet'].includes(tab)) return companyPortalShell('home','<div class="card"><h1>CIC Officer demo view is not active</h1><p>Use the authorised demo account’s avatar menu to switch views.</p></div>');
+  return ({home:companyPortalHome,register:companyPortalRegistration,profile:companyPortalProfile,users:companyPortalUsers,docs:companyPortalDocuments}[tab || 'home'] || companyPortalHome)();
+}
+const COMPANY_PORTAL_RENDER = renderPortal;
+renderPortal = function (r) { return r.parts[0] === 'hub' ? companyPortalView(r.parts[1],r.parts[2]) : COMPANY_PORTAL_RENDER(r); };
+const COMPANY_PORTAL_HEADER = pHeader;
+pHeader = function (on) { const html = COMPANY_PORTAL_HEADER(on); return me() && myCo() ? html.replace('<a href="#/p/company" role="menuitem">','<a href="#/p/hub" role="menuitem">Company Portal</a><a href="#/p/company" role="menuitem">') : html; };
+const COMPANY_PORTAL_HOME = vHome;
+vHome = function () {
+  if (me()?.companyPortalEntry) { go('#/p/hub'); return ''; }
+  let html = COMPANY_PORTAL_HOME();
+  return html;
+};
+const COMPANY_PORTAL_LOGIN = A.login;
+A.login = function (el) {
+  const d = formData(el), email = String(d.email || '').trim().toLowerCase();
+  COMPANY_PORTAL_LOGIN(el);
+  if (email === 'company.admin.preview@example.com' && me()?.companyPortalEntry) go('#/p/hub');
+};
+// Keep the existing action implementations; guard only the new module's entry points.
+['coSave','inviteDlg','inviteSave','ent','vaultUp'].forEach(name => {
+  const original = A[name];
+  A[name] = function (el) {
+    if (!inCompanyPortal()) return original.call(A,el);
+    if (!isAdmin() || !myCo()) return toast('Only the Company Admin can make this change.',true);
+    if (name === 'ent') {
+      const target = S.users.find(u => u.id === el.dataset.u);
+      if (!target || target.companyId !== myCo().id || target.role === 'Company Admin' || !['citf','pal'].includes(el.dataset.k)) return;
+    }
+    if (name === 'inviteSave') {
+      const access = el.closest('[data-form]')?.querySelector('[name=a]'), pal = el.closest('[data-form]')?.querySelector('[name=pal]');
+      if (access && pal) pal.checked = access.value === 'CITF and Pre-approved List';
+      const d = formData(el);
+      if (S.users.some(u => String(u.email || '').toLowerCase() === String(d.e || '').trim().toLowerCase())) { document.getElementById('invErr').textContent = 'This email already has an account.'; return; }
+    }
+    const usersBefore = name === 'inviteSave' ? S.users.length : 0;
+    const profile = name === 'coSave' ? formData(el) : null, historyBefore = (myCo().history || []).length;
+    const result = original.call(A,el);
+    if (name === 'coSave' && profile && (myCo().history || []).length > historyBefore) {
+      const c = myCo();
+      Object.assign(c,{domain:profile.domain}); Object.assign(c.contact,{title:profile.cTitle,email:profile.cEmail,pref:profile.pref});
+      const extra = {}; ['branch','brExpiry'].forEach(k => { if (profile[k] !== undefined && profile[k] !== c[k]) extra[k] = profile[k]; });
+      if (Object.keys(extra).length) { c.pendingChange = Object.assign({},c.pendingChange,extra); c.history.push({on:now().toISOString(),what:'Additional BR particulars submitted for CIC re-verification',by:me().name}); }
+      save(); render();
+    }
+    if (name === 'inviteDlg' && UI.modal) { UI.modal.html = `<h2>Onboard a colleague</h2><p>A demo activation invitation is recorded. You set what they can open. CIC does not approve each user.</p>${fld('Full name','n','',{req:1})}${fld('Work email','e','',{type:'email',req:1})}${fld('Access','a','CITF only',{type:'select',options:['CITF only','CITF and Pre-approved List'],attrs:''})}<input type="checkbox" name="citf" checked hidden><input type="checkbox" name="pal" hidden><span class="er" id="invErr"></span><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="inviteSave">Send invitation</button></div>`; UI.modal.wide = true; paintModal(); }
+    if (name === 'vaultUp') { const doc = myCo().docs.at(-1); delete doc.hash; doc.companyPortalSample = true; save(); render(); toast('Sample renewal recorded locally; pending CIC review. No virus scan was performed.'); }
+    if (name === 'ent' || (name === 'inviteSave' && S.users.length > usersBefore)) toast('Company user change saved in this browser demo.');
+    return result;
+  };
+});
+// This view changes POC presentation only. It never changes the Internal identity or server roles.
+Object.assign(A, {
+  hubRole(el) {
+    if (!inCompanyPortal() || !companyPortalDemoIdentity()) return toast('This demo view is unavailable for this account.',true);
+    if (el.dataset.role === 'officer') S.sessions.companyPortalOfficer = me().id;
+    else delete S.sessions.companyPortalOfficer;
+    save(); go(el.dataset.role === 'officer' ? '#/p/hub/queue' : '#/p/hub'); render();
+  },
+  hubFilter(el) { if (!inCompanyPortal() || !companyPortalOfficer() || !['st','type','sort'].includes(el.dataset.k)) return; companyPortalQueueState()[el.dataset.k] = el.value; render(); },
+  hubCk(el) {
+    if (!inCompanyPortal() || !companyPortalOfficer()) return;
+    const c = company(el.dataset.id), i = Number(el.dataset.i);
+    if (!c || !['Pending Vetting','RFI'].includes(c.status) || !Number.isInteger(i) || i < 0 || i > 5) return;
+    (c.companyPortalChecklist ||= {})[i] = el.checked;
+    c.checklist ||= {};
+    c.checklist[0]=[0,1,2].every(k=>c.companyPortalChecklist[k]);
+    c.checklist[3]=!!c.companyPortalChecklist[3];
+    save(); render();
+  },
+  hubApprove(el) {
+    if (!inCompanyPortal() || !companyPortalOfficer()) return;
+    const c = company(el.dataset.id);
+    if (!c || !['Pending Vetting','RFI'].includes(c.status)) return;
+    if (!Array.from({length:6},(_,i)=>c.companyPortalChecklist?.[i]).every(Boolean)) return toast('Complete the checklist first.',true);
+    A.coApprove(el);
+  },
+  hubRfi(el) { companyPortalReviewDialog(el,'Rfi','Request further information','Send request'); },
+  hubReject(el) { companyPortalReviewDialog(el,'Reject','Reject this registration','Reject and record'); },
+  hubGov(el) { companyPortalReviewDialog(el,'Gov',el.dataset.a+' this account','Confirm'); },
+  hubRfiSave(el) { companyPortalReviewSave(el,'coRfi'); },
+  hubRejectSave(el) { companyPortalReviewSave(el,'coReject'); },
+  hubGovSave(el) { companyPortalReviewSave(el,'govDo'); }
+});
+function companyPortalReviewDialog(el,kind,title,label) {
+  if (!inCompanyPortal() || !companyPortalOfficer()) return;
+  const c=company(el.dataset.id), gov=kind==='Gov', g=GOV[el.dataset.a];
+  if (!c || (gov ? !g?.from.includes(c.status) : !['Pending Vetting','RFI'].includes(c.status))) return;
+  UI.companyPortalReview={owner:me().id,id:c.id,kind,action:el.dataset.a || '',submitted:false};
+  const fields=gov ? `${fld('Reason category','cat','',{type:'select',options:GOV_REASONS,req:1})}${fld('Rationale (mandatory, at least 20 characters – recorded permanently)','reason','',{type:'textarea',req:1})}${el.dataset.a==='Suspend'?fld('Review by','review',addDays(now(),30).slice(0,10),{type:'date'}):''}${['Deactivate','Reactivate'].includes(el.dataset.a)?'<label class="chk"><input type="checkbox" name="conf"> I confirm this has been approved in line with CIC procedures</label>':''}<span class="er" id="govErr"></span>` : fld('Remarks to the applicant','rem','',{type:'textarea',req:1});
+  modal(`<h2>${esc(title)}</h2>${fields}<p class="hint">This POC stores the result and a demo mailbox message in this browser.</p><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn ${kind==='Reject'?'danger':'pri'}" data-act="hub${kind}Save" data-id="${esc(c.id)}" data-a="${esc(el.dataset.a || '')}">${label}</button></div>`,true);
+  if (!gov) document.querySelector('#modalRoot [name=rem]')?.setAttribute('id','f_rem');
+}
+function companyPortalReviewSave(el,name) {
+  if (!inCompanyPortal() || !companyPortalOfficer() || el.isConnected===false) return;
+  const state=UI.companyPortalReview, kind={coRfi:'Rfi',coReject:'Reject',govDo:'Gov'}[name];
+  if (!state || state.submitted || state.owner!==me().id || state.id!==el.dataset.id || state.kind!==kind || (kind==='Gov' && state.action!==el.dataset.a)) return;
+  const d=formData(el), value=String(d[kind==='Gov'?'reason':'rem'] || '').trim();
+  if (!value) return toast('Remarks are required.',true);
+  const c=company(el.dataset.id); if (!c) return;
+  const before=(c.history||[]).length;
+  A[name](el);
+  if ((c.history||[]).length>before) { state.submitted=true; closeModal(); render(); }
+}
+// Legal-entity changes remain on their original Internal approval path.
+['coChangeOk','coChangeNo'].forEach(name=>{
+  const original=A[name];
+  A[name]=function(el) { if(route().area==='p') return toast('Legal-entity changes require the existing Internal review.',true); return original.call(A,el); };
+});
+// Keep the existing Internal path; the portal POC mode has a narrower action permit list.
+['coCk','coApprove','coRfi','coReject','govDlg','govDo','coGov','coGovDo'].forEach(name=>{
+  const original=A[name];
+  A[name]=function(el) {
+    if (route().area!=='p') return original.call(A,el);
+    if (!inCompanyPortal() || !companyPortalOfficer()) return toast('CIC Officer demo view is required.',true);
+    if (['coGov','coGovDo','govDlg'].includes(name)) return toast('Use the Company Portal account-governance form.',true);
+    const c=company(el.dataset.id); if (!c) return;
+    if (['coCk','coApprove','coRfi','coReject'].includes(name) && !['Pending Vetting','RFI'].includes(c.status)) return;
+    if (name==='coApprove' && !Array.from({length:6},(_,i)=>c.companyPortalChecklist?.[i]).every(Boolean)) return toast('Complete the checklist first.',true);
+    if (name==='coApprove' && ![0,1,2,3].every(k=>c.checklist?.[k])) return toast('Complete the existing statutory review checks first.',true);
+    if (name==='coCk' && !['0','1','2','3'].includes(String(el.dataset.k))) return;
+    if (name==='govDo' && !GOV[el.dataset.a]?.from.includes(c.status)) return toast('This action is not permitted in the current account state.',true);
+    if (name==='coRfi' && !String(document.getElementById('f_rem')?.value || '').trim() && !RFI_DOCS.some((_,i)=>document.getElementById('f_rd'+i)?.checked)) return toast('Enter remarks or choose documents first.',true);
+    const h=(c.history||[]).length, n=S.emails.length;
+    const keepDocs=name==='coRfi' && !document.querySelectorAll('input[id^="f_rd"]').length ? c.rfiDocs : undefined;
+    const result=original.call(A,el);
+    if(name==='coCk') render();
+    if ((c.history||[]).length>h) {
+      if(keepDocs!==undefined) c.rfiDocs=keepDocs;
+      c.history.slice(h).forEach(x=>{x.by=meD();x.what=x.what.replace('; Okta account created (SCIM); webhook Company.Verified sent','; browser demo approval');});
+      S.emails.slice(0,S.emails.length-n).forEach(e=>{e.body=e.body.replace('Your Okta account has been created.','Your browser demo account has been approved.').replace('Sign in with Okta SSO to use CITF and other CIC services.','Use the demo activation link and normal sign-in form to continue.');});
+      save(); render(); toast('Saved in this browser demo'+(S.emails.length>n?' · Demo mailbox updated.':'.'));
+    }
+    return result;
+  };
+});
+const COMPANY_PORTAL_SUBMIT=A.regSubmit;
+A.regSubmit=function(el) {
+  const d=JSON.parse(JSON.stringify({...registrationDraft(),...formData(el)})), before=Object.keys(S.companies).length;
+  const result=COMPANY_PORTAL_SUBMIT(el);
+  if(Object.keys(S.companies).length>before) {
+    const c=company(S.lastReg);
+    c.companyPortalEvidence={otpE:d.otpE===true,otpM:d.otpM===true,pics:d.consent1===true};
+    if(d.brExtracted) c.companyPortalEvidence.br=d.brExtracted;
+    save();
+  }
+  return result;
+};
+function settleCompanyRegistration(owner, draft) {
+  if (!owner || (UI.companyRegistrationDrafts || {})[owner] !== draft) return;
+  S.companyRegistrationDrafts = S.companyRegistrationDrafts || {};
+  S.companyRegistrationDrafts[owner] = JSON.parse(JSON.stringify(draft));
+  save();
+}
+['regBR','regNar','regStmt','regAll','regCat','regLevy','otpSend','otpCheck'].forEach(name => {
+  const original = A[name];
+  A[name] = function (...args) {
+    const owner = registrationOwner();
+    if (!owner) return original.apply(A,args);
+    const draft = registrationDraft(), result = original.apply(A,args);
+    const settle = value => {
+      if (name === 'regBR') draft.brExtracted = Object.fromEntries(['nameEn','br','branch','brExpiry','address'].map(k=>[k,draft[k]]));
+      settleCompanyRegistration(owner,draft); return value;
+    };
+    return result && typeof result.then === 'function' ? result.then(settle) : settle(result);
+  };
+});
+function positionCompanyMenu(menu) {
+  const drop = menu.querySelector('.co-drop'); if (!drop || !menu.classList.contains('open')) return;
+  drop.style.removeProperty('transform');
+  const r = drop.getBoundingClientRect(), shift = r.left < 16 ? 16 - r.left : r.right > innerWidth - 16 ? innerWidth - 16 - r.right : 0;
+  if (shift) drop.style.setProperty('transform','translateX(' + shift + 'px)','important');
+}
+function setCompanyMenu(menu, open, source) {
+  menu.classList.toggle('open',open);
+  menu.querySelector('.co-logo')?.setAttribute('aria-expanded',String(open));
+  menu.dataset.companyMenuSource = open ? source : '';
+  menu.dataset.companyMenuDismissed = open ? '' : 'true';
+  if (open) positionCompanyMenu(menu);
+}
+const COMPANY_PORTAL_MENU = A.companyMenu;
+A.companyMenu = function (el) {
+  const menu = el.closest('.company-portal .co-menu');
+  if (!menu) return COMPANY_PORTAL_MENU(el);
+  setCompanyMenu(menu,!(menu.classList.contains('open') && menu.dataset.companyMenuSource === 'click'),'click');
+};
+document.addEventListener('mouseover',e => { const menu=e.target.closest?.('.company-portal .co-menu'); if (menu && !menu.contains(e.relatedTarget)) setCompanyMenu(menu,true,'pointer'); });
+document.addEventListener('mouseout',e => { const menu=e.target.closest?.('.company-portal .co-menu'); if (menu && !menu.contains(e.relatedTarget) && !menu.contains(document.activeElement)) setCompanyMenu(menu,false); });
+document.addEventListener('focusin',e => { const menu=e.target.closest?.('.company-portal .co-menu'); if (menu && !menu.dataset.companyMenuDismissed && !menu.classList.contains('open')) setCompanyMenu(menu,true,'focus'); });
+document.addEventListener('focusout',e => { const menu=e.target.closest?.('.company-portal .co-menu'); if (menu) setTimeout(()=>{ if (!menu.contains(document.activeElement)) { setCompanyMenu(menu,false); menu.dataset.companyMenuDismissed=''; } },0); });
+document.addEventListener('click',e => { document.querySelectorAll('.company-portal .co-menu.open').forEach(menu=>{ if (!menu.contains(e.target)) setCompanyMenu(menu,false); }); });
+document.addEventListener('keydown',e => { if (e.key === 'Escape') document.querySelectorAll('.company-portal .co-menu.open').forEach(menu=>{ setCompanyMenu(menu,false); menu.querySelector('.co-logo')?.focus(); e.preventDefault(); }); });
+window.addEventListener('resize',()=>document.querySelectorAll('.company-portal .co-menu.open').forEach(positionCompanyMenu));
 if (!CUR) CUR = curHash() || DEFAULT_ROUTE;
 try {
   var bootName = sessionStorage.getItem('citf-boot-user');

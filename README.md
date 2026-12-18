@@ -27,6 +27,8 @@ There are **two** “signed in” layers:
 
 **All in-app demo accounts:** `Passw0rd!`
 
+Company Portal demo account: `company.admin.preview@example.com` / `Passw0rd!`, listed in the existing Demo Accounts card. It follows the same browser POC login scope as the other demo accounts, belongs to Harbour Build, and opens `#/p/hub` after normal password sign-in; existing accounts keep their original landing pages. Current local preview: `http://127.0.0.1:4382/flow/#/p/home`. See [Company Portal mapping and limitations](docs/company-portal.md).
+
 ---
 
 ## Company / applicant accounts
