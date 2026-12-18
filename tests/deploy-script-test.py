@@ -16,6 +16,60 @@ spec.loader.exec_module(deploy)
 
 
 class DeploymentTests(unittest.TestCase):
+    def pipeline(self, check, fail_packaging=False):
+        """All process/network boundaries mocked: this cannot authenticate or upload."""
+        calls = []
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            config = root / '.env.local'
+            config.write_text('CICAPOS_USERNAME=offline@example.com\nCICAPOS_ALLOW_NO_AI=true\n')
+            package = root / '.local/deploy-tools/node_modules/terser/package.json'
+            package.parent.mkdir(parents=True)
+            package.write_text('{"version":"5.51.4"}')
+            def record(command, env, **kwargs):
+                calls.append((command, dict(env), kwargs))
+                if fail_packaging and command[-1] == 'scripts/prepare-flow.cjs':
+                    raise RuntimeError('packaging budget rejected')
+            with patch.object(deploy, 'ROOT', root), patch.object(deploy, 'CONFIG', config), \
+                 patch.object(deploy.os, 'chdir'), patch.object(deploy, 'dotnet_path', return_value='/offline/dotnet'), \
+                 patch.object(deploy.shutil, 'which', return_value='/offline/node'), \
+                 patch.object(deploy, 'run', side_effect=record), \
+                 patch.object(deploy, 'deployment_network') as network, \
+                 contextlib.redirect_stdout(io.StringIO()):
+                network.return_value.__enter__.return_value = {'OFFLINE_NETWORK_CONTEXT': 'mock'}
+                if fail_packaging:
+                    with self.assertRaisesRegex(RuntimeError, 'packaging budget rejected'):
+                        deploy.execute(SimpleNamespace(check=check, network_check=False))
+                else:
+                    deploy.execute(SimpleNamespace(check=check, network_check=False))
+                used_network = network.called
+        return calls, used_network
+
+    def test_check_pipeline_never_reaches_auth_or_network_and_tests_prepared_artifact(self):
+        calls, network = self.pipeline(check=True)
+        commands = [c for c, _, _ in calls]
+        self.assertFalse(network)
+        self.assertFalse(any('run' in c for c in commands))
+        pack = next(i for i, c in enumerate(commands) if c[-1] == 'scripts/prepare-flow.cjs')
+        self.assertEqual(commands[pack + 1][-1], 'tests/prepare-flow-test.cjs')
+        tests = next(env for c, env, _ in calls if c[1:2] == ['test'])
+        self.assertTrue(tests['CICAPOS_FLOW_HTML'].endswith('/.local/deploy/Flow.html'))
+
+    def test_budget_failure_stops_before_build_auth_and_cloud_for_both_modes(self):
+        for check in (True, False):
+            calls, network = self.pipeline(check=check, fail_packaging=True)
+            self.assertFalse(network)
+            self.assertFalse(any(c[1:2] in (['build'], ['test'], ['run']) for c, _, _ in calls))
+
+    def test_normal_entry_keeps_exact_deployment_arguments_after_checks(self):
+        calls, network = self.pipeline(check=False)
+        self.assertTrue(network)
+        command, env, kwargs = calls[-1]
+        self.assertEqual(command, ['/offline/dotnet', 'run', '--no-build', '--project',
+                                  'plugins/CICAPOS.Register', '-c', 'Release', '--', '--ai-deploy'])
+        self.assertEqual(env, {'OFFLINE_NETWORK_CONTEXT': 'mock'})
+        self.assertEqual(kwargs, {'check_warnings': True})
+
     def test_first_run_creates_private_template_and_stops_before_deployment(self):
         with tempfile.TemporaryDirectory() as folder:
             config = Path(folder) / '.env.local'

@@ -178,7 +178,9 @@ def execute(args):
         run([npm, 'install', '--prefix', str(tools), '--no-save', '--package-lock=false',
              '--no-audit', '--no-fund', 'terser@5.51.4'], test_env)
     run([node, 'scripts/prepare-flow.cjs'], test_env)
+    run([node, 'tests/prepare-flow-test.cjs'], test_env)
     env['CICAPOS_FLOW_HTML'] = str(ROOT / '.local/deploy/Flow.html')
+    test_env['CICAPOS_FLOW_HTML'] = env['CICAPOS_FLOW_HTML']
     run([dotnet, 'build', 'plugins/CICAPOS.Plugins', '-c', 'Release'], env)
     run([dotnet, 'build', 'plugins/CICAPOS.Register', '-c', 'Release'], env)
     run([dotnet, 'test', 'plugins/CICAPOS.Plugins.Tests', '-c', 'Release'], test_env)

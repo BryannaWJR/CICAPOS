@@ -1,0 +1,90 @@
+// Run every original/prepared script in order against the same offline browser model.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { prepare } = require('../scripts/prepare-flow.cjs');
+const source = fs.readFileSync(path.join(__dirname, '../portal/cic-portal-app---site-9m48j/web-pages/flow/content-pages/Flow.en-US.webpage.copy.html'), 'utf8');
+const scripts = html => [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
+const outsideScripts = html => html.replace(/(<script\b[^>]*>)[\s\S]*?(<\/script>)/gi, '$1$2');
+
+function browser(html) {
+  const nodes = new Map(), local = new Map(), session = new Map(), errors = [];
+  function element() {
+    return { innerHTML: '', textContent: '', style: { setProperty() {} }, dataset: {},
+      classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+      querySelectorAll: () => [], querySelector: () => null, addEventListener() {},
+      setAttribute() {}, appendChild() {}, removeChild() {}, closest: () => null };
+  }
+  const storage = data => ({ getItem: k => data.get(k) ?? null,
+    setItem: (k,v) => data.set(k, String(v)), removeItem: k => data.delete(k) });
+  const document = { body: element(), head: element(), documentElement: element(), readyState: 'complete',
+    getElementById(id) { if (!nodes.has(id)) nodes.set(id, element()); return nodes.get(id); },
+    querySelectorAll: () => [], querySelector: () => null,
+    addEventListener() {}, createElement: element };
+  const location = { hash: '#/p/home', search: '?ai=demo', hostname: 'localhost',
+    href: 'http://localhost/flow/#/p/home', pathname: '/flow/' };
+  class FixedDate extends Date {
+    constructor(...args) { super(...(args.length ? args : ['2026-12-18T00:00:00Z'])); }
+    static now() { return Date.parse('2026-12-18T00:00:00Z'); }
+  }
+  const math = Object.create(Math); math.random = () => 0.123456789;
+  const c = { document, location, localStorage: storage(local), sessionStorage: storage(session),
+    Date: FixedDate, Math: math, URL, URLSearchParams, Blob, TextEncoder, TextDecoder,
+    console: { log() {}, warn() {}, error(...e) { errors.push(e.map(String).join(' ')); } },
+    navigator: {}, history: { replaceState(_s, _t, url) { location.hash = url; } },
+    setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {},
+    addEventListener() {}, removeEventListener() {}, scrollTo() {},
+    fetch() { errors.push('Network forbidden in packaging regression'); throw new Error(errors.at(-1)); } };
+  c.window = c; c.parent = c; c.top = c;
+  vm.createContext(c);
+  for (const script of scripts(html)) vm.runInContext(script, c, { timeout: 10000 });
+  function snapshot() {
+    assert.deepEqual(errors, [], 'No script startup/render errors');
+    return JSON.parse(JSON.stringify({ route: location.hash, ui: c.UI,
+      local: [...local], nodes: [...nodes].map(([id,n]) => [id,n.innerHTML,n.textContent]),
+      actions: Object.keys(c.A).sort(), after: c.__citfAfter }));
+  }
+  function form(values) {
+    const fields = Object.entries(values).map(([name,value]) => ({ name, value, type: 'text', dataset: {} }));
+    const f = { dataset: {}, querySelectorAll: () => fields, querySelector: () => null };
+    return { dataset: {}, closest: () => f };
+  }
+  return { c, snapshot, form };
+}
+
+(async () => {
+  const output = await prepare(source);
+  assert.equal(fs.readFileSync(path.join(__dirname, '../.local/deploy/Flow.html'), 'utf8'), output,
+    'Exercise exactly the artifact passed to CICAPOS_FLOW_HTML, not just an in-memory copy');
+  assert.equal(outsideScripts(output), outsideScripts(source), 'All HTML, CSS and Liquid retained byte for byte');
+  assert.equal(scripts(output).length, scripts(source).length);
+  assert.ok(JSON.stringify({ copy: output }).length + 16384 <= 1048576);
+  const original = browser(source), compact = browser(output);
+  const same = () => assert.deepEqual(compact.snapshot(), original.snapshot());
+  same();
+  for (const email of ['company.admin.preview@example.com', 'carmen.lau@harbourbuild.example.com',
+    'grace.ho@smartsite.example.com', 'mandy.chan@cic.example.com', 'kelly.lau@cic.example.com',
+    'winnie.ho@cic.example.com', 'eric.lam@cic.example.com']) {
+    for (const b of [original, compact]) b.c.A.login(b.form({ email, pw: 'Passw0rd!' }));
+    same();
+    for (const b of [original, compact]) b.c.A.signOut();
+    same();
+  }
+  for (const b of [original, compact]) b.c.A.login(b.form({ email: 'company.admin.preview@example.com', pw: 'wrong' }));
+  same();
+  // The fallback script uses global go; the AI bootstrap uses window.CitfAi.
+  assert.equal(typeof compact.c.go, 'function');
+  assert.equal(typeof compact.c.CitfAi.saveNovaConfig, 'function');
+  // A cross-block global call and an explicit window API must survive independently minified blocks.
+  const fixture = await prepare('<script>function crossBlock(v){return v+1} window.exposed=function(x){return x*2}</script><script>window.answer=crossBlock(window.exposed(20))</script>');
+  const ctx = {}; ctx.window = ctx; vm.createContext(ctx);
+  scripts(fixture).forEach(s => vm.runInContext(s, ctx));
+  assert.equal(ctx.answer, 41);
+  const privateGlobals = await prepare('<script>const firstPrivate=3;window.readFirst=()=>firstPrivate</script><script>const secondPrivate=7;window.readSecond=()=>secondPrivate</script>');
+  const globals = {}; globals.window = globals; vm.createContext(globals);
+  scripts(privateGlobals).forEach(s => vm.runInContext(s, globals));
+  assert.equal(globals.readFirst(), 3);
+  assert.equal(globals.readSecond(), 7);
+  console.log(`PASS prepared Flow: ${JSON.stringify({copy:output}).length} JSON UTF-16 units; unchanged HTML/CSS/Liquid, all script startup, seven login/sign-out routes, invalid login, state/render/action parity and cross-script APIs`);
+})().catch(error => { console.error(error); process.exitCode = 1; });

@@ -12,5 +12,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../CICAPOS.Plugins/CICAPOS.Plugins.csproj" />
+    <Compile Include="../CICAPOS.Register/FlowContent.cs" Link="FlowContent.cs" />
   </ItemGroup>
 </Project>

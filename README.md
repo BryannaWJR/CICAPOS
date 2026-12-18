@@ -127,7 +127,7 @@ Requirements: macOS/Linux, Python 3, Node.js with npm, Git, and network access. 
 
 Target: `https://org1f690222.crm5.dynamics.com`. The deployer updates the existing site; it does not provision a new environment or import every solution/table/YAML file.
 
-Before cloud writes, the deployer checks Dataverse HTTPS connectivity and validates the final Flow payload against the 1 MB field limit. If the normal route fails, it resolves the public Dataverse address over HTTPS and verifies a temporary, process-local route through your HTTP/HTTPS proxy (or a direct connection). TLS certificate validation remains enabled; system DNS and proxy settings are unchanged. If neither route works, it stops before deployment. Cloud writes are never automatically replayed.
+Before cloud writes, the deployer checks Dataverse HTTPS connectivity and validates the final serialized Flow content (including existing metadata and the AI bootstrap) against the 1,048,576-character field limit. This is a text limit, not a UTF-8 byte limit. If the normal route fails, it resolves the public Dataverse address over HTTPS and verifies a temporary, process-local route through your HTTP/HTTPS proxy (or a direct connection). TLS certificate validation remains enabled; system DNS and proxy settings are unchanged. If neither route works, it stops before deployment. Cloud writes are never automatically replayed.
 
 Published content includes the plugin assembly, AI Custom API and related permissions, Flow / Header / Home / Register HTML, portal CSS, the logo when present, and `cicapos_d365ops.html`, followed by Dataverse customization publishing. Local uncommitted changes are included. A failed deployment may leave partial updates; check the logs before retrying.
 
@@ -144,6 +144,8 @@ Run all deployment checks without signing in or changing the cloud environment:
 ```bash
 ./deploy.sh --check
 ```
+
+The deployment copy uses Terser to compact JavaScript, shorten identifiers and prefer single quotes to reduce JSON escaping. Shared script globals and explicit `window` APIs retain their names; HTML, CSS and Liquid remain unchanged. The checks compare complete original/prepared script execution and verify the actual C# serializer, including metadata and bootstrap headroom. The local packer reserves 16,384 characters; deployment still checks the final content with the site's real metadata before writes. The [Dataverse `powerpagecomponent.content` reference](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/reference/entities/powerpagecomponent#content) specifies `MaxLength = 1048576`.
 
 To check only network connectivity and the automatic fallback, without signing in or publishing:
 

@@ -20,7 +20,7 @@ static class AiPortalDeploy
         _ = userId;
         // Validate the final serialized payload, including live bootstrap and stored metadata,
         // before writing plugins or settings. The local formatter's estimate is not sufficient.
-        PrepareFlowPage(service, InjectNovaBootstrap(File.ReadAllText(FindFlowHtml())));
+        PrepareFlowPage(service, FlowContent.InjectNovaBootstrap(File.ReadAllText(FindFlowHtml())));
         Console.WriteLine("AI portal deploy: syncing D.Nova env + Flow page + plugin…");
 
         // 1) Plugin assembly + Custom API + env keys (NOVA_* must be in process env)
@@ -241,45 +241,10 @@ static class AiPortalDeploy
         throw new FileNotFoundException("Flow HTML not found (Flow.en-US.webpage.copy.html / cicapos_d365ops.html).");
     }
 
-    static string InjectNovaBootstrap(string html)
-    {
-        var apiKey = Environment.GetEnvironmentVariable("NOVA_API_KEY") ?? "";
-        var ocrKey = Environment.GetEnvironmentVariable("NOVA_OCR_API_KEY")
-            ?? Environment.GetEnvironmentVariable("NOVA_OCR_KEY") ?? "";
-        if (string.IsNullOrWhiteSpace(apiKey) && string.IsNullOrWhiteSpace(ocrKey))
-        {
-            Console.WriteLine("WARNING: NOVA_API_KEY / NOVA_OCR_API_KEY not set – Flow page uploaded without browser keys.");
-            return html;
-        }
-
-        var bootstrap = "\n<script>\n"
-            + "window.CITF_AI_LIVE = true;\n"
-            + "window.CITF_NOVA = {\n"
-            + "  baseUrl: " + JsStr(Environment.GetEnvironmentVariable("NOVA_BASE_URL") ?? "https://nova.deloitte.com.cn/v1") + ",\n"
-            + "  apiKey: " + JsStr(apiKey) + ",\n"
-            + "  model: " + JsStr(Environment.GetEnvironmentVariable("NOVA_MODEL") ?? "DeepSeek-V4-Flash") + ",\n"
-            + "  ocrBaseUrl: " + JsStr(Environment.GetEnvironmentVariable("NOVA_OCR_BASE_URL") ?? "https://nova.deloitte.com.cn/nova-cloud/ocr/ocr/v1") + ",\n"
-            + "  ocrApiKey: " + JsStr(ocrKey) + "\n"
-            + "};\n"
-            + "try { if (window.CitfAi && CitfAi.saveNovaConfig) CitfAi.saveNovaConfig(window.CITF_NOVA); } catch (e) {}\n"
-            + "</script>\n";
-
-        // Never splice on "</body>" — that substring appears inside JS letter HTML templates.
-        var endScript = html.LastIndexOf("</script>", StringComparison.OrdinalIgnoreCase);
-        var endRaw = html.LastIndexOf("{% endraw %}", StringComparison.OrdinalIgnoreCase);
-        if (endScript >= 0 && endRaw > endScript)
-            return html.Substring(0, endScript + "</script>".Length) + bootstrap + html.Substring(endScript + "</script>".Length);
-        if (endRaw >= 0)
-            return html.Substring(0, endRaw) + bootstrap + html.Substring(endRaw);
-        return html + bootstrap;
-    }
-
-    static string JsStr(string s) => "\"" + (s ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "").Replace("\n", "\\n") + "\"";
-
     public static void PublishLanguage(ServiceClient service)
     {
         var htmlPath = FindFlowHtml();
-        var html = InjectNovaBootstrap(File.ReadAllText(htmlPath));
+        var html = FlowContent.InjectNovaBootstrap(File.ReadAllText(htmlPath));
         UpdateFlowPage(service, html);
         UpdateHeader(service);
         UpdateHome(service);
@@ -407,19 +372,7 @@ static class AiPortalDeploy
         var id = Guid.Parse(FlowCopyId);
         var page = service.Retrieve("powerpagecomponent", id, new ColumnSet("content", "name"));
         var raw = page.GetAttributeValue<string>("content") ?? "{}";
-        JsonObject node;
-        try { node = JsonNode.Parse(raw)!.AsObject(); }
-        catch { node = new JsonObject(); }
-
-        node["copy"] = html;
-        node["title"] = node["title"]?.GetValue<string>() ?? "Role flow";
-        node["partialurl"] = node["partialurl"]?.GetValue<string>() ?? "flow";
-        if (node["powerpagesiteid"] == null)
-            node["powerpagesiteid"] = SiteId;
-
-        var content = node.ToJsonString(new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
-        if (content.Length > 1_048_576)
-            throw new InvalidOperationException("Flow content exceeds Dataverse's 1 MB limit. Run ./deploy.sh to prepare compact inline HTML.");
+        var content = FlowContent.Serialize(raw, html);
         return new Entity("powerpagecomponent", id)
         {
             ["content"] = content
