@@ -554,6 +554,23 @@ button.kpi.dashboard-kpi{display:flex;flex-direction:column;align-items:flex-sta
 #app .p-main .pill { padding: 5px 12px !important; line-height: 1.3 !important; }
 #app .quotation-reference .btn { height: auto !important; min-height: 40px !important; padding: 10px 16px !important; }
 
+
+/* Funding Applications only: retain all existing fields and grid interactions. */
+.funding-apps .u-vh h1 > span{display:none}
+.funding-apps .funding-toggle{display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+.funding-apps .u-vh .row{flex-wrap:wrap}
+.funding-apps .funding-summary{margin:0 0 12px}
+.funding-apps .u-grid table{min-width:1180px}
+.funding-apps .u-grid th:nth-child(3),.funding-apps .u-grid td:nth-child(3){min-width:180px;max-width:240px;white-space:normal}
+.funding-apps .u-grid th:nth-child(4),.funding-apps .u-grid td:nth-child(4){min-width:190px;max-width:260px;white-space:normal}
+.funding-apps .u-grid td:nth-child(3),.funding-apps .u-grid td:nth-child(4){padding-top:6px;padding-bottom:6px}
+.funding-apps .funding-sla{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.funding-apps .funding-sla.bad{background:#FDECEA;color:#B42318}
+.funding-apps .funding-sla.soon{background:#FFF4E5;color:#92400E}
+.funding-apps .funding-sla.ok{background:#E8F6EF;color:#145C32}
+.funding-apps .funding-sla.hold{background:#E8F0FA;color:#0F5BA8}
+.funding-apps .funding-sla.mute{background:#EEF0F2;color:#52606D}
+@media(max-width:700px){.funding-apps .funding-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.funding-apps .u-vh .row,.funding-apps .u-filter{min-width:0;max-width:100%}}
 </style></head>
 <body><div id="citf-boot" aria-live="polite" aria-busy="true"><div class="spin" aria-hidden="true"></div><div>Loading CITF Operation Platform…</div></div><div id="app"></div><div id="modalRoot"></div><div id="toastRoot" aria-live="polite"></div>
 <script>
@@ -2118,21 +2135,50 @@ function riskScore(a) { const f = S.masters.risk; let s = 0, why = [];
   add(3, related(a.companyId).some(r => S.apps.some(x => x.companyId === r.c.id && !['Approved', 'Rejected', 'Draft'].includes(x.status)))); add(4, a.items.some(i => i.aiCheck === 'flag') || a.docs.some(d => d.ai === 'flag'));
   return {s, why, band:s >= 50 ? 'High' : s >= 25 ? 'Medium' : 'Low'}; }
 function dApps() {
-  if (inCrmShell() && !UI.sel.appView) UI.sel.appView = 'All applications';
-  const v = UI.sel.appView || 'My open cases';
-  opsInit(); let rows = S.apps.filter(a => isAdminD() || !S.sec.coi.some(x => x.appRef === a.ref && x.officer === meD()));
-  if (v !== 'All applications') rows = rows.filter(a => !preSubmit(a));
-  if (v === 'My open cases') rows = rows.filter(a => a.officer === meD() && !['Approved', 'Rejected', 'Withdrawn'].includes(a.status));
-  if (v === 'Pledge at risk') rows = rows.filter(a => { const d = daysTo(pledgeDate(a)); return !['Approved', 'Rejected', 'Withdrawn', 'Suspended'].includes(a.status) && d != null && d <= 7; });
-  if (v === 'Unassigned') rows = rows.filter(a => !a.officer);
-  if (v === 'Awaiting review / approval') rows = rows.filter(a => ['Under review', 'Pending approval'].includes(a.status));
+  // Migrate explicit legacy selections without changing their accessible record scope.
+  if (UI.sel.appView === 'All applications') { UI.sel.appView = 'All cases'; UI.sel.appIncludeUnsubmitted = true; }
+  if (UI.sel.appView === 'Pledge at risk') { UI.sel.appView = 'All cases'; UI.sel.appRisk = true; }
+  const v = UI.sel.appView || 'Open queue';
+  opsInit();
+  const closedLane = a => ['Approved', 'Rejected', 'Withdrawn', 'Suspended'].includes(a.status);
+  let rows = S.apps.filter(a => isAdminD() || !S.sec.coi.some(x => x.appRef === a.ref && x.officer === meD()));
+  if (UI.sel.appRisk) {
+    // Original risk queue: independent of the selected view, including its RFI eligibility.
+    rows = rows.filter(a => { const d = daysTo(pledgeDate(a)); return !preSubmit(a) && !closedLane(a) && d != null && d <= 7; });
+  } else {
+    rows = rows.filter(a => !preSubmit(a) || (v === 'All cases' && UI.sel.appIncludeUnsubmitted));
+    if (v === 'Open queue') rows = rows.filter(a => !closedLane(a));
+    if (v === 'Needs attention') rows = rows.filter(a => { const d = daysTo(pledgeDate(a)); return !closedLane(a) && (!a.officer || (a.status !== 'Pending information' && d != null && d <= 7)); });
+    if (v === 'My open cases') rows = rows.filter(a => a.officer === meD() && !closedLane(a));
+    if (v === 'Unassigned') rows = rows.filter(a => !a.officer);
+    if (v === 'Closed cases') rows = rows.filter(closedLane);
+    if (v === 'Awaiting review / approval') rows = rows.filter(a => ['Under review', 'Pending committee', 'Pending approval'].includes(a.status));
+  }
   rows.sort((a, b) => (b.createdOn || b.submittedOn || '').localeCompare(a.createdOn || a.submittedOn || ''));
+  // Display-only pledge states; queue filters and sorting above stay unchanged.
+  const closed = a => ['Approved', 'Rejected', 'Withdrawn', 'Suspended'].includes(a.status);
+  const due = a => !closed(a) && a.status !== 'Pending information' ? daysTo(pledgeDate(a)) : null;
+  const pledgeHint = a => {
+    if (closed(a)) return ['Closed', 'mute'];
+    if (a.status === 'Pending information') return ['Clock stopped', 'hold'];
+    const d = due(a);
+    if (d == null) return null;
+    return d < 0 ? ['Overdue ' + Math.abs(d) + 'd', 'bad'] : d <= 7 ? ['Due in ' + d + 'd', 'soon'] : [d + 'd to pledge', 'ok'];
+  };
   const cols = [{h:'Application', txt:a => (a.ref || '') + ' ' + (a.project || '') + ' ' + (company(a.companyId).nameEn || ''), v:a => `<a href="#/d/app/${a.id}">${a.ref || '–'}</a>`}, {h:'Project', v:a => esc(a.project || '–')}, {h:'Applicant', txt:a => company(a.companyId).nameEn, v:a => esc(company(a.companyId).nameEn || '–')}, {h:'Schemes', v:a => esc((a.schemes || []).join(', '))},
     {h:'Amount', v:a => a._dvApplied == null && !(a.items || []).length ? '–' : money(appAmt(a))}, {h:'Officer', v:a => esc(a.officer || '–')}, {h:'Risk', v:a => (UI.dvLive && UI.dvLive.on) ? '–' : dot(riskScore(a).band)}, {h:'Status', v:a => a.status ? dot(a.status) : '–'},
-    {h:'Pledge date', v:a => { const p = pledgeDate(a); if (!p) return '–'; const d = daysTo(p); return ['Approved', 'Rejected', 'Withdrawn'].includes(a.status) ? fmtD(p) : `${fmtD(p)} <small style="color:${d != null && d <= 7 ? '#C50F1F' : 'var(--u-muted)'}">(${d}d)</small>`; }}];
+    {h:'Pledge date', v:a => { const p = pledgeDate(a), hint = pledgeHint(a); return `${p ? fmtD(p) : '–'}${hint ? ` <small class="funding-sla ${hint[1]}">${esc(hint[0])}</small>` : ''}`; }}];
+  const cards = [['Overdue pledge', rows.filter(a => due(a) != null && due(a) < 0).length],
+    ['Due within 7 days', rows.filter(a => due(a) != null && due(a) >= 0 && due(a) <= 7).length],
+    ['Clock stopped (RFI)', rows.filter(a => a.status === 'Pending information').length],
+    ['Closed, still on file', rows.filter(closed).length]];
+  // Batch actions must never receive selections hidden by a view, risk filter or keyword.
+  const q = (UI.dq || '').toLowerCase();
+  const visibleIds = new Set(rows.filter(a => !q || JSON.stringify(cols.map(c => c.txt ? c.txt(a) : '')).toLowerCase().includes(q)).map(a => a.id));
+  UI.sel.apps = selOf('apps').filter(id => visibleIds.has(id));
   const sel = selOf('apps');
   return dShell('apps', C('Assign to…', 'assignDlg', {}, {i:'assign', dis:!sel.length}) + C('Auto-assign (load-balanced)', 'autoAssign', {}, {i:'users'}) + C('Add to committee batch', 'batchNew', {}, {i:'users', dis:!sel.length}) + C('Batch approval', 'batchApprove', {}, {i:'check', dis:!sel.length}) + SEP + C('Refresh', 'refresh', {}, {i:'ref'}) + C('Export to Excel', 'exportViewXlsx', {}, {i:'excel'}),
-    `<div class="u-body">${viewHead('', {select:`<select class="vsel" data-act="appView" aria-label="View">${['My open cases', 'All applications', 'Unassigned', 'Pledge at risk', 'Awaiting review / approval'].map(o => `<option ${o === v ? 'selected' : ''}>${o}</option>`).join('')}</select>`})}${(UI.dvLive && UI.dvLive.err) ? nb('warn', esc(UI.dvLive.err)) : ''}${grid('apps', cols, rows, {empty:'No cases in this view.'})}
+    `<div class="u-body funding-apps">${viewHead('', {select:`<select class="vsel" data-act="appView" aria-label="View">${['Open queue', 'Needs attention', 'My open cases', 'Unassigned', 'Awaiting review / approval', 'Closed cases', 'All cases'].map(o => `<option ${o === v ? 'selected' : ''}>${o}</option>`).join('')}</select>`, extra:`<label class="funding-toggle"><input type="checkbox" data-act="appRisk" ${UI.sel.appRisk ? 'checked' : ''}> Pledge at risk</label>${v === 'All cases' && !UI.sel.appRisk ? `<label class="funding-toggle"><input type="checkbox" data-act="appUnsubmitted" ${UI.sel.appIncludeUnsubmitted ? 'checked' : ''}> Include unsubmitted</label>` : ''}`})}${(UI.dvLive && UI.dvLive.err) ? nb('warn', esc(UI.dvLive.err)) : ''}<div class="u-kpis funding-summary" aria-label="Current view summary">${cards.map(([label, count], i) => `<div class="u-kpi"><small>${label}</small><b${count && i < 2 ? ` style="color:${i === 0 ? '#C50F1F' : '#92400E'}"` : ''}>${count}</b></div>`).join('')}</div>${grid('apps', cols, rows, {empty:'No cases in this view.'})}
     ${nb('info', 'Cases are assigned automatically (round robin or by workload) when submitted. Officers marked unavailable are skipped. Cases with non-pre-approved items or grants over HK$200,000 alert the manager 7 days before the pledge date.')}</div>`); }
 function storedCaseSummary(raw) {
   var text = String(raw || '').trim();
@@ -2187,7 +2233,7 @@ function dApp(id, tab) {
   if (tab === 'items') body = subgrid('Items', [{h:'#', v:it => a.items.indexOf(it) + 1}, {h:'Item', v:it => `<b>${esc(it.product)}</b> <small>${esc(it.paCode || it.model)}</small><br><small>${esc(it.plan)}</small>`}, {h:'Type', v:it => it.type === 'PA' ? 'Pre-approved' : 'Non-PA'}, {h:'Qty', v:it => it.qty}, {h:'Amount', v:it => money(itemAmt(it))},
     {h:'AI check', v:it => it.aiCheck === 'flag' ? `<span style="color:#C50F1F">${esc(it.aiNote)}</span>` : '<span style="color:#107C10">✓ matches quotation</span>'}, {h:'Officer comment (field-level)', v:it => `<input data-act="itComment" data-id="${id}" data-it="${it.id}" value="${esc(it.comment || '')}" placeholder="Comment on this item" style="width:220px;height:28px;border:1px solid #D1D1D1;border-radius:3px;padding:0 6px">`}], a.items);
   if (tab === 'docs') body = subgrid('Documents · SharePoint /CITF/2027/' + a.ref, [{h:'Document', v:d => esc(d.type)}, {h:'File (auto-named)', v:d => '📄 ' + esc(a.ref + '-' + d.type.split(' ')[0] + (a.docs.filter(x => x.type === d.type).indexOf(d) + 1) + '.pdf')}, {h:'Original name', v:d => esc(d.file)}, {h:'AI', v:d => d.ai === 'ok' ? '<span style="color:#107C10">✓ Read</span>' : `<span style="color:#C50F1F">${esc(d.note)}</span>`}, {h:'Version', v:d => 'v' + (d.ver || 1) + (d.prev && d.prev.length ? `<br><small style="color:var(--u-muted)">${d.prev.map(p => 'v' + p.ver + ': ' + esc(p.file)).join('<br>')}</small>` : '')}], a.docs);
-  if (tab === 'qa') body = subgrid('Q&A tickets (D365 e-ticketing)', [{h:'#', v:q => a.queries.indexOf(q) + 1}, {h:'Field', v:q => esc(q.field)}, {h:'Query', v:q => esc(q.q)}, {h:'Due', v:q => fmtD(q.due)}, {h:'Read by applicant', v:q => q.read ? fmtDT(q.read) : '–'}, {h:'Answer', v:q => q.ans ? esc(q.ans) + (q.file ? ' 📄' : '') : dot('Pending information')}], a.queries, C('New query', 'qDlg', {id}, {i:'add', dis:!vetting || !isOfficer()})) + subgrid('Enquiry tickets on this case (incl. its disbursement requests)', [{h:'Ticket', v:t => `<a href="#/d/ticket/${t.id}">${t.ref}</a>`}, {h:'Linked to', v:t => tkCase(t).ref}, {h:'Subject', v:t => esc(t.subject)}, {h:'Last update', v:t => fmtDT(tkLast(t).on)}, {h:'Status', v:t => dot(t.status)}], tks().filter(t => t.caseId === id || S.drs.some(d => d.id === t.caseId && d.appId === id)));
+  if (tab === 'qa') body = subgrid('Q&A tickets (D365 e-ticketing)', [{h:'#', v:q => a.queries.indexOf(q) + 1}, {h:'Field', v:q => esc(q.field)}, {h:'Query', v:q => esc(q.q)}, {h:'Due', v:q => fmtD(q.due)}, {h:'Read by applicant', v:q => q.read ? fmtDT(q.read) : '–'}, {h:'Answer', v:q => q.ans ? esc(q.ans) + (q.file ? ' 📄' : '') : dot('Pending information')}], a.queries, C('New query', 'qDlg', {id}, {i:'add', dis:!vetting || !isOfficer()})) + subgrid('Enquiry tickets on this case (incl. its disbursement requests)', [{h:'Ticket', v:t => `<a href="#/d/ticket/${t.id}">${t.ref}</a>`}, {h:'Linked to', v:t => tkCase(t).ref}, {h:'Subject', v:t => esc(t.subject)}, {h:'Last update', v:t => tkDate(tkLast(t).on)}, {h:'Status', v:t => dot(t.status)}], tks().filter(t => t.caseId === id || S.drs.some(d => d.id === t.caseId && d.appId === id)));
   if (tab === 'letters') { const ls = (S.letters || []).filter(l => l.appId === id);
     body = subgrid('Letters issued', [{h:'Letter no.', v:l => `<a href="#" data-act="letterView" data-lid="${l.id}">${esc(l.no)}</a>`}, {h:'Type', v:l => esc(letterTpl(l.kind).name)}, {h:'Issued', v:l => fmtD(l.on)}, {h:'By', v:l => esc(l.by)}, {h:'Filed', v:() => 'SharePoint · portal'}], ls) + nb('info', 'Use <b>Generate letter</b> to preview any letter from its template, then issue it. Approval, rejection and payment letters are also issued automatically at the decision and payment steps.'); }
   if (tab === 'related') { const rel = related(a.companyId); const grp = [c].concat(rel.map(x => x.c));
@@ -2224,7 +2270,7 @@ function dDr(id) { const d = dr(id); if (!d) return dShell('drs', '', '<div clas
   const lines = d.lines.map(l => { const it = (a.items || []).find(i => i.id === l.itemId) || {product:'', approved:null}; return {id:l.itemId, it, l}; });
   return dShell('drs', cmd, formHead(d.ref, 'Disbursement Request · ' + esc(a.ref) + ' · ' + esc(c.nameEn), [['Type', d.type], ['Claimed', money(sum(d.lines, l => l.claim))], ['Officer', esc(d.officer)], ['Status', dot(st)]], bpfBar(['Submitted', 'Review', 'Approval', 'Finance', 'Paid'], stage, 'Disbursement', daysSince(d.submittedOn))) +
   `<div class="u-body">${(d.queries||[]).length ? `<div class="card" style="margin-bottom:12px"><h3>Clarification Q&amp;A</h3><table class="tbl"><thead><tr><th>#</th><th>Topic</th><th>Query</th><th>Due</th><th>Reply</th></tr></thead><tbody>${d.queries.map((q,i)=>`<tr><td>${i+1}</td><td>${esc(q.field)}</td><td>${esc(q.q)}</td><td>${fmtD(q.due)}</td><td>${q.ans?esc(q.ans)+' <small>('+fmtDT(q.ansOn)+')</small>':'<span class="pill warn">Awaiting</span>'}</td></tr>`).join('')}</tbody></table></div>` : ''}<div class="u-cols">${subgrid('Balance sheet – item by item', [{h:'Item', v:x => esc(x.it.product)}, {h:'Approved grant', v:x => money(x.it.approved)}, {h:'This claim', v:x => money(x.l.claim)}, {h:'Instalment', v:() => d.type === 'First instalment' ? 'First – up to ' + Math.round(rule('drFirst') * 100) + '%' : 'Final – remaining ' + (100 - Math.round(rule('drFirst') * 100)) + '%'}, {h:'Check', v:x => { const lim = d.type === 'First instalment' ? Math.round(x.it.approved * rule('drFirst')) : x.it.approved; return x.l.claim <= lim ? '<span style="color:#107C10">✓ within ' + money(lim) + '</span>' : '<b style="color:#C50F1F">Over-claim (limit ' + money(lim) + ')</b>'; }}], lines)}
-  ${subgrid('Enquiry tickets on this request', [{h:'Ticket', v:t => `<a href="#/d/ticket/${t.id}">${t.ref}</a>`}, {h:'Subject', v:t => esc(t.subject)}, {h:'Last update', v:t => fmtDT(tkLast(t).on)}, {h:'Status', v:t => dot(t.status)}], tks().filter(t => t.caseId === d.id))}
+  ${subgrid('Enquiry tickets on this request', [{h:'Ticket', v:t => `<a href="#/d/ticket/${t.id}">${t.ref}</a>`}, {h:'Subject', v:t => esc(t.subject)}, {h:'Last update', v:t => tkDate(tkLast(t).on)}, {h:'Status', v:t => dot(t.status)}], tks().filter(t => t.caseId === d.id))}
   ${d.exp ? subgrid('Expense reconciliation (submitted by applicant)', [{h:'Supplier', v:e => esc(e.sup)}, {h:'Invoice', v:e => esc(e.inv) + (e.date ? '<br><small>' + fmtD(e.date) + '</small>' : '')}, {h:'Amount', v:e => money(+e.amt)}, {h:'Mapped to', v:e => esc((a.items.find(i => i.id === e.item) || {}).product || '–')}], d.exp) : ''}
   ${(d.aiReview ? nb(d.aiReview.pass ? 'ok' : 'warn', '<b>AI automatic check (on submit)</b> — ' + esc(d.aiReview.summary)) : '')}${sec(ico('spark') + ' AI evidence verification', d.docs.map(x => nb(x.ai === 'ok' ? 'ok' : 'warn', `<b>${esc(x.type)}</b> · ${esc(x.file)} — ${esc(x.note || 'Read; matches approved item and amount')}`)).join('') + '<small style="color:var(--u-muted)">Same auto-check pattern as funding submit: invoice, PO, delivery note and payment proof are matched to approved items; dates and amounts are cross-checked.</small>')}
   ${sec('Payment instruction (compiled on approval)', d.pay ? kv([['Bank code', esc(d.pay.code)], ['Account no.', esc(d.pay.acct)], ['Account name', esc(d.pay.name)], ['Amount', money(d.pay.amount)], ['Reference', esc(d.pay.ref)], ['Particular', esc(d.pay.part)]]) : '<small style="color:var(--u-muted)">Generated automatically when the DR is approved.</small>')}</div></div>`); }
@@ -2492,7 +2538,9 @@ const A = {
   vqSort(el) { const F = UI.cq; if (F.sk === el.dataset.k) F.sd = F.sd ? 0 : 1; else { F.sk = el.dataset.k; F.sd = el.dataset.k === 'nameEn' || el.dataset.k === 'type' ? 0 : 1; } render(); },
   vqF(el) { UI.cq[el.dataset.k] = el.value; UI.sel.vq = []; render(); }, vqClear() { Object.assign(UI.cq, {type:'', risk:'', vs:'', age:'', group:''}); render(); },
   vqAssign() { const ids = UI.sel.vq || []; const nm = meD(); ids.forEach(id => { const c = company(id); c.vetter = nm; (c.history = c.history || []).push({on:now().toISOString(), what:'Assigned to ' + nm}); }); UI.sel.vq = []; save(); render(); toast(ids.length + ' registration(s) assigned to ' + nm); },
-  coView(el) { UI.sel.coAll = el.value.startsWith('All'); render(); }, appView(el) { UI.sel.appView = el.value; UI.sel.apps = []; render(); },
+  coView(el) { UI.sel.coAll = el.value.startsWith('All'); render(); }, appView(el) { UI.sel.appView = el.value; UI.sel.appRisk = false; UI.sel.appIncludeUnsubmitted = false; UI.sel.apps = []; render(); },
+  appRisk(el) { UI.sel.appRisk = el.checked; UI.sel.appView = 'All cases'; UI.sel.apps = []; render(); },
+  appUnsubmitted(el) { UI.sel.appIncludeUnsubmitted = el.checked; UI.sel.apps = []; render(); },
   coCk(el) { const c = company(el.dataset.id); c.checklist[el.dataset.k] = el.checked; save(); },
   coApprove(el) { const c = company(el.dataset.id); if (Object.values(c.checklist).filter(Boolean).length < 4) return toast('Complete all 4 checklist items first', true);
     c.status = 'Verified'; c.companyId = 'CIC-C-00' + (S.seq.co++); c.history.push({on:now().toISOString(), what:'Approved by ' + meD() + '; CompanyID ' + c.companyId + ' issued; Okta account created (SCIM); webhook Company.Verified sent', by:meD()});
@@ -2836,8 +2884,25 @@ const TK_CATS = ['Eligibility and funding rules', 'Documents and quotations', 'D
 const TK_SLA_DAYS = 2;
 function tks() { return (S.tickets = S.tickets || []); }
 function tkCase(t) { if (t.caseType === 'Disbursement') { const d = dr(t.caseId); return {ref:d ? d.ref : '–', app:d ? app(d.appId) : null, d}; } const a = app(t.caseId); return {ref:a ? a.ref : '–', app:a, d:null}; }
-function tkLast(t) { return t.msgs.filter(m => !m.internal).slice(-1)[0] || t.msgs[0]; }
-function tkAge(t) { return Math.floor((now() - new Date(tkLast(t).on)) / 864e5); }
+function tkLast(t) { return (t.msgs || []).filter(m => !m.internal).slice(-1)[0] || {}; }
+function tkTime(on) {
+  const value = typeof on === 'string' ? on.trim() : '';
+  // Ticket writers use toISOString(); Dataverse supplies ISO date/time strings.
+  const parts = /^(\d{4})-(\d{2})-(\d{2})(?:T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,7})?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d))?$/.exec(value);
+  if (!parts) return null;
+  { const y = +parts[1], m = +parts[2], d = +parts[3], leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
+    if (m < 1 || m > 12 || d < 1 || d > [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]) return null;
+  }
+  const n = Date.parse(value); return Number.isFinite(n) ? n : null;
+}
+function tkDate(on) { const n = tkTime(on); return n === null ? '—' : fmtDT(new Date(n)); }
+// Keep a dated latest reply's own time; undated replies sort by newest known public activity only.
+function tkUpdated(t) { const last = tkTime(tkLast(t).on); if (last !== null) return last;
+  return (t.msgs || []).reduce((latest, m) => { const n = m.internal ? null : tkTime(m.on); return n === null ? latest : latest === null ? n : Math.max(latest, n); }, null);
+}
+function tkNewest(x, y) { const a = tkUpdated(x), b = tkUpdated(y); return a === null ? (b === null ? 0 : 1) : b === null ? -1 : b - a; }
+function tkOldest(x, y) { const a = tkUpdated(x), b = tkUpdated(y); return a === null ? (b === null ? 0 : 1) : b === null ? -1 : a - b; }
+function tkAge(t) { const n = tkTime(tkLast(t).on); return n === null ? null : Math.floor((now() - n) / 864e5); }
 function tkNew0(o) { const t = Object.assign({id:uid('tk'), ref:'TKT-2027-' + String((S.seq.tk = (S.seq.tk || 140) + 1)).padStart(5, '0'), status:'Awaiting CIC', owner:'', msgs:[], on:now().toISOString()}, o); tks().push(t); return t; }
 
 function qaSeed(S0, app, item) { const keep = S; S = S0; S.tickets = []; S.seq.tk = 140;
@@ -2859,7 +2924,7 @@ function qaSeed(S0, app, item) { const keep = S; S = S0; S.tickets = []; S.seq.t
 /* ---------- portal ---------- */
 function myCases(c) { const apps = S.apps.filter(a => a.companyId === c.id && !preSubmit(a));
   return apps.flatMap(a => [{v:'app:' + a.id, l:a.ref + ' · ' + (a.project || 'application')}].concat(S.drs.filter(d => d.appId === a.id).map(d => ({v:'dr:' + d.id, l:d.ref + ' · ' + drLabel(d.type) + ' for ' + a.ref})))); }
-function tkRows(list, base) { return `<div class="scroll"><table class="tbl"><thead><tr><th>Ticket</th><th>Linked to</th><th>Subject</th><th>Last update</th><th>Status</th></tr></thead><tbody>${list.slice().sort((x, y) => tkLast(y).on.localeCompare(tkLast(x).on)).map(t => `<tr><td><a href="${base}${t.id}">${t.ref}</a></td><td>${tkCase(t).ref}<br><small class="hint">${t.caseType}</small></td><td>${esc(t.subject)}<br><small class="hint">${esc(t.cat)}</small></td><td>${fmtDT(tkLast(t).on)}<br><small class="hint">${tkLast(t).from === 'cic' ? 'CIC replied' : 'You wrote'}</small></td><td>${pill(t.status === 'Awaiting applicant' ? 'Reply needed' : t.status)}</td></tr>`).join('') || '<tr><td colspan="5">No messages yet.</td></tr>'}</tbody></table></div>`; }
+function tkRows(list, base) { return `<div class="scroll"><table class="tbl"><thead><tr><th>Ticket</th><th>Linked to</th><th>Subject</th><th>Last update</th><th>Status</th></tr></thead><tbody>${list.slice().sort(tkNewest).map(t => `<tr><td><a href="${base}${t.id}">${t.ref}</a></td><td>${tkCase(t).ref}<br><small class="hint">${t.caseType}</small></td><td>${esc(t.subject)}<br><small class="hint">${esc(t.cat)}</small></td><td>${tkDate(tkLast(t).on)}<br><small class="hint">${tkLast(t).by ? (tkLast(t).from === 'cic' ? 'CIC replied' : 'You wrote') : '—'}</small></td><td>${pill(t.status === 'Awaiting applicant' ? 'Reply needed' : t.status)}</td></tr>`).join('') || '<tr><td colspan="5">No messages yet.</td></tr>'}</tbody></table></div>`; }
 function vMessages(x) { if (needLogin()) return ''; const c = myCo(); const mine = tks().filter(t => t.companyId === c.id);
   if (x === 'new') { const F = UI.tkForm || {}; const cases = myCases(c);
     return pPage('msg', `<a href="#/p/messages">← Messages</a><h1>Ask CIC a question</h1><p class="sub">Every message is linked to an application or disbursement request, so the officer handling it sees the full history.</p>
@@ -2868,9 +2933,9 @@ function vMessages(x) { if (needLogin()) return ''; const c = myCo(); const mine
       ${fld('Subject', 'subject', F.subject || '', {req:1})}${fld('Your question', 'text', F.text || '', {type:'textarea', req:1, rows:5})}<label class="chk"><input type="checkbox" name="file"> Attach a file (sample)</label>${err('tk')}
       <div class="row"><button class="btn pri" data-act="tkSend">Send to CIC</button><a class="btn ghost" href="#/p/messages">Cancel</a></div></form>`); }
   if (x) { const t = tks().find(y => y.id === x && y.companyId === c.id); if (!t) return pPage('msg', '<div class="card">Not found</div>'); const k = tkCase(t);
-    t.msgs.forEach(m => { if (m.from === 'cic' && !m.read) m.read = now().toISOString(); });
+    (t.msgs || []).forEach(m => { if (m.from === 'cic' && !m.read) m.read = now().toISOString(); });
     return pPage('msg', `<a href="#/p/messages">← Messages</a><div class="row between"><div><h1>${esc(t.subject)}</h1><p class="sub">${t.ref} · ${t.caseType} <a href="#/p/app/${k.app.id}/${t.caseType === 'Disbursement' ? 'dr' : 'overview'}">${k.ref}</a> · ${esc(t.cat)}</p></div>${pill(t.status === 'Awaiting applicant' ? 'Reply needed' : t.status)}</div>
-    <div class="card"><div class="thread">${t.msgs.filter(m => !m.internal).map(m => `<div class="tm ${m.from === 'cic' ? 'cic' : 'me'}"><div class="tmh"><b>${m.from === 'cic' ? 'CIC · ' + esc(m.by) : esc(m.by)}</b><small>${fmtDT(m.on)}</small></div><div>${esc(m.text)}</div>${m.file ? `<small>📄 ${esc(m.file)}</small>` : ''}</div>`).join('')}</div></div>
+    <div class="card"><div class="thread">${(t.msgs || []).filter(m => !m.internal).map(m => `<div class="tm ${m.from === 'cic' ? 'cic' : 'me'}"><div class="tmh"><b>${m.from === 'cic' ? 'CIC · ' + esc(m.by) : esc(m.by)}</b><small>${tkDate(m.on)}</small></div><div>${esc(m.text)}</div>${m.file ? `<small>📄 ${esc(m.file)}</small>` : ''}</div>`).join('')}</div></div>
     ${t.status === 'Closed' ? `<div class="card"><span>This ticket is closed.</span><button class="btn sm ghost" data-act="tkReopen" data-id="${t.id}" style="align-self:flex-start">Reopen</button></div>` : `<form class="card" data-form onsubmit="return false"><h2>Reply</h2>${fld('Message', 'text', '', {type:'textarea', rows:4})}<label class="chk"><input type="checkbox" name="file"> Attach a file (sample)</label>${err('tkr')}<div class="row"><button class="btn pri" data-act="tkReply" data-id="${t.id}">Send</button><button class="btn ghost" data-act="tkClose" data-id="${t.id}">My question is answered – close</button></div></form>`}`); }
   return pPage('msg', `<div class="row between"><div><h1>Messages</h1><p class="sub">Your questions to CIC, each linked to an application or disbursement request.</p></div><button class="btn pri" data-act="tkNew">+ Ask CIC a question</button></div>
     <div class="card">${tkRows(mine, '#/p/messages/')}</div>`); }
@@ -2881,8 +2946,8 @@ function tkBlock(a, drId) { const list = tks().filter(t => drId ? t.caseType ===
 function dTickets() { const tab = UI.tkTab || 'enq';
   const tabs = [['enq', 'Enquiry tickets (' + tks().filter(t => t.status === 'Awaiting CIC').length + ' awaiting CIC)'], ['fq', 'Formal queries on applications']].map(t => `<a href="#" data-act="tkTab" data-t="${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</a>`).join('');
   let body;
-  if (tab === 'enq') body = grid('tkt', [{h:'Ticket', txt:t => t.ref + t.subject, v:t => `<a href="#/d/ticket/${t.id}">${t.ref}</a>`}, {h:'Linked case', v:t => { const k = tkCase(t); return `<a href="#/d/${t.caseType === 'Disbursement' ? 'dr/' + t.caseId : 'app/' + t.caseId}">${k.ref}</a><br><small style="color:var(--u-muted)">${t.caseType}</small>`; }}, {h:'Company', v:t => esc(company(t.companyId).nameEn)}, {h:'Subject', wrap:1, v:t => esc(t.subject) + '<br><small style="color:var(--u-muted)">' + esc(t.cat) + '</small>'}, {h:'Owner', v:t => esc(t.owner || '–')}, {h:'Waiting', v:t => t.status === 'Awaiting CIC' ? `<span style="color:${tkAge(t) >= TK_SLA_DAYS ? '#C50F1F' : 'inherit'};font-weight:${tkAge(t) >= TK_SLA_DAYS ? 600 : 400}">${tkAge(t)} d</span>` : '–'}, {h:'Status', v:t => dot(t.status)}],
-      tks().slice().sort((x, y) => (x.status === 'Awaiting CIC' ? 0 : 1) - (y.status === 'Awaiting CIC' ? 0 : 1) || tkLast(x).on.localeCompare(tkLast(y).on)), {noSel:1, empty:'No tickets.'})
+  if (tab === 'enq') body = grid('tkt', [{h:'Ticket', txt:t => t.ref + t.subject, v:t => `<a href="#/d/ticket/${t.id}">${t.ref}</a>`}, {h:'Linked case', v:t => { const k = tkCase(t); return `<a href="#/d/${t.caseType === 'Disbursement' ? 'dr/' + t.caseId : 'app/' + t.caseId}">${k.ref}</a><br><small style="color:var(--u-muted)">${t.caseType}</small>`; }}, {h:'Company', v:t => esc(company(t.companyId).nameEn)}, {h:'Subject', wrap:1, v:t => esc(t.subject) + '<br><small style="color:var(--u-muted)">' + esc(t.cat) + '</small>'}, {h:'Owner', v:t => esc(t.owner || '–')}, {h:'Waiting', v:t => t.status === 'Awaiting CIC' && tkAge(t) !== null ? `<span style="color:${tkAge(t) >= TK_SLA_DAYS ? '#C50F1F' : 'inherit'};font-weight:${tkAge(t) >= TK_SLA_DAYS ? 600 : 400}">${tkAge(t)} d</span>` : '–'}, {h:'Status', v:t => dot(t.status)}],
+      tks().slice().sort((x, y) => (x.status === 'Awaiting CIC' ? 0 : 1) - (y.status === 'Awaiting CIC' ? 0 : 1) || tkOldest(x, y)), {noSel:1, empty:'No tickets.'})
     + nb('info', `Applicants open tickets from the portal; officers can also start one from a case. Every message is logged against the Application ID or Disbursement ID. Target: reply within ${TK_SLA_DAYS} working days (red when overdue).`);
   else { const rows = S.apps.flatMap(a => a.queries.map(q => Object.assign({}, q, {a})));
     body = grid('tk', [{h:'Application', txt:q => q.a.ref, v:q => `<a href="#/d/app/${q.a.id}/qa">${q.a.ref}</a>`}, {h:'Applicant', v:q => esc(company(q.a.companyId).nameEn)}, {h:'Field', v:q => esc(q.field)}, {h:'Asked', v:q => fmtD(q.on)}, {h:'Reply due', v:q => fmtD(q.due)}, {h:'Read', v:q => q.read ? '✓' : '–'}, {h:'Status', v:q => dot(q.ans ? 'Completed' : 'Pending information')}], rows, {noSel:1, empty:'No formal queries.'})
@@ -2891,7 +2956,7 @@ function dTickets() { const tab = UI.tkTab || 'enq';
 function dTicket(id) { const t = tks().find(x => x.id === id); if (!t) return dShell('tickets', '', '<div class="u-body">Not found</div>'); const k = tkCase(t), c = company(t.companyId);
   const cmd = (t.status !== 'Closed' ? C('Assign to me', 'tkMine', {id}, {i:'assign'}) + C('Close ticket', 'tkCloseD', {id}, {i:'check'}) : C('Reopen', 'tkReopenD', {id}, {i:'ref'})) + SEP + C('Back', 'goto', {h:'#/d/tickets'}, {i:'back'});
   return dShell('tickets', cmd, formHead(t.ref + ' · ' + esc(t.subject), 'Q&A ticket · ' + esc(t.cat), [['Linked case', `<a href="#/d/${t.caseType === 'Disbursement' ? 'dr/' + t.caseId : 'app/' + t.caseId}">${k.ref}</a>`], ['Company', esc(c.nameEn)], ['Owner', esc(t.owner || '–')], ['Status', dot(t.status)]]) +
-  `<div class="u-body"><div class="u-cols" style="grid-template-columns:2fr 1fr">${sec('Conversation (logged against ' + k.ref + ')', `<div class="thread">${t.msgs.map(m => `<div class="tm ${m.from === 'cic' ? 'me' : 'cic'} ${m.internal ? 'int' : ''}"><div class="tmh"><b>${m.from === 'cic' ? esc(m.by) + ' (CIC)' : esc(m.by) + ' · ' + esc(c.nameEn)}</b><small>${fmtDT(m.on)}${m.internal ? ' · internal note' : m.from === 'cic' && m.read ? ' · read ' + fmtDT(m.read) : ''}</small></div><div>${esc(m.text)}</div>${m.file ? `<small>📄 ${esc(m.file)}</small>` : ''}</div>`).join('')}</div>
+  `<div class="u-body"><div class="u-cols" style="grid-template-columns:2fr 1fr">${sec('Conversation (logged against ' + k.ref + ')', `<div class="thread">${(t.msgs || []).map(m => `<div class="tm ${m.from === 'cic' ? 'me' : 'cic'} ${m.internal ? 'int' : ''}"><div class="tmh"><b>${m.from === 'cic' ? esc(m.by) + ' (CIC)' : esc(m.by) + ' · ' + esc(c.nameEn)}</b><small>${tkDate(m.on)}${m.internal ? ' · internal note' : m.from === 'cic' && m.read ? ' · read ' + tkDate(m.read) : ''}</small></div><div>${esc(m.text)}</div>${m.file ? `<small>📄 ${esc(m.file)}</small>` : ''}</div>`).join('')}</div>
     ${t.status !== 'Closed' ? `<div data-form style="display:flex;flex-direction:column;gap:6px;margin-top:10px"><textarea id="tkTxt" name="text" rows="4" style="width:100%;font:inherit;font-size:13px;padding:8px;border:1px solid #D1D1D1;border-radius:4px" placeholder="Write a reply to the applicant">${esc(UI.tkDraft && UI.tkDraft.id === id ? UI.tkDraft.text : '')}</textarea>
       <label class="chk"><input type="checkbox" name="internal"> Internal note (not visible to the applicant)</label><div class="row"><button class="u-btn pri" data-act="tkReplyD" data-id="${id}">Send</button><button class="u-btn" data-act="tkDraft" data-id="${id}">${ico('spark')} Copilot: draft a reply</button></div></div>` : ''}`)}
     ${sec('Case context', kv([['Case', k.ref + ' · ' + t.caseType], ['Status', esc(t.caseType === 'Disbursement' ? (k.d ? k.d.status : '–') : (k.app ? k.app.status : '–'))], ['Applicant contact', esc(c.contact.name + ' · ' + c.contact.email)], ['Other tickets on this case', String(tks().filter(x => x.caseId === t.caseId && x.id !== t.id).length)]]))}</div></div>`); }
