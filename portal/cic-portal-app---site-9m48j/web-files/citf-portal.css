@@ -119,7 +119,6 @@ body,
   border-bottom: 2px solid transparent;
 }
 
-.p-nav a[data-nav]:hover,
 .p-nav a[data-nav]:focus-visible {
   border-bottom-color: rgba(255, 255, 255, 0.55);
   outline: none;
@@ -981,15 +980,15 @@ body.citf-flow #app .side > .card .btn.sm { width: 100% !important; height: auto
 body.citf-flow #app .pill { display: inline-block !important; }
 body.citf-flow #app .p-nav a { color: var(--ink-2) !important; }
 body.citf-flow #app .p-nav a.on,
-body.citf-flow #app .p-nav a:hover { color: var(--cic-emerald) !important; border-bottom-color: var(--cic-emerald) !important; }
+body.citf-flow #app .p-nav a:hover { color: var(--cic-emerald) !important; }
+body.citf-flow #app .p-nav a.on { border-bottom-color: var(--cic-emerald) !important; }
 body.citf-flow #app header.p-head.citf-bar { background: #007971 !important; color: #fff !important; border-bottom: 0 !important; }
 body.citf-flow #app .citf-bar .citf-brand,
 body.citf-flow #app .citf-bar .citf-word b,
 body.citf-flow #app .citf-bar .p-nav a.nav-link,
 body.citf-flow #app .citf-bar .p-nav a.nav-ico { color: #fff !important; }
 body.citf-flow #app .citf-bar .p-nav a.nav-link { font-size: 16px !important; line-height: 1.5 !important; }
-body.citf-flow #app .citf-bar .p-nav a.nav-link.on,
-body.citf-flow #app .citf-bar .p-nav a.nav-link:hover { color: #fff !important; border-bottom-color: #fff !important; }
+body.citf-flow #app .citf-bar .p-nav a.nav-link.on { color: #fff !important; border-bottom-color: #fff !important; }
 body.citf-flow #app .citf-bar .p-nav a.nav-ico { color: #3E4C59 !important; border-bottom-color: transparent !important; background: transparent !important; }
 body.citf-flow #app .citf-bar .p-nav a.nav-ico.on,
 body.citf-flow #app .citf-bar .p-nav a.nav-ico:hover { color: #007971 !important; background: rgba(255,255,255,.16) !important; border-bottom-color: transparent !important; }
@@ -1007,3 +1006,65 @@ body.citf-flow #app .pill.ok { background: #E3F4E8 !important; color: #1E6B3A !i
 body.citf-flow #app .pill.warn { background: #FFF4E5 !important; color: #92400E !important; }
 body.citf-flow #app .pill.info { background: #E8F0FA !important; color: #0F5BA8 !important; }
 body.citf-flow #app .pill.err { background: #FDECEA !important; color: #B42318 !important; }
+
+/* Internal presentation, including the existing PAL and correspondence views. */
+body.citf-flow #app header.p-head.internal-bar {background:#0b7a62!important;border:0!important}
+#app header.internal-bar .in {min-height:74px;padding:10px 24px;align-items:center}
+#app .internal-bar .citf-brand {background:#fff;border-radius:8px;padding:4px 10px 4px 6px;line-height:0}
+#app .internal-bar .citf-logo {display:block;height:46px;width:auto}
+#app .internal-account {position:relative}
+#app .internal-account summary {list-style:none}
+#app .internal-account summary::-webkit-details-marker {display:none}
+#app .internal-account[open] .co-drop {display:flex}
+#app .internal-account .co-drop {max-width:280px;overflow-wrap:anywhere}
+#app .internal-account .co-drop small {padding:0 10px;color:var(--muted)}
+body.citf-flow #app .internal-account .co-drop a {color:#085669!important;text-decoration:none}
+body.citf-flow #app .internal-main :is(h1,h2,h3,p,label) {font-family:inherit}
+body.citf-flow #app .internal-main p.sub {font-size:14px;line-height:1.5}
+body.citf-flow #app .internal-main .internal-facts {overflow-wrap:anywhere}
+body.citf-flow #app .internal-main .internal-item summary {line-height:1.6}
+body:has(.internal-main) #modalRoot .modal {font-family:inherit;line-height:1.5}
+@media (max-width:640px) {
+  #app header.internal-bar .in {padding:10px 16px;position:relative}
+  #app .internal-bar .citf-logo {height:38px}
+  #app .internal-account {position:static}
+  #app .internal-account .co-drop {right:16px;left:auto;width:220px;min-width:0;max-width:calc(100vw - 32px)}
+  body.citf-flow #app .internal-main .chat-workspace {grid-template-columns:minmax(0,1fr)}
+  body.citf-flow #app .internal-main .internal-list-head {flex-wrap:wrap}
+  body.citf-flow #app .internal-main .internal-side {display:flex;flex-direction:column}
+}
+
+/* Enquiries only: list, detail and local record form. */
+#app .enquiries-page .enq-heading {display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin:16px 0}
+#app .enquiries-page .enq-heading>div:first-child {min-width:0;flex:1}
+#app .enquiries-page :is(h1,p,td,a) {overflow-wrap:anywhere}
+#app .enquiries-page .enq-actions {flex-wrap:wrap;gap:10px}
+#app .enquiries-page .enq-filters {display:grid;grid-template-columns:minmax(0,1fr) 210px 190px;gap:16px}
+#app .enquiries-page .enq-filters .f {margin-bottom:8px}
+#app .enquiries-page .enq-result {margin:4px 0 12px;min-height:36px}
+#app .enquiries-page .tbl {min-width:780px}
+#app .enquiries-page .tbl td:first-child {min-width:220px;max-width:420px}
+#app .enquiries-page .enq-meta {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 14px}
+#app .enquiries-page .internal-thread {border:1px solid var(--line);border-radius:8px;padding:18px;margin-top:16px}
+#app .enquiries-page .internal-message {background:var(--bg);padding:16px;border-radius:6px;margin-top:12px;overflow-wrap:anywhere}
+#app .enquiries-page .internal-message p {white-space:pre-wrap;margin:8px 0;line-height:1.6}
+#app .enquiries-page .internal-message small {color:var(--muted)}
+#app .enquiries-page .enq-storage {margin:12px 0}
+.enquiries-modal :is(h2,p) {overflow-wrap:anywhere}
+.enquiries-modal {display:flex;flex-direction:column;gap:16px}
+.enquiries-modal h2 {font-size:18px!important;font-weight:700!important;line-height:1.45;margin:0;padding-right:24px}
+.enquiries-modal p {font-size:14px!important;line-height:1.5!important;margin:0}
+#app .enquiries-page .card p {font-size:14px;line-height:1.6}
+@media (max-width:800px) {
+  #app .enquiries-page .enq-filters {grid-template-columns:minmax(0,1fr)}
+  #app .enquiries-page .enq-heading {flex-wrap:wrap}
+}
+@media (max-width:640px) {
+  #app .internal-bar .citf-nav:has(#tab-enquiries) {gap:12px;flex-wrap:wrap;justify-content:flex-end}
+  #app .internal-bar .citf-nav:has(#tab-enquiries) .nav-link {font-size:13px!important;white-space:normal}
+  #app .enquiries-page .enq-actions {width:100%}
+  #app .enquiries-page .enq-actions .btn {flex:1 1 auto;min-width:0;white-space:normal;height:auto!important}
+  #app .enquiries-page .internal-thread {padding:10px}
+  #app .enquiries-page .internal-message {padding:12px}
+  .enquiries-modal .acts {flex-wrap:wrap}
+}

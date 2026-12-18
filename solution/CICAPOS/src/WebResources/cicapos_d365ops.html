@@ -218,7 +218,7 @@ h3{margin:0;font-size:15px}
 
 /* ===== D365 Unified Interface look ===== */
 .u{--u-pri:var(--cic-emerald);--u-pri-d:var(--cic-deep);--u-bar:var(--cic-deep);--u-line:#E1DFDD;--u-bg:#F3F2F1;--u-ink:#242424;--u-muted:#616161;--u-sel:var(--cic-pale);font-size:14px;color:var(--u-ink);background:var(--u-bg);min-height:calc(100vh - 44px);display:flex;flex-direction:column}
-.u a{color:var(--u-pri-d);text-decoration:none}.u a:hover{text-decoration:underline}
+.u a{color:var(--u-pri-d);text-decoration:none}.u a:hover{text-decoration:none}
 .u-top{height:48px;background:var(--u-bar);color:#fff;display:flex;align-items:center;gap:14px;padding:0 12px 0 0;flex-shrink:0}
 .u-waffle{width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,.12)}
 .u-top .brand{font-weight:600;font-size:15px}.u-top .app{font-size:15px;opacity:.95;padding-left:14px;border-left:1px solid rgba(255,255,255,.35)}
@@ -419,7 +419,7 @@ table.cmp tr.chg td{background:#FFF8DF}table.cmp td{vertical-align:top}
 .p-head .logo .mark{border-color:var(--cic-emerald);color:var(--cic-deep)}
 .p-nav a{padding:8px 0;border-bottom-width:3px;color:var(--ink-2)}
 .p-nav a.on{color:var(--cic-emerald);border-bottom-color:var(--cic-emerald)}
-.p-nav a:hover{color:var(--cic-emerald);border-bottom-color:var(--cic-emerald)}
+.p-nav a:hover{color:var(--cic-emerald);}
 .p-head :focus-visible,.demo :focus-visible{outline-color:var(--cic-deep)}
 .p-main{gap:20px}
 .p-main h1{font-size:28px;line-height:1.25;font-weight:700;color:var(--cic-deep)}
@@ -478,7 +478,8 @@ body:has(.u) .modal,body:has(.d) .modal{font-family:'Segoe UI',system-ui,-apple-
 #app .p-head .logo,#app .p-head .logo b{color:var(--cic-deep)!important}
 #app .p-head .logo small,#app .p-nav .who{color:var(--muted)!important}
 #app .p-nav a{color:var(--ink-2)!important;text-decoration:none}
-#app .p-nav a.on,#app .p-nav a:hover{color:var(--cic-emerald)!important;border-bottom-color:var(--cic-emerald)!important}
+#app .p-nav a.on,#app .p-nav a:hover{color:var(--cic-emerald)!important}
+#app .p-nav a.on{border-bottom-color:var(--cic-emerald)!important}
 .dashboard-kpi{font:inherit;text-align:left;cursor:pointer;position:relative;transition:border-color .18s,box-shadow .18s}
 .dashboard-kpi:hover{border-color:var(--cic-emerald);box-shadow:0 4px 14px #08566912}
 .dashboard-kpi .kpi-link{font-size:12px;color:var(--cic-emerald);margin-top:8px;display:block}
@@ -526,7 +527,7 @@ button.kpi.dashboard-kpi{display:flex;flex-direction:column;align-items:flex-sta
 .project-select{width:100%;min-height:46px;justify-content:space-between!important;text-align:left;font-weight:400!important}.project-select span:first-child{overflow:hidden;text-overflow:ellipsis}.project-drawer{display:flex;flex-direction:column;gap:18px}.project-options{display:flex;flex-direction:column;gap:10px}.project-option{border:1px solid var(--line);border-radius:8px;background:#fff;padding:16px;text-align:left;display:flex;flex-direction:column;gap:5px;cursor:pointer}.project-option:hover,.project-option.selected{border-color:var(--cic-emerald);background:#edf7f4}.project-option small{color:var(--muted)}
 .scrim:has(.project-drawer){justify-content:flex-end;padding:0}.modal:has(.project-drawer){height:100vh;max-height:100vh;max-width:580px;border-radius:0;padding:28px}
 .pa-filter-grid{display:grid;grid-template-columns:1.1fr .9fr 1.3fr;gap:14px}.pa-filter-grid .f{margin:0}.pa-filter-grid input,.pa-filter-grid select{width:100%;min-width:0}.pa-picker-footer .acts{justify-content:flex-start}
-.plan-required{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:0;background:#fff3e0;color:#874c00;padding:8px 10px;border-radius:5px;cursor:pointer;text-align:left;font-weight:600}.plan-required strong{font-size:10px;letter-spacing:.03em;text-transform:uppercase;border:1px solid #d39c49;padding:2px 4px;border-radius:3px}.plan-required:hover{text-decoration:underline}.item-status{align-items:flex-start}
+.plan-required{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:0;background:#fff3e0;color:#874c00;padding:8px 10px;border-radius:5px;cursor:pointer;text-align:left;font-weight:600}.plan-required strong{font-size:10px;letter-spacing:.03em;text-transform:uppercase;border:1px solid #d39c49;padding:2px 4px;border-radius:3px}.plan-required:hover{text-decoration:none}.item-status{align-items:flex-start}
 .cap-reminder{padding:14px 16px;border:1px solid #b9dcd3;background:#edf7f4;border-radius:8px;line-height:1.65}.cap-reminder p{margin:0}.cap-reminder strong{color:var(--cic-deep)}.cap-reminder .cap-exceeded{color:#9e3700;margin-top:8px}.funding-summary .cap-reminder{margin-bottom:10px;font-size:14px}
 .quote-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.quote-box{border:1px dashed #95aaa7;background:#f8fbfa;border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}.quote-box.has{border-style:solid;border-color:#9ccbbf;background:#edf7f4}.quote-box .f{margin:0}.quote-box input[type=file]{width:100%;font-size:12px}.quote-box input[type=url]{min-width:0;width:100%;padding:8px;border:1px solid var(--field);border-radius:4px}.quote-box p{font-size:13px;overflow-wrap:anywhere;margin:0}.quote-box details{font-size:12px}.quote-box details summary{cursor:pointer;margin-bottom:8px}.quote-box label{display:block;font-weight:600;font-size:13px;margin-bottom:5px}.quote-box .row{gap:8px}.quote-heading{display:flex;justify-content:space-between;gap:12px;align-items:center}.quotation-editor{display:flex;flex-direction:column;gap:14px}.quotation-editor>p{margin:0}
 .pal-request-actions{display:flex;gap:8px;min-width:130px;flex-wrap:wrap}.pal-request-actions .btn.icon-action{width:36px;height:36px;padding:0;position:relative;min-width:36px}.icon-action svg{width:18px;height:18px}.icon-action:hover::after,.icon-action:focus-visible::after{content:attr(data-tooltip);position:absolute;bottom:calc(100% + 7px);right:0;background:#243e3c;color:white;padding:6px 9px;border-radius:5px;white-space:nowrap;font-size:12px;z-index:4;pointer-events:none}.prefill-upload{display:flex;flex-direction:column;gap:12px;border:1px dashed #83aaa2;background:#f3f9f7;border-radius:8px;padding:20px}.prefill-upload input{max-width:100%}.prefill-upload p{margin:0}

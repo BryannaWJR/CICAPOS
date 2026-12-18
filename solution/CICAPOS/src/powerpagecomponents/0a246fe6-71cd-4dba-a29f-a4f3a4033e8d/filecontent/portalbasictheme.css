@@ -205,8 +205,6 @@ footer {
   font-family: Arial;
   font-weight: 400;
   font-size: 20px; }
-  .static-top.navbar .menu-bar > .navbar-nav > li > a:hover {
-    text-decoration: Underline; }
 
 .navbar-dark .navbar-toggler {
   border: 1px solid #323130; }
@@ -226,8 +224,7 @@ footer {
   font-size: 20px; }
   .navbar-dark .navbar-nav > li > a:hover, .navbar-dark .navbar-nav > li.dropdown > a:hover {
     background-color: #323130;
-    color: #ffffff;
-    text-decoration: Underline; }
+    color: #ffffff; }
   .navbar-dark .navbar-nav > li > a:focus, .navbar-dark .navbar-nav > li.dropdown > a:focus {
     background-color: #323130;
     color: #ffffff;
@@ -243,8 +240,7 @@ footer {
   text-decoration: Underline; }
   .navbar-dark .navbar-nav a.show:hover, .navbar-dark .navbar-nav a.dropdown-toggle.show:hover {
     color: #ffffff;
-    background-color: #323130;
-    text-decoration: Underline; }
+    background-color: #323130; }
   .navbar-dark .navbar-nav a.show:focus, .navbar-dark .navbar-nav a.dropdown-toggle.show:focus {
     color: #ffffff;
     background-color: #323130;
@@ -258,8 +254,7 @@ footer {
     text-decoration: none; }
     .navbar-dark .navbar-nav .show.dropdown-menu > li > a:hover {
       background-color: #ffffff;
-      color: #323130;
-      text-decoration: Underline; }
+      color: #323130; }
     .navbar-dark .navbar-nav .show.dropdown-menu > li > a:focus {
       background-color: #ffffff;
       color: #323130;
@@ -270,8 +265,7 @@ footer {
     text-decoration: Underline; }
     .navbar-dark .navbar-nav .show.dropdown-menu > .active > a:hover {
       background-color: #ffffff;
-      color: #323130;
-      text-decoration: Underline; }
+      color: #323130; }
     .navbar-dark .navbar-nav .show.dropdown-menu > .active > a:focus {
       background-color: #ffffff;
       color: #323130;
@@ -345,8 +339,6 @@ footer {
 
 a:not(.btn) {
   text-decoration: none; }
-  a:not(.btn):hover {
-    text-decoration: underline; }
 
 a,
 .a {
@@ -727,9 +719,6 @@ a.anchor-text-decoration-underline {
 
 a.anchor-hover-text-decoration-none:hover {
   text-decoration: none; }
-
-a.anchor-hover-text-decoration-underline:hover {
-  text-decoration: underline; }
 
 /*Bootstrap V5 Changes */
 .dropdown-menu > li > a:hover, .dropdown-menu > li > a:focus {

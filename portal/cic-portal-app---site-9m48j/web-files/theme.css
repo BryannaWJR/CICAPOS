@@ -1300,7 +1300,6 @@ label.col-form-label.required:before,
 .content-home .list-group-item a.title:hover,
 .content-home .list-group-item a.title:focus {
   color: #232222;
-  text-decoration: underline;
   background-color: transparent;
 }
 
@@ -1361,7 +1360,6 @@ label.col-form-label.required:before,
 
 .sidebar-home .list-group-item:hover,
 .sidebar-home .list-group-item:focus {
-  text-decoration: underline;
   background-color: transparent;
 }
 
@@ -1672,7 +1670,6 @@ a.list-group-item {
 a:hover,
 a:focus {
   color: #302ce1;
-  text-decoration: underline;
 }
 
 .breadcrumb > .active {
@@ -1847,8 +1844,4 @@ h6,
 
 .custom-navbar-toggler {
   margin-left: auto;
-}
-
-a:not(.btn):hover {
-  text-decoration: underline !important;
 }

@@ -203,7 +203,7 @@ h3{margin:0;font-size:15px}
 .todo a span:last-child{white-space:nowrap}
 
 .u{--u-pri:var(--cic-emerald);--u-pri-d:var(--cic-deep);--u-bar:var(--cic-deep);--u-line:#E1DFDD;--u-bg:#F3F2F1;--u-ink:#242424;--u-muted:#616161;--u-sel:var(--cic-pale);font-size:14px;color:var(--u-ink);background:var(--u-bg);min-height:calc(100vh - 44px);display:flex;flex-direction:column}
-.u a{color:var(--u-pri-d);text-decoration:none}.u a:hover{text-decoration:underline}
+.u a{color:var(--u-pri-d);text-decoration:none}.u a:hover{text-decoration:none}
 .u-top{height:48px;background:var(--u-bar);color:#fff;display:flex;align-items:center;gap:14px;padding:0 12px 0 0;flex-shrink:0}
 .u-waffle{width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,.12)}
 .u-top .brand{font-weight:600;font-size:15px}.u-top .app{font-size:15px;opacity:.95;padding-left:14px;border-left:1px solid rgba(255,255,255,.35)}
@@ -399,7 +399,7 @@ table.cmp tr.chg td{background:#FFF8DF}table.cmp td{vertical-align:top}
 .p-head .logo .mark{border-color:var(--cic-emerald);color:var(--cic-deep)}
 .p-nav a{padding:8px 0;border-bottom-width:3px;color:var(--ink-2)}
 .p-nav a.on{color:var(--cic-emerald);border-bottom-color:var(--cic-emerald)}
-.p-nav a:hover{color:var(--cic-emerald);border-bottom-color:var(--cic-emerald)}
+.p-nav a:hover{color:var(--cic-emerald);}
 .p-head :focus-visible,.demo :focus-visible{outline-color:var(--cic-deep)}
 .p-main{gap:20px}
 .p-main h1{font-size:28px;line-height:1.25;font-weight:700;color:var(--cic-deep)}
@@ -455,7 +455,8 @@ body:has(.u) .modal,body:has(.d) .modal{font-family:'Segoe UI',system-ui,-apple-
 #app .p-head .logo,#app .p-head .logo b{color:var(--cic-deep)!important}
 #app .p-head .logo small,#app .p-nav .who{color:var(--muted)!important}
 #app .p-nav a{color:var(--ink-2)!important;text-decoration:none}
-#app .p-nav a.on,#app .p-nav a:hover{color:var(--cic-emerald)!important;border-bottom-color:var(--cic-emerald)!important}
+#app .p-nav a.on,#app .p-nav a:hover{color:var(--cic-emerald)!important}
+#app .p-nav a.on{border-bottom-color:var(--cic-emerald)!important}
 .dashboard-kpi{font:inherit;text-align:left;cursor:pointer;position:relative;transition:border-color .18s,box-shadow .18s}
 .dashboard-kpi:hover{border-color:var(--cic-emerald);box-shadow:0 4px 14px #08566912}
 .dashboard-kpi .kpi-link{font-size:12px;color:var(--cic-emerald);margin-top:8px;display:block}
@@ -521,7 +522,7 @@ input::-webkit-search-cancel-button,.modal input::-webkit-search-cancel-button{d
 .project-drawer-head>.drawer-x{flex:0 0 36px;width:36px!important;height:36px;margin:0 0 0 auto;padding:0;border:1px solid #c5ced6;border-radius:4px;background:#fff;color:#3e4c59;font-size:22px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .project-drawer>.btn.pri{width:100%}
 .pa-filter-grid{display:grid;grid-template-columns:1.1fr .9fr 1.3fr;gap:14px}.pa-filter-grid .f{margin:0}.pa-filter-grid input,.pa-filter-grid select{width:100%;min-width:0}.pa-picker-footer .acts{justify-content:flex-start}
-.plan-required{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:0;background:#fff3e0;color:#874c00;padding:8px 10px;border-radius:5px;cursor:pointer;text-align:left;font-weight:600}.plan-required strong{font-size:10px;letter-spacing:.03em;text-transform:uppercase;border:1px solid #d39c49;padding:2px 4px;border-radius:3px}.plan-required:hover{text-decoration:underline}.item-status{align-items:flex-start}
+.plan-required{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:0;background:#fff3e0;color:#874c00;padding:8px 10px;border-radius:5px;cursor:pointer;text-align:left;font-weight:600}.plan-required strong{font-size:10px;letter-spacing:.03em;text-transform:uppercase;border:1px solid #d39c49;padding:2px 4px;border-radius:3px}.plan-required:hover{text-decoration:none}.item-status{align-items:flex-start}
 .cap-reminder{padding:14px 16px;border:1px solid #b9dcd3;background:#edf7f4;border-radius:8px;line-height:1.65}.cap-reminder p{margin:0}.cap-reminder strong{color:var(--cic-deep)}.cap-reminder .cap-exceeded{color:#9e3700;margin-top:8px}.funding-summary .cap-reminder{margin-bottom:10px;font-size:14px}
 .quote-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.quote-box{border:1px dashed #95aaa7;background:#f8fbfa;border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}.quote-box.has{border-style:solid;border-color:#9ccbbf;background:#edf7f4}.quote-box .f{margin:0}.quote-box input[type=file]{width:100%;font-size:12px}.quote-box input[type=url]{min-width:0;width:100%;padding:8px;border:1px solid var(--field);border-radius:4px}.quote-box p{font-size:13px;overflow-wrap:anywhere;margin:0}.quote-box details{font-size:12px}.quote-box details summary{cursor:pointer;margin-bottom:8px}.quote-box label{display:block;font-weight:600;font-size:13px;margin-bottom:5px}.quote-box .row{gap:8px}.quote-heading{display:flex;justify-content:space-between;gap:12px;align-items:center}.quotation-editor{display:flex;flex-direction:column;gap:14px}.quotation-editor>p{margin:0}
 .pal-request-actions{display:flex;gap:8px;min-width:130px;flex-wrap:wrap}.pal-request-actions .btn.icon-action{width:36px;height:36px;padding:0;position:relative;min-width:36px}.icon-action svg{width:18px;height:18px}.icon-action:hover::after,.icon-action:focus-visible::after{content:attr(data-tooltip);position:absolute;bottom:calc(100% + 7px);right:0;background:#243e3c;color:white;padding:6px 9px;border-radius:5px;white-space:nowrap;font-size:12px;z-index:4;pointer-events:none}.prefill-upload{display:flex;flex-direction:column;gap:12px;border:1px dashed #83aaa2;background:#f3f9f7;border-radius:8px;padding:20px}.prefill-upload input{max-width:100%}.prefill-upload p{margin:0}
@@ -582,7 +583,7 @@ input::-webkit-search-cancel-button,.modal input::-webkit-search-cancel-button{d
 .mailbox-row:last-child{border:0}
 .mailbox-row.read{background:#fff}
 .mailbox-link{display:flex;align-items:center;gap:16px;flex:1;min-width:0;padding:20px 0;text-decoration:none;color:var(--ink)}
-.mailbox-link:hover .mailbox-subject{text-decoration:underline}
+.mailbox-link:hover .mailbox-subject{text-decoration:none}
 .mailbox-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
 .mailbox-subject{font-weight:700;line-height:1.5}
 .mailbox-preview{font-size:14px;line-height:1.5;color:var(--ink-2)}
@@ -629,9 +630,7 @@ body.citf-flow #app header.p-head.citf-bar,
 body.citf-flow #app .citf-bar .p-nav a.nav-link,
 #app .citf-bar .p-nav a.nav-link{font-size:16px!important;line-height:1.5!important;font-weight:600;color:#fff!important;border-bottom:3px solid transparent!important;padding:8px 0;text-decoration:none}
 body.citf-flow #app .citf-bar .p-nav a.nav-link.on,
-body.citf-flow #app .citf-bar .p-nav a.nav-link:hover,
-#app .citf-bar .p-nav a.nav-link.on,
-#app .citf-bar .p-nav a.nav-link:hover{color:#fff!important;border-bottom-color:#fff!important}
+#app .citf-bar .p-nav a.nav-link.on{color:#fff!important;border-bottom-color:#fff!important}
 .citf-bar .btn{background:transparent!important;color:#fff!important;border-color:rgba(255,255,255,.75)!important}
 .citf-bar .btn:hover{background:rgba(255,255,255,.14)!important;border-color:#fff!important;color:#fff!important}
 .nav-sep{color:rgba(255,255,255,.55);font-weight:400;padding:0 4px;user-select:none;line-height:1}
@@ -9399,12 +9398,28 @@ function ensureInternalApps() {
 function internalOwned(id) { return internalAssigned().find(function (a) { return a.id === id; }); }
 function internalShell(body) {
   var name = internalOfficerName();
-  var account = name ? '<span class="who">| ' + esc(name) + '</span><a href="/flow/#/p/home" data-act="internalSignOut">Sign out</a>' : '';
   var palOnly = internalIsPalOfficer() && !internalSeesAll(), both = internalSeesAll();
   var sub = palOnly ? 'Pre-approved List' : both ? 'Funding and Pre-approved List' : 'Funding applications';
   var nav = palOnly ? 'PAL applications' : both ? 'Applications' : 'My Assigned Applications';
-  return '<header class="p-head internal-head"><div class="in"><div class="logo"><div><b>CITF portal</b><small>Internal workspace · ' + sub + '</small></div></div><nav class="p-nav" aria-label="Internal navigation"><a href="#/p/internal" class="on">' + nav + '</a>' + account + '</nav></div></header><main class="p-main internal-main">' + body + '</main>';
+  var initials = name.split(/\s+/).map(function (part) { return part[0]; }).join('').slice(0, 2).toUpperCase();
+  var account = name ? '<span class="nav-sep" aria-hidden="true">|</span><details class="internal-account"><summary class="co-logo" aria-label="' + esc(name) + ', ' + esc(sub) + '">' + esc(initials) + '</summary><div class="co-drop"><strong>' + esc(name) + '</strong><small>' + esc(sub) + '</small><a href="/flow/#/p/home" data-act="internalSignOut">Sign out</a></div></details>' : '';
+  var enqOn = route().parts[1] === 'enquiries';
+  var enqAllowed = internalEnquiryAccess().signedIn;
+  var enqCount = enqAllowed ? internalEnquiryRows().filter(function (e) { return !['Closed', 'Answered'].includes(e.status); }).length : 0;
+  var enqNav = enqAllowed ? '<a id="tab-enquiries" href="#/p/internal/enquiries" class="nav-link' + (enqOn ? ' on' : '') + '"' + (enqOn ? ' aria-current="page"' : '') + '>Enquiries' + (enqCount ? ' (' + enqCount + ')' : '') + '</a>' : '';
+  return '<header class="p-head citf-bar internal-bar"><div class="in"><a class="citf-brand" href="#/p/internal" aria-label="CITF home"><img class="citf-logo" src="/citf-logo.png" alt="CITF 建造業創科基金"></a><nav class="p-nav citf-nav" aria-label="Internal navigation"><a href="#/p/internal" class="nav-link' + (enqOn ? '' : ' on') + '">' + nav + '</a>' + enqNav + account + '</nav></div></header><main class="p-main internal-main">' + body + '</main>';
 }
+document.addEventListener('keydown', function (e) {
+  var account = e.target.closest && e.target.closest('.internal-account[open]');
+  if (e.key === 'Escape' && account) {
+    account.open = false;
+    account.querySelector('summary').focus();
+  }
+});
+document.addEventListener('click', function (e) {
+  var account = document.querySelector('.internal-account[open]');
+  if (account && !account.contains(e.target)) account.open = false;
+});
 function internalSignIn() {
   return internalShell('<div><p class="internal-eyebrow">FUNDING APPLICATIONS</p><h1>Sign in</h1><p class="sub">Sign in with your officer account. Applications assigned to that account open after sign-in.</p></div><form class="card" data-form style="max-width:560px">' + (UI.internalLoginErr ? '<div class="note err">' + esc(UI.internalLoginErr) + '</div>' : '') + '<div class="f"><label for="internal-email">Email</label><input id="internal-email" name="email" type="email" value="' + esc(UI.internalLoginEmail || '') + '"></div><div class="f"><label for="internal-password">Password</label><input id="internal-password" name="password" type="password" value=""></div><div class="row"><button class="btn pri" type="button" data-act="internalSignIn">Sign in</button></div></form>');
 }
@@ -9707,8 +9722,159 @@ function applicantChat(a) {
   }
   return '<div class="chat-workspace"><aside class="chat-sidebar"><div class="chat-sidebar-heading"><h2>Conversations</h2></div><div class="chat-tabs" role="tablist" aria-label="Application conversations">' + tabs + '</div></aside><section class="chat-panel">' + panel + '</section></div>';
 }
+/* Enquiries use the existing internal correspondence/browser storage contract. */
+function internalEnquiryAccess() {
+  var name = internalOfficerName();
+  var officer = Object.values(PORTAL_OFFICER_ACCOUNTS).find(function (user) { return user.split(' (')[0] === name; });
+  return { signedIn: !!name, funding: !!name && portalOfficerRoute(officer || UI.d365User || '') === '#/p/internal' && (!internalIsPalOfficer() || internalSeesAll()) };
+}
+function internalEnquiryApplications() {
+  return internalEnquiryAccess().funding ? internalAssigned().filter(function (a) { return !preSubmit(a); }) : [];
+}
+function internalEnquiryApplication(id) { return internalEnquiryApplications().find(function (a) { return a.id === id; }); }
+function internalEnquiryVisible(e) {
+  var name = internalOfficerName();
+  if (!internalEnquiryAccess().signedIn) return false;
+  if (!e.appId) return internalSeesAll() || e.owner === name;
+  return !!internalEnquiryApplication(e.appId) && (internalSeesAll() || !e.owner || e.owner === name);
+}
+function internalEnquiryReminderKey(e) { return e.derived ? 'query:' + e.appId + ':' + e.query.id : 'enquiry:' + e.id; }
+function internalEnquiryDisplay(e) {
+  if (!e) return e;
+  var meta = (S.enquiryReminders || {})[internalEnquiryReminderKey(e)];
+  var due = e.due || '';
+  var nextDue = due && meta && meta.nextDue > due ? meta.nextDue : due;
+  return Object.assign({}, e, { reminders: meta ? meta.reminders : e.derived ? [] : e.reminders || [], reminderStage: meta ? meta.reminderStage : e.derived ? 0 : e.reminderStage || 0, nextReminderDue: nextDue });
+}
+function internalEnquiryFromQuery(a, q) {
+  var c = company(a.companyId);
+  return internalEnquiryDisplay({ id: 'sq-' + q.id, ref: a.ref, kind: 'Solicited', channel: 'Portal', companyName: c && c.nameEn || '', appId: a.id, subject: q.field || 'Query', text: q.q || '', status: q.ans ? 'Answered' : 'Awaiting applicant', owner: a.officer || '', on: q.on, due: q.due || '', replies: q.ans ? [{ by: 'Applicant', on: q.ansOn, text: q.ans }] : [], derived: true, app: a, query: q });
+}
+function internalEnquiryRows() {
+  if (!internalEnquiryAccess().signedIn) return [];
+  var rows = (S.enquiries || []).filter(internalEnquiryVisible).map(internalEnquiryDisplay);
+  internalEnquiryApplications().forEach(function (a) {
+    (a.queries || []).forEach(function (q) {
+      if (!q.ans && !isCommitteeRequest(q)) rows.push(internalEnquiryFromQuery(a, q));
+    });
+  });
+  return rows;
+}
+function internalEnquiryFind(id) {
+  var stored = (S.enquiries || []).find(function (e) { return e.id === id && internalEnquiryVisible(e); });
+  if (stored) return stored;
+  var found = null;
+  internalEnquiryApplications().forEach(function (a) {
+    var q = (a.queries || []).find(function (q) { return 'sq-' + q.id === id && !isCommitteeRequest(q); });
+    if (q) found = internalEnquiryFromQuery(a, q);
+  });
+  return found;
+}
+function internalEnquiryReminderLabel(stage) { return stage >= 2 ? 'Final reminder recorded' : stage === 1 ? 'First reminder recorded' : 'No reminder yet'; }
+function internalEnquiryOverdue(e) {
+  e = internalEnquiryDisplay(e);
+  var due = e.nextReminderDue;
+  if (e.status !== 'Awaiting applicant' || !/^\d{4}-\d{2}-\d{2}$/.test(due || '') || (e.reminderStage || 0) >= 2) return false;
+  if (due >= now().toISOString().slice(0, 10)) return false;
+  return !(e.derived && !(e.reminderStage > 0) && (now() - new Date(e.due)) / 864e5 > 21);
+}
+function internalEnquiryList() {
+  if (!internalEnquiryAccess().signedIn) return internalSignIn();
+  var all = internalEnquiryRows(), search = String(UI.enqQuery || '').trim().toLowerCase();
+  var status = UI.enqStatus || '', owner = UI.enqOwner || '';
+  var rows = all.filter(function (e) {
+    return (!owner || e.owner === owner) && (!status || (status === 'Reminder due' ? internalEnquiryOverdue(e) : status === 'Closed' ? ['Closed', 'Answered'].includes(e.status) : e.status === status)) && (!search || [e.ref, e.subject, e.companyName, e.kind, e.channel].join(' ').toLowerCase().includes(search));
+  }).sort(function (a, b) { return String(b.on || '').localeCompare(String(a.on || '')); });
+  var due = all.filter(internalEnquiryOverdue).length;
+  var owners = [...new Set(all.map(function (e) { return e.owner; }).filter(Boolean))].sort();
+  var body = '<div class="enquiries-page"><div class="enq-heading"><div><p class="internal-eyebrow">ENQUIRIES</p><h1>Enquiries</h1><p class="sub">Log a question that is not already on a case, and chase replies that have gone quiet.</p></div><div class="row enq-actions"><button class="btn" type="button" data-act="enqRemindRun">Run reminder job</button><button class="btn pri" type="button" data-act="enqNew">Log unsolicited enquiry</button></div></div>';
+  body += '<div class="note info">An unsolicited enquiry is a phone, email, WhatsApp or walk-in question. A solicited enquiry is a request the officer already sent on a case.</div><p class="hint enq-storage" role="note">POC: enquiries and correspondence are saved in this browser. The reminder job records local email and SMS reminders; it does not send them externally.</p>';
+  if (due) body += '<div class="note warn">' + due + ' unreplied ' + (due === 1 ? 'enquiry is' : 'enquiries are') + ' past the reply date and still due a reminder.</div>';
+  body += '<div class="card"><div class="enq-filters"><div class="f"><label for="enq-search">Search</label><input id="enq-search" value="' + esc(UI.enqQuery || '') + '" placeholder="Reference, company or subject" type="search"></div><div class="f"><label for="enq-status">Status</label><select id="enq-status" data-act="enqFilter" data-key="enqStatus">' + [['', 'All statuses'], ['Awaiting CIC', 'Awaiting CIC'], ['Awaiting applicant', 'Awaiting applicant'], ['Reminder due', 'Reminder due'], ['Closed', 'Closed / answered']].map(function (o) { return '<option value="' + esc(o[0]) + '"' + (status === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></div><div class="f"><label for="enq-owner">Owner</label><select id="enq-owner" data-act="enqFilter" data-key="enqOwner"><option value="">All visible owners</option>' + owners.map(function (name) { return '<option' + (owner === name ? ' selected' : '') + '>' + esc(name) + '</option>'; }).join('') + '</select></div></div>';
+  body += '<div class="row between enq-result"><span class="hint" role="status">' + rows.length + ' ' + (rows.length === 1 ? 'enquiry' : 'enquiries') + (search || status || owner ? ' matching filters' : '') + '</span>' + (search || status || owner ? '<button class="btn sm ghost" type="button" data-act="enqClear">Clear filter</button>' : '') + '</div><div class="scroll"><table class="tbl"><thead><tr><th>Enquiry</th><th>Type</th><th>From</th><th>Waiting on</th><th>Reply due</th><th>Reminders</th></tr></thead><tbody>';
+  body += rows.map(function (e) { return '<tr><td><a href="#/p/internal/enquiries/' + esc(e.id) + '"><b>' + esc(e.ref) + '</b></a><br>' + esc(e.subject) + '</td><td>' + esc(e.kind) + '<br><small>' + esc(e.channel) + '</small></td><td>' + esc(e.companyName || 'Not named') + '</td><td>' + pill(e.status) + '</td><td>' + (e.due ? fmtD(e.due) : '–') + '</td><td>' + esc(internalEnquiryReminderLabel(e.reminderStage)) + '</td></tr>'; }).join('') || '<tr><td colspan="6">No enquiries.</td></tr>';
+  return internalShell(body + '</tbody></table></div></div></div>');
+}
+function internalEnquiryDetail(id) {
+  if (!internalEnquiryAccess().signedIn) return internalSignIn();
+  var e = internalEnquiryDisplay(internalEnquiryFind(id));
+  if (!e) return internalShell('<div class="enquiries-page"><a href="#/p/internal/enquiries">← Enquiries</a><div class="card"><h1>Enquiry not found</h1><p>This enquiry is not in your current list.</p></div></div>');
+  var linked = e.appId && internalEnquiryApplication(e.appId);
+  var messages = e.derived ? chatHistory(e.query).map(function (m) { return { by: m.by || (m.role === 'applicant' ? 'Applicant' : 'CIC officer'), on: m.on, text: m.text }; }) : [{ by: e.channel, on: e.on, text: e.text }].concat(e.replies || []);
+  var thread = messages.map(function (m) { return '<div class="internal-message"><small>' + esc(m.by || '') + (m.on ? ' · ' + fmtDT(m.on) : '') + '</small><p>' + esc(m.text || '') + '</p></div>'; }).join('');
+  var reminders = (e.reminders || []).length ? '<ul>' + e.reminders.map(function (r) { return '<li>' + esc(r.kind) + ' reminder · ' + (r.on ? fmtDT(r.on) : '') + ' · ' + esc(r.channels || '') + '</li>'; }).join('') + '</ul>' : '<p>No reminder recorded yet.</p>';
+  if (e.nextReminderDue && e.nextReminderDue !== e.due) reminders += '<p class="hint">Next local reminder date: ' + fmtD(e.nextReminderDue) + '. The case reply due date is unchanged.</p>';
+  var reply = e.derived ? '<div class="card"><p class="hint">This request already sits on the application. Answer it from correspondence.</p><a class="btn" data-act="enqCorrespondence" data-id="' + esc(e.id) + '" href="#/p/internal/' + esc(e.appId) + '/correspondence">Open correspondence</a></div>' : e.status === 'Closed' ? '<div class="card"><p>This enquiry is closed.</p></div>' : '<form class="card" data-form onsubmit="return false"><h2>Reply</h2>' + fld('Message', 'text', '', { type: 'textarea', rows: 4, req: 1 }) + fld('If you need a reply, due date', 'due', e.due || '', { type: 'date', hint: 'A date marks this as waiting on the applicant. Leave blank to keep it with CIC.' }) + fld('Link to an application (optional)', 'appId', e.appId || '', { type: 'select', options: internalEnquiryApplications().map(function (a) { return [a.id, a.ref + (a.project ? ' · ' + a.project : '')]; }) }) + '<p class="er" id="enq-reply-error" role="alert"></p><div class="row enq-actions"><button class="btn pri" type="button" data-act="enqReply" data-id="' + esc(e.id) + '">Save reply</button><button class="btn ghost" type="button" data-act="enqClose" data-id="' + esc(e.id) + '">Close enquiry</button></div></form>';
+  return internalShell('<div class="enquiries-page"><a href="#/p/internal/enquiries">← Enquiries</a><div class="enq-heading"><div><p class="internal-eyebrow">' + esc(e.kind).toUpperCase() + '</p><h1>' + esc(e.subject) + '</h1><p class="sub">' + esc(e.ref) + ' · ' + esc(e.channel) + ' · ' + esc(e.companyName || 'Company not named') + '</p></div>' + pill(e.status) + '</div><div class="enq-meta"><span class="pill">' + esc(internalEnquiryReminderLabel(e.reminderStage)) + '</span>' + (e.due ? '<span class="pill warn">Reply due ' + fmtD(e.due) + '</span>' : '') + (linked ? '<a href="#/p/internal/' + esc(linked.id) + '">Linked to ' + esc(linked.ref) + '</a>' : '<span class="pill">Not linked to a case</span>') + '</div><p class="hint enq-storage">Saved in this browser, using the same storage as internal correspondence.</p><div class="card"><h2>Conversation</h2><article class="internal-thread">' + thread + '</article></div><div class="card"><h2>Email and SMS reminders</h2><p class="hint">First reminder, then one final reminder after the reply date. Local records only; no external delivery.</p>' + reminders + '</div>' + reply + '</div>');
+}
+Object.assign(A, {
+  enqNew: function () {
+    if (!internalEnquiryAccess().signedIn) return;
+    modal('<div class="enquiries-modal"><h2>Log an unsolicited enquiry</h2><p>Use this when someone contacts CIC outside a case. You can link an application later.</p>' + fld('Channel', 'channel', 'Phone', { type: 'select', blank: false, options: ['Phone', 'Email', 'WhatsApp', 'Walk-in', 'Letter'] }) + fld('Company or caller', 'companyName', '', { req: 1 }) + fld('Subject', 'subject', '', { req: 1 }) + fld('What they asked', 'text', '', { type: 'textarea', rows: 4, req: 1 }) + '<p class="hint">Saved in this browser.</p><p class="er" id="enq-error" role="alert"></p><div class="acts"><button class="btn" type="button" data-act="close">Cancel</button><button class="btn pri" type="button" data-act="enqSave">Log enquiry</button></div></div>', true);
+  },
+  enqSave: function (el) {
+    if (!internalEnquiryAccess().signedIn) return;
+    var d = formData(el), companyName = String(d.companyName || '').trim(), subject = String(d.subject || '').trim(), text = String(d.text || '').trim();
+    var error = !companyName || !subject || !text ? 'Company, subject and the question are required.' : !['Phone', 'Email', 'WhatsApp', 'Walk-in', 'Letter'].includes(d.channel) ? 'Choose a channel.' : '';
+    if (error) { document.getElementById('enq-error').textContent = error; return; }
+    S.seq.enq = (S.seq.enq || 0) + 1;
+    var e = { id: uid('eq'), ref: 'ENQ-' + now().getFullYear() + '-' + String(S.seq.enq).padStart(5, '0'), kind: 'Unsolicited', channel: d.channel, companyName: companyName, appId: '', subject: subject, text: text, status: 'Awaiting CIC', owner: internalOfficerName(), on: now().toISOString(), due: '', replies: [], reminders: [], reminderStage: 0 };
+    S.enquiries = S.enquiries || [];
+    S.enquiries.unshift(e);
+    save(); closeModal(); go('#/p/internal/enquiries/' + e.id); toast('Enquiry saved in this browser.');
+  },
+  enqReply: function (el) {
+    if (!internalEnquiryAccess().signedIn) return;
+    var e = internalEnquiryFind(el.dataset.id);
+    if (!e || e.derived || e.status === 'Closed') return;
+    var d = formData(el), text = String(d.text || '').trim(), linked = String(d.appId || '');
+    var error = !text ? 'Write a reply.' : d.due && (!/^\d{4}-\d{2}-\d{2}$/.test(d.due) || d.due < now().toISOString().slice(0, 10)) ? 'Choose today or a future reply date.' : linked && !internalEnquiryApplication(linked) ? 'Choose an application from your current list.' : '';
+    if (error) { document.getElementById('enq-reply-error').textContent = error; return; }
+    e.replies = e.replies || [];
+    e.replies.push({ by: internalOfficerName(), on: now().toISOString(), text: text });
+    e.appId = linked; e.due = d.due || ''; e.status = e.due ? 'Awaiting applicant' : 'Awaiting CIC';
+    save(); render(); toast('Reply saved in this browser.');
+  },
+  enqClose: function (el) {
+    if (!internalEnquiryAccess().signedIn) return;
+    var e = internalEnquiryFind(el.dataset.id);
+    if (!e || e.derived || e.status === 'Closed') return;
+    e.status = 'Closed'; save(); render(); toast('Enquiry closed in this browser.');
+  },
+  enqCorrespondence: function (el) {
+    if (!internalEnquiryAccess().funding) return;
+    var e = internalEnquiryFind(el.dataset.id);
+    if (!e || !e.derived || !internalEnquiryApplication(e.appId)) return;
+    UI.selectedChats = UI.selectedChats || {};
+    UI.selectedChats[e.appId] = e.query.id;
+    go('#/p/internal/' + e.appId + '/correspondence');
+  },
+  enqFilter: function (el) { if (!internalEnquiryAccess().signedIn || !['enqStatus', 'enqOwner'].includes(el.dataset.key)) return; UI[el.dataset.key] = el.value; render(); },
+  enqClear: function () { if (!internalEnquiryAccess().signedIn) return; UI.enqQuery = ''; UI.enqStatus = ''; UI.enqOwner = ''; render(); },
+  enqRemindRun: function () {
+    if (!internalEnquiryAccess().signedIn) return;
+    var due = internalEnquiryRows().filter(internalEnquiryOverdue);
+    if (!due.length) return toast('No reminders are due.');
+    S.enquiryReminders = S.enquiryReminders || {};
+    due.forEach(function (e) {
+      S.enquiryReminders[internalEnquiryReminderKey(e)] = {
+        reminders: (e.reminders || []).concat([{ kind: (e.reminderStage || 0) === 0 ? 'First' : 'Final', on: now().toISOString(), channels: 'Email and SMS (local record only)' }]),
+        reminderStage: (e.reminderStage || 0) + 1,
+        nextDue: addDays(now(), 7).slice(0, 10)
+      };
+    });
+    save(); render(); toast(due.length + ' reminder record' + (due.length === 1 ? '' : 's') + ' saved in this browser.');
+  }
+});
+document.addEventListener('input', function (e) {
+  if (e.target.id !== 'enq-search' || !internalEnquiryAccess().signedIn) return;
+  UI.enqQuery = e.target.value;
+  render();
+  var input = document.getElementById('enq-search');
+  if (input) input.focus();
+});
 var INTERNAL_PORTAL_RENDER = renderPortal;
-renderPortal = function (r) { if (r.parts[0] === 'internal') { if (r.parts[1] === 'pal') return internalPalDetail(r.parts[2]); return r.parts[1] ? internalDetail(r.parts[1], r.parts[2]) : internalList(); } if (r.parts[0] === 'notifications') return vNotifications(); return INTERNAL_PORTAL_RENDER(r); };
+renderPortal = function (r) { if (r.parts[0] === 'internal') { if (r.parts[1] === 'enquiries') return r.parts[2] ? internalEnquiryDetail(r.parts[2]) : internalEnquiryList(); if (r.parts[1] === 'pal') return internalPalDetail(r.parts[2]); return r.parts[1] ? internalDetail(r.parts[1], r.parts[2]) : internalList(); } if (r.parts[0] === 'notifications') return vNotifications(); return INTERNAL_PORTAL_RENDER(r); };
 Object.assign(A, {
   internalStatus: function (el) { UI.internalStatus = el.value; render(); },
   internalClear: function () { UI.internalQuery = ''; UI.internalStatus = ''; render(); },
