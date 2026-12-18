@@ -16,7 +16,7 @@ spec.loader.exec_module(deploy)
 
 
 class DeploymentTests(unittest.TestCase):
-    def pipeline(self, check, fail_packaging=False):
+    def pipeline(self, check, fail_packaging=False, fail_dates=False):
         """All process/network boundaries mocked: this cannot authenticate or upload."""
         calls = []
         with tempfile.TemporaryDirectory() as folder:
@@ -26,19 +26,24 @@ class DeploymentTests(unittest.TestCase):
             package = root / '.local/deploy-tools/node_modules/terser/package.json'
             package.parent.mkdir(parents=True)
             package.write_text('{"version":"5.51.4"}')
+            (root / 'tests').mkdir()
+            (root / 'tests/portal-offline.cjs').write_text('// Mocked subprocess fixture')
             def record(command, env, **kwargs):
                 calls.append((command, dict(env), kwargs))
+                if fail_dates and command[-1] == "tests/d365-ticket-dates.cjs":
+                    raise RuntimeError("ticket date regression")
                 if fail_packaging and command[-1] == 'scripts/prepare-flow.cjs':
                     raise RuntimeError('packaging budget rejected')
             with patch.object(deploy, 'ROOT', root), patch.object(deploy, 'CONFIG', config), \
                  patch.object(deploy.os, 'chdir'), patch.object(deploy, 'dotnet_path', return_value='/offline/dotnet'), \
                  patch.object(deploy.shutil, 'which', return_value='/offline/node'), \
                  patch.object(deploy, 'run', side_effect=record), \
+                 patch.object(deploy.subprocess, 'run', return_value=SimpleNamespace(returncode=0)), \
                  patch.object(deploy, 'deployment_network') as network, \
                  contextlib.redirect_stdout(io.StringIO()):
                 network.return_value.__enter__.return_value = {'OFFLINE_NETWORK_CONTEXT': 'mock'}
-                if fail_packaging:
-                    with self.assertRaisesRegex(RuntimeError, 'packaging budget rejected'):
+                if fail_packaging or fail_dates:
+                    with self.assertRaisesRegex(RuntimeError, 'ticket date regression' if fail_dates else 'packaging budget rejected'):
                         deploy.execute(SimpleNamespace(check=check, network_check=False))
                 else:
                     deploy.execute(SimpleNamespace(check=check, network_check=False))
@@ -60,6 +65,34 @@ class DeploymentTests(unittest.TestCase):
             calls, network = self.pipeline(check=check, fail_packaging=True)
             self.assertFalse(network)
             self.assertFalse(any(c[1:2] in (['build'], ['test'], ['run']) for c, _, _ in calls))
+
+    def test_ticket_dates_runs_and_failure_stops_before_auth_or_writes(self):
+        for check in (True, False):
+            calls, _ = self.pipeline(check=check)
+            commands = [c for c, _, _ in calls]
+            dates = next(i for i, c in enumerate(commands) if c[-1] == "tests/d365-ticket-dates.cjs")
+            portal = next(i for i, c in enumerate(commands) if c[-1].endswith('portal-offline.cjs'))
+            prerequisites = next(i for i, c in enumerate(commands) if c[1:2] == ['-e'])
+            self.assertLess(prerequisites, portal)
+            self.assertLess(portal, dates)
+            self.assertLess(dates, next(i for i, c in enumerate(commands) if c[-1] == "scripts/prepare-flow.cjs"))
+            calls, network = self.pipeline(check=check, fail_dates=True)
+            self.assertFalse(network)
+            self.assertFalse(any(c[1:2] in (["build"], ["test"], ["run"]) for c, _, _ in calls))
+
+    def test_node_tools_repairs_partial_install_and_verifies_loaded_versions(self):
+        for code in (0, 1):
+            calls = []
+            with patch.object(deploy.subprocess, "run", return_value=SimpleNamespace(returncode=code)), \
+                 patch.object(deploy.shutil, "which", return_value="/offline/npm"), \
+                 patch.object(deploy.shutil, "rmtree"), \
+                 patch.object(deploy, "run", side_effect=lambda c, e: calls.append(c)):
+                deploy.ensure_node_tools("/offline/node", {})
+            self.assertEqual(len(calls), 1 if code == 0 else 2)
+            if code:
+                self.assertIn("acorn@8.19.2", calls[0])
+                self.assertIn("terser@5.51.4", calls[0])
+            self.assertEqual(calls[-1][1], "-e")
 
     def test_normal_entry_keeps_exact_deployment_arguments_after_checks(self):
         calls, network = self.pipeline(check=False)

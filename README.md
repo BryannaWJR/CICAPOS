@@ -131,6 +131,10 @@ Before cloud writes, the deployer checks Dataverse HTTPS connectivity and valida
 
 Published content includes the plugin assembly, AI Custom API and related permissions, Flow / Header / Home / Register HTML, portal CSS, the logo when present, and `cicapos_d365ops.html`, followed by Dataverse customization publishing. Local uncommitted changes are included. A failed deployment may leave partial updates; check the logs before retrying.
 
+The D365 resource and sitemap are required existing Sandbox targets. Before writes, the deployer verifies the organization, app ID/unique name, and the recorded sitemap/resource IDs and names; missing or ambiguous targets stop deployment. Only `v` parameters on the exact `$webresource:cicapos_d365ops.html` routes change, using the SHA-256 of the uploaded HTML bytes. Identical HTML keeps the same revision. A resource or sitemap update failure stops deployment and reports possible partial updates.
+
+Before any writes, the deployer also reads each verified sitemap/resource ID with both published and editable-definition requests. Their stored XML/content must match exactly, including when the HTML revision already matches. Saved unpublished changes, missing or ambiguous responses, or an unsuccessful editable read stop deployment; resolve those changes explicitly before retrying. No-draft responses containing the published definition are accepted.
+
 Unit tests run without live AI credentials. CSS and logo files use the enhanced Power Pages file column and are downloaded again to verify their contents. Concurrent runs are rejected, and interrupted authentication cache writes cannot truncate the previous cache.
 
 The current AI integration stores the keys in Dataverse and also injects them into the portal HTML, where browser users can read them. Do not commit credentials or authentication caches.
@@ -144,6 +148,8 @@ Run all deployment checks without signing in or changing the cloud environment:
 ```bash
 ./deploy.sh --check
 ```
+
+Checks install and load pinned Acorn 8.19.2 and Terser 5.51.4 before the portal tests, and explicitly run `tests/d365-ticket-dates.cjs` in both check and deployment modes. Incomplete local tool installations are rebuilt using npm's download cache. Check mode needs no local credentials.
 
 The deployment copy uses Terser to compact JavaScript, shorten identifiers and prefer single quotes to reduce JSON escaping. Shared script globals and explicit `window` APIs retain their names; HTML, CSS and Liquid remain unchanged. The checks compare complete original/prepared script execution and verify the actual C# serializer, including metadata and bootstrap headroom. The local packer reserves 16,384 characters; deployment still checks the final content with the site's real metadata before writes. The [Dataverse `powerpagecomponent.content` reference](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/reference/entities/powerpagecomponent#content) specifies `MaxLength = 1048576`.
 

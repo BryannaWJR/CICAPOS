@@ -21,6 +21,9 @@ static class AiPortalDeploy
         // Validate the final serialized payload, including live bootstrap and stored metadata,
         // before writing plugins or settings. The local formatter's estimate is not sufficient.
         PrepareFlowPage(service, FlowContent.InjectNovaBootstrap(File.ReadAllText(FindFlowHtml())));
+        if (service.ConnectedOrgUriActual?.Host != "org1f690222.crm5.dynamics.com")
+            throw new InvalidOperationException("D365 deployment organization mismatch.");
+        var ops = D365OpsDeployment.Prepare(service, File.ReadAllBytes(FindD365OpsHtml()));
         Console.WriteLine("AI portal deploy: syncing D.Nova env + Flow page + plugin…");
 
         // 1) Plugin assembly + Custom API + env keys (NOVA_* must be in process env)
@@ -36,8 +39,7 @@ static class AiPortalDeploy
         UploadPortalLogo(service);
 
         // 2b) CIC Operation Platform web resource + sitemap cache-bust
-        UploadD365Ops(service);
-        TryBumpSitemap(service);
+        D365OpsDeployment.Apply(service, ops);
 
         // 3) Publish Dataverse customizations
         try
@@ -139,7 +141,7 @@ static class AiPortalDeploy
         Console.WriteLine("Uploaded and verified " + name + " (" + bytes.Length + " bytes).");
     }
 
-    static void UploadD365Ops(ServiceClient service)
+    static string FindD365OpsHtml()
     {
         var path = new[]
         {
@@ -147,78 +149,7 @@ static class AiPortalDeploy
             Path.GetFullPath("../solution/CICAPOS/src/WebResources/cicapos_d365ops.html"),
             Path.GetFullPath("../../solution/CICAPOS/src/WebResources/cicapos_d365ops.html")
         }.FirstOrDefault(File.Exists);
-        if (path == null)
-        {
-            Console.WriteLine("cicapos_d365ops.html not found — skip WR upload.");
-            return;
-        }
-
-        var content = Convert.ToBase64String(File.ReadAllBytes(path));
-        var wrId = Guid.Parse("a5100001-e2e1-4111-8111-6045bd5910d5");
-        Entity? row = null;
-        try { row = service.Retrieve("webresource", wrId, new ColumnSet("name")); }
-        catch { /* lookup by name */ }
-        if (row == null)
-        {
-            var q = new QueryExpression("webresource")
-            {
-                ColumnSet = new ColumnSet("name"),
-                TopCount = 1
-            };
-            q.Criteria.AddCondition("name", ConditionOperator.Equal, "cicapos_d365ops.html");
-            row = service.RetrieveMultiple(q).Entities.FirstOrDefault();
-        }
-        if (row == null)
-        {
-            wrId = service.Create(new Entity("webresource")
-            {
-                ["name"] = "cicapos_d365ops.html",
-                ["displayname"] = "CITF Operation Platform UI",
-                ["webresourcetype"] = new OptionSetValue(1),
-                ["content"] = content
-            });
-            Console.WriteLine("Created web resource cicapos_d365ops.html " + wrId);
-            return;
-        }
-        service.Update(new Entity("webresource", row.Id) { ["content"] = content });
-        Console.WriteLine("Updated web resource cicapos_d365ops.html (" + new FileInfo(path).Length + " bytes).");
-    }
-
-    static void TryBumpSitemap(ServiceClient service)
-    {
-        try
-        {
-            var q = new QueryExpression("sitemap")
-            {
-                ColumnSet = new ColumnSet("sitemapxml", "sitemapname"),
-                TopCount = 5
-            };
-            q.Criteria.AddCondition("sitemapname", ConditionOperator.Equal, "cicapos_CICCRMAPP");
-            var row = service.RetrieveMultiple(q).Entities.FirstOrDefault();
-            if (row == null)
-            {
-                Console.WriteLine("Sitemap cicapos_CICCRMAPP not found — skip v=25.");
-                return;
-            }
-            var xml = row.GetAttributeValue<string>("sitemapxml") ?? "";
-            if (xml.Contains("&amp;v=25") || xml.Contains("&v=25") || xml.Contains("v=25"))
-            {
-                Console.WriteLine("Sitemap already at v=25.");
-                return;
-            }
-            var next = xml.Replace("&amp;v=24", "&amp;v=25").Replace("&v=24", "&v=25").Replace("v=24", "v=25");
-            if (next == xml)
-            {
-                Console.WriteLine("Sitemap has no v=24 token — skip.");
-                return;
-            }
-            service.Update(new Entity("sitemap", row.Id) { ["sitemapxml"] = next });
-            Console.WriteLine("Updated sitemap cache-bust to v=25.");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine("Sitemap bump skipped: " + ex.Message);
-        }
+        return path ?? throw new FileNotFoundException("Required D365 HTML not found.");
     }
 
     static string FindFlowHtml()

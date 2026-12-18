@@ -1,0 +1,36 @@
+<SiteMap>
+  <Area Id="verified_sandbox_routes">
+    <Group Id="routes">
+      <SubArea Id="nav_dash" Url="$webresource:cicapos_d365ops.html?data=dash&amp;v=24" />
+      <SubArea Id="nav_team" Url="$webresource:cicapos_d365ops.html?data=team&amp;v=24" />
+      <SubArea Id="nav_calc" Url="$webresource:cicapos_d365ops.html?data=calc&amp;v=24" />
+      <SubArea Id="nav_reports" Url="$webresource:cicapos_d365ops.html?data=reports&amp;v=24" />
+      <SubArea Id="nav_search" Url="$webresource:cicapos_d365ops.html?data=search&amp;v=24" />
+      <SubArea Id="nav_companies" Url="$webresource:cicapos_d365ops.html?data=companies&amp;v=24" />
+      <SubArea Id="nav_apps" Url="$webresource:cicapos_d365ops.html?data=apps&amp;v=24" />
+      <SubArea Id="nav_tickets" Url="$webresource:cicapos_d365ops.html?data=tickets&amp;v=24" />
+      <SubArea Id="nav_batches" Url="$webresource:cicapos_d365ops.html?data=batches&amp;v=24" />
+      <SubArea Id="nav_drs" Url="$webresource:cicapos_d365ops.html?data=drs&amp;v=24" />
+      <SubArea Id="nav_payments" Url="$webresource:cicapos_d365ops.html?data=payments&amp;v=24" />
+      <SubArea Id="nav_pal" Url="$webresource:cicapos_d365ops.html?data=pal&amp;v=24" />
+      <SubArea Id="nav_palreq" Url="$webresource:cicapos_d365ops.html?data=palreq&amp;v=24" />
+      <SubArea Id="nav_review" Url="$webresource:cicapos_d365ops.html?data=review&amp;v=24" />
+      <SubArea Id="nav_inspections" Url="$webresource:cicapos_d365ops.html?data=inspections&amp;v=24" />
+      <SubArea Id="nav_compliance" Url="$webresource:cicapos_d365ops.html?data=compliance&amp;v=24" />
+      <SubArea Id="nav_emails" Url="$webresource:cicapos_d365ops.html?data=emails&amp;v=24" />
+      <SubArea Id="nav_audit" Url="$webresource:cicapos_d365ops.html?data=audit&amp;v=24" />
+      <SubArea Id="nav_m_rules" Url="$webresource:cicapos_d365ops.html?data=master_rules&amp;v=24" />
+      <SubArea Id="nav_m_schemes" Url="$webresource:cicapos_d365ops.html?data=master_schemes&amp;v=24" />
+      <SubArea Id="nav_m_checklists" Url="$webresource:cicapos_d365ops.html?data=master_checklists&amp;v=24" />
+      <SubArea Id="nav_m_risk" Url="$webresource:cicapos_d365ops.html?data=master_risk&amp;v=24" />
+      <SubArea Id="nav_m_sampling" Url="$webresource:cicapos_d365ops.html?data=master_sampling&amp;v=24" />
+      <SubArea Id="nav_m_letters" Url="$webresource:cicapos_d365ops.html?data=master_letters&amp;v=24" />
+      <SubArea Id="nav_m_templates" Url="$webresource:cicapos_d365ops.html?data=master_templates&amp;v=24" />
+      <SubArea Id="nav_m_naming" Url="$webresource:cicapos_d365ops.html?data=master_naming&amp;v=24" />
+      <SubArea Id="nav_m_casefields" Url="$webresource:cicapos_d365ops.html?data=master_casefields&amp;v=24" />
+      <SubArea Id="nav_m_retention" Url="$webresource:cicapos_d365ops.html?data=master_retention&amp;v=24" />
+      <SubArea Id="nav_m_formulas" Url="$webresource:cicapos_d365ops.html?data=master_formulas&amp;v=24" />
+      <SubArea Id="nav_security" Url="$webresource:cicapos_d365ops.html?data=security&amp;v=24" />
+    </Group>
+  </Area>
+</SiteMap>

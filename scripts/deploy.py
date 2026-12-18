@@ -108,6 +108,34 @@ def dotnet_path(env):
     return str(folder / 'dotnet')
 
 
+def ensure_node_tools(node, env):
+    tools = ROOT / '.local/deploy-tools'
+    # Pin Acorn explicitly: both portal tests and packaging load it directly.
+    expected = {'acorn': '8.19.2', 'terser': '5.51.4'}
+    probe = '''const path = require('node:path');
+const tools = process.argv[1], expected = JSON.parse(process.argv[2]);
+for (const [name, version] of Object.entries(expected)) {
+  const folder = path.resolve(tools, 'node_modules', name);
+  if (require(path.join(folder, 'package.json')).version !== version) process.exit(1);
+  require(folder);
+  console.log('Deployment prerequisite loaded: ' + name + '@' + version);
+}'''
+    command = [node, '-e', probe, str(tools), json.dumps(expected)]
+    # Loading modules also detects incomplete installs with intact package metadata.
+    result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True)
+    if result.returncode:
+        npm = shutil.which('npm')
+        if not npm:
+            raise ValueError('需要 npm 安装部署用的 JavaScript 工具')
+        # npm can consider a damaged package already installed. Rebuild this
+        # disposable tool tree, while retaining npm's download cache.
+        if (tools / 'node_modules').exists():
+            shutil.rmtree(tools / 'node_modules')
+        run([npm, 'install', '--prefix', str(tools), '--no-save', '--package-lock=false',
+             '--no-audit', '--no-fund', *[f'{name}@{version}' for name, version in expected.items()]], env)
+    run(command, env)
+
+
 @contextmanager
 def deployment_lock():
     folder = ROOT / '.local'
@@ -163,20 +191,10 @@ def execute(args):
     test_env = test_environment(env)
     run([sys.executable, 'tests/deploy-script-test.py'], test_env)
     run([sys.executable, 'tests/deploy-network-test.py'], test_env)
+    ensure_node_tools(node, test_env)
     for test in sorted((ROOT / 'tests').glob('portal-*.cjs')):
         run([node, str(test)], test_env)
-    tools = ROOT / '.local/deploy-tools'
-    package = tools / 'node_modules/terser/package.json'
-    try:
-        installed = json.loads(package.read_text()).get('version') if package.is_file() else None
-    except (OSError, ValueError):
-        installed = None
-    if installed != '5.51.4':
-        npm = shutil.which('npm')
-        if not npm:
-            raise ValueError('需要 npm 安装部署用的 JavaScript 格式化工具')
-        run([npm, 'install', '--prefix', str(tools), '--no-save', '--package-lock=false',
-             '--no-audit', '--no-fund', 'terser@5.51.4'], test_env)
+    run([node, 'tests/d365-ticket-dates.cjs'], test_env)
     run([node, 'scripts/prepare-flow.cjs'], test_env)
     run([node, 'tests/prepare-flow-test.cjs'], test_env)
     env['CICAPOS_FLOW_HTML'] = str(ROOT / '.local/deploy/Flow.html')
