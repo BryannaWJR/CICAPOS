@@ -29,6 +29,45 @@ html.citf-pane .u-body{padding:12px 16px 24px}
 html.citf-pane .u-cmd{position:sticky;top:0;z-index:5}
 html.citf-pane .u-cmd .who{margin-left:auto;display:flex;align-items:center;gap:8px;color:#242424;font-size:12px}
 html.citf-pane .u-cmd .who select{height:32px;max-width:min(360px,52vw);border:1px solid #C8C6C4;border-radius:4px;background:#fff;color:#242424;padding:0 8px}
+.ops-scope .u-main,.ops-scope .u-sec,.ops-scope .u-body{min-width:0}
+.ops-scope .u-fh h1,.ops-scope .val,.ops-scope .sub{overflow-wrap:anywhere}
+.ops-scope .ops-read{padding-bottom:0}
+.ops-scope .u-sg{overflow-x:auto}
+body:has(.ops-scope) #modalRoot .modal>*{flex-shrink:0}
+body:has(.ops-scope) #modalRoot .modal .scroll{max-width:100%;overflow-x:auto}
+body:has(.ops-scope) #modalRoot button:disabled{opacity:.5;cursor:not-allowed}
+body:has(.ops-scope) #modalRoot .modal:has(.ops-inspection){width:min(760px,100%);max-width:760px}
+body:has(.ops-scope) #modalRoot .ops-inspection{width:380px;max-width:100%;margin:0 auto}
+body:has(.ops-scope) #modalRoot .ops-inspection label{display:flex;flex-direction:column;gap:6px;margin-top:12px;font-weight:600}
+body:has(.ops-scope) #modalRoot .ops-inspection textarea,body:has(.ops-scope) #modalRoot .ops-inspection select{width:100%;font:400 14px 'Segoe UI',system-ui,sans-serif;padding:10px;border:1px solid #a6b1bb;border-radius:4px;background:#fff;color:#242424}
+.ops-scope .case-conversation{width:100%;max-width:1080px;min-width:0;margin:0 auto}
+.ops-scope .case-message-meta{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 20px;color:var(--u-muted)}
+.ops-scope .conversation-window{border:1px solid var(--u-line);border-radius:8px;overflow:hidden;background:#fff}
+.ops-scope .conversation-window>header{padding:18px 24px;border-bottom:1px solid var(--u-line)}
+.ops-scope .conversation-window h2{margin:0 0 6px;font-size:18px}
+.ops-scope .conversation-window>p{padding:0 24px 16px}
+.ops-scope .chat-log{display:flex;flex-direction:column;gap:12px;padding:24px;min-height:180px;max-height:540px;overflow:auto;background:#faf9f8}
+.ops-scope .chat-bubble{padding:16px 18px;border-radius:12px;max-width:88%;overflow-wrap:anywhere;background:white;border:1px solid var(--u-line)}
+.ops-scope .chat-outgoing{align-self:flex-end;background:#eef6f5}
+.ops-scope .chat-message-meta{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--u-muted)}
+.ops-scope .chat-bubble p{white-space:pre-wrap;line-height:1.6;margin:10px 0 0}
+@media(max-width:600px){
+  .ops-scope .u-cols{grid-template-columns:minmax(0,1fr)}
+  .ops-scope .u-vh{align-items:flex-start;flex-direction:column;gap:8px}
+  .ops-scope .u-vh .row,.ops-scope .u-filter{width:100%;min-width:0;max-width:100%}
+  .ops-scope .u-filter input{min-width:0;width:100%}
+  .ops-scope .u-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ops-scope .u-qbar .u-qf{flex:1 1 140px;min-width:0}
+  .ops-scope .u-qbar select{width:100%;min-width:0;max-width:100%}
+  .ops-scope .u-hf{width:100%;gap:8px 0}
+  .ops-scope .u-hf>div{min-width:0;width:50%;padding:0 8px}
+  .ops-scope .pbars .pbar{grid-template-columns:minmax(80px,1fr) minmax(50px,2fr) minmax(80px,1fr);gap:6px}
+  .ops-scope .u-sg{overflow-x:auto}
+  .ops-scope .u-tabs{flex-wrap:wrap}
+  .ops-scope .chat-log,.ops-scope .conversation-window>header{padding:16px}
+  .ops-scope .chat-bubble{max-width:100%;box-sizing:border-box}
+  body:has(.ops-scope) #modalRoot .u-fld{grid-template-columns:minmax(0,1fr)}
+}
 #modalRoot,#toastRoot{position:relative;z-index:2147483001}
 
 
@@ -638,6 +677,7 @@ const PAL_FN = {
 };
 function palFn(p) {
   if (!p) return '';
+  if (p._live) return p.functions || '';
   const t = String(p.functions || PAL_FN[p.code] || '').trim();
   return t || 'As listed in the approved data sheet.';
 }
@@ -2005,8 +2045,13 @@ function whoSelectHtml() {
   return `<label class="who"><span class="sr">Signed in as</span><select data-act="d365User" aria-label="Signed in as">${D365_USERS.map(u => `<option ${UI.d365User === u ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select><span class="u-av">${initials}</span></label>`;
 }
 function dShell(on, cmdbar, body) {
+  const opsScope = ['companies','pal','palreq','tickets','drs','inspections'].includes(on);
+  if (opsScope) {
+    body = opsReadNotice(on) + body;
+    if (inCrmShell()) cmdbar = (cmdbar || '').replace(/<button\b([^>]*data-act="(?:vqAssign|webSync|purgeRun|palQDlg)"[^>]*)>/g,'<button $1 disabled title="A connected handler is unavailable for this action.">');
+  }
   if (UI.paneMode) {
-    return `<div class="u pane-only"><div class="u-cmd" role="toolbar">${cmdbar || ''}${SEP}${whoSelectHtml()}</div><main class="u-main">${body}</main></div>`;
+    return `<div class="u pane-only ${opsScope ? 'ops-scope' : ''}"><div class="u-cmd" role="toolbar">${cmdbar || ''}${opsScope ? '' : SEP + whoSelectHtml()}</div><main class="u-main">${body}</main></div>`;
   }
   const Lk = (h, l, k, i, n) => `<a href="${h}" class="${on === k ? 'on' : ''}">${ico(i)}${l}${n ? `<span class="u-cnt">${n}</span>` : ''}</a>`;
   const nPend = Object.values(S.companies).filter(c => c.status === 'Pending Vetting' || c.pendingChange).length;
@@ -2068,44 +2113,45 @@ function dDash() {
 }
 
 /* ---------- company registrations ---------- */
-const vStatus = c => c.pendingChange ? 'Profile change to review' : c.status === 'RFI' ? 'Awaiting information (RFI)' : c.status === 'Pending Vetting' ? (c.vetter ? 'In review' : 'New – unassigned') : c.status;
-const ageBand = c => { const d = (now() - new Date(c.submittedOn)) / 864e5; return d < 1 ? '1 · Last 24 hours' : d <= 7 ? '2 · Last 7 days' : d <= 14 ? '3 · 8–14 days' : '4 · Over 14 days'; };
+const vStatus = c => c.pendingChange ? 'Profile change to review' : c.status === 'RFI' ? 'Awaiting information (RFI)' : c.status === 'Pending Vetting' ? (c.vetter ? 'In vetting' : 'New – unassigned') : c.status;
+const ageBand = c => { if (tkTime(c.submittedOn) == null) return ''; const d = (now() - new Date(c.submittedOn)) / 864e5; return d < 1 ? '1 · Last 24 hours' : d <= 7 ? '2 · Last 7 days' : d <= 14 ? '3 · 8–14 days' : '4 · Over 14 days'; };
 function dCompanies() { if (!UI.sel.coAll) return dVetQueue();
-  const all = UI.sel.coAll; const rows = Object.values(S.companies).filter(c => all || c.status === 'Pending Vetting' || c.status === 'RFI' || c.pendingChange).sort((a, b) => (b.submittedOn || '').localeCompare(a.submittedOn || ''));
-  const cols = [{h:'Company', txt:c => c.nameEn, v:c => `<a href="#/d/company/${c.id}">${esc(c.nameEn)}</a>`}, {h:'BR no.', v:c => esc(c.br)}, {h:'Type', v:c => esc(c.type)}, {h:'Submitted', v:c => fmtDT(c.submittedOn)},
-    {h:'Risk', v:c => dot(c.risk)}, {h:'AI flags', v:c => c.ai.flags.filter(f => !/valid/.test(f)).length ? `<span style="color:#C50F1F">${c.ai.flags.filter(f => !/valid/.test(f)).length} flag(s)</span>` : '–'}, {h:'Status', v:c => dot(c.pendingChange ? 'Pending review' : c.status)}, {h:'CompanyID', v:c => esc(c.companyId || '–')}];
+  const all = UI.sel.coAll; const rows = registrationRows().filter(c => all || c.status === 'Pending Vetting' || c.status === 'RFI' || c.pendingChange).sort((a, b) => (b.submittedOn || '').localeCompare(a.submittedOn || ''));
+  const cols = [{h:'Company', txt:c => c.nameEn, v:c => `<a href="#/d/company/${c.id}">${esc(c.nameEn)}</a>`}, {h:'BR no.', v:c => esc(c.br)}, {h:'Type', v:c => esc(c.type)}, {h:'Submitted', v:c => opsDate(c.submittedOn, true)},
+    {h:'Risk', v:c => dot(c.risk || "–")}, {h:'AI flags', v:c => c.ai.flags.filter(f => !/valid/.test(f)).length ? `<span style="color:#C50F1F">${c.ai.flags.filter(f => !/valid/.test(f)).length} flag(s)</span>` : '–'}, {h:'Status', v:c => dot(c.pendingChange ? 'Pending review' : c.status)}, {h:'CompanyID', v:c => esc(c._live ? '–' : c.companyId || '–')}];
   return dShell('companies', C('Refresh', 'refresh', {}, {i:'ref'}) + C('Export to Excel', 'exportViewXlsx', {}, {i:'excel'}),
-    `<div class="u-body">${viewHead('', {select:`<select class="vsel" data-act="coView" aria-label="View"><option ${all ? '' : 'selected'}>Review queue</option><option ${all ? 'selected' : ''}>All companies</option></select>`})}${grid('co', cols, rows, {empty:'Nothing waiting for review.'})}
-    ${nb('info', 'New registrations from the Company Portal land here. Approving issues the CIC CompanyID, creates the Okta account by SCIM and emails the Company Admin. Every action is written to the audit log.')}</div>`); }
+    `<div class="u-body">${viewHead('', {select:`<select class="vsel" data-act="coView" aria-label="View"><option ${all ? '' : 'selected'}>Vetting queue</option><option ${all ? 'selected' : ''}>All companies</option></select>`})}${grid('co', cols, rows, {empty:'Nothing waiting for review.'})}
+    ${nb('info', inCrmShell() ? 'Company registration records only. Verification, AI evidence and decision handling are unavailable.' : 'New registrations from the Company Portal land here. Approving issues the CIC CompanyID, creates the Okta account by SCIM and emails the Company Admin. Every action is written to the audit log.')}</div>`); }
 function dVetQueue() { const F = UI.cq = UI.cq || {type:'', risk:'', vs:'', age:'', group:'', sk:'submittedOn', sd:1};
-  const q0 = Object.values(S.companies).filter(c => c.status === 'Pending Vetting' || c.status === 'RFI' || c.pendingChange);
+  const q0 = registrationRows().filter(c => c.status === 'Pending Vetting' || c.status === 'RFI' || c.pendingChange);
   const rows = q0.filter(c => (!F.type || c.type === F.type) && (!F.risk || c.risk === F.risk) && (!F.vs || vStatus(c) === F.vs) && (!F.age || ageBand(c) === F.age) && (!UI.dq || (c.nameEn + c.br).toLowerCase().includes(UI.dq.toLowerCase())));
   const RK = {High:3, Medium:2, Low:1}, key = {nameEn:c => c.nameEn, type:c => c.type, submittedOn:c => c.submittedOn || '', risk:c => RK[c.risk] || 0, vs:c => vStatus(c), vetter:c => c.vetter || '~'}[F.sk];
   rows.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0) * (F.sd ? -1 : 1));
-  const age = c => { const d = Math.floor((now() - new Date(c.submittedOn)) / 864e5); return `<span style="color:${d > 7 ? '#C50F1F' : 'inherit'};font-weight:${d > 7 ? 600 : 400}">${d ? d + ' d' : '< 1 d'}</span>`; };
+  const age = c => { if (tkTime(c.submittedOn) == null) return '–'; const d = Math.floor((now() - new Date(c.submittedOn)) / 864e5); return `<span style="color:${d > 7 ? '#C50F1F' : 'inherit'};font-weight:${d > 7 ? 600 : 400}">${d ? d + ' d' : '< 1 d'}</span>`; };
   const flags = c => (c.ai.flags || []).filter(f => !/valid/.test(f)).length;
   const sel = UI.sel.vq || [];
   const H = (k, l) => `<th><button class="u-sort" data-act="vqSort" data-k="${k}">${l} <span class="s">${F.sk === k ? (F.sd ? '↓' : '↑') : '↕'}</span></button></th>`;
-  const tr = c => `<tr class="${sel.includes(c.id) ? 'sel' : ''}"><td class="ck"><input type="checkbox" data-act="gSel" data-k="vq" data-id="${c.id}" ${sel.includes(c.id) ? 'checked' : ''} aria-label="Select row"></td><td><a href="#/d/company/${c.id}">${esc(c.nameEn)}</a><br><small style="color:var(--u-muted)">BR ${esc(c.br)}</small></td><td>${esc(c.type)}</td><td>${fmtDT(c.submittedOn)}</td><td>${age(c)}</td><td>${dot(c.risk)}</td><td>${flags(c) ? `<span style="color:#C50F1F">${flags(c)} flag(s)</span>` : '–'}</td><td>${dot(vStatus(c))}${c.vetter ? `<br><small style="color:var(--u-muted);padding-left:14px">${esc(c.vetter)}</small>` : ''}</td></tr>`;
-  const gk = {type:c => c.type, risk:c => c.risk + ' risk', vs:vStatus, age:c => ageBand(c).slice(4)}[F.group];
+  const tr = c => `<tr class="${sel.includes(c.id) ? 'sel' : ''}"><td class="ck"><input type="checkbox" data-act="gSel" data-k="vq" data-id="${c.id}" ${sel.includes(c.id) ? 'checked' : ''} aria-label="Select row"></td><td><a href="#/d/company/${c.id}">${esc(c.nameEn)}</a><br><small style="color:var(--u-muted)">BR ${esc(c.br)}</small></td><td>${esc(c.type)}</td><td>${opsDate(c.submittedOn, true)}</td><td>${age(c)}</td><td>${dot(c.risk || "–")}</td><td>${flags(c) ? `<span style="color:#C50F1F">${flags(c)} flag(s)</span>` : '–'}</td><td>${dot(vStatus(c))}${c.vetter ? `<br><small style="color:var(--u-muted);padding-left:14px">${esc(c.vetter)}</small>` : ''}</td></tr>`;
+  const gk = {type:c => c.type || 'Unavailable', risk:c => c.risk ? c.risk + ' risk' : 'Unavailable', vs:vStatus, age:c => ageBand(c) ? ageBand(c).slice(4) : 'Unavailable'}[F.group];
   let bodyRows;
-  if (gk) { const groups = {}; rows.forEach(c => (groups[gk(c)] = groups[gk(c)] || []).push(c)); const order = F.group === 'risk' ? ['High risk', 'Medium risk', 'Low risk'] : F.group === 'age' ? ['Last 24 hours', 'Last 7 days', '8–14 days', 'Over 14 days'] : Object.keys(groups).sort();
+  if (gk) { const groups = {}; rows.forEach(c => (groups[gk(c)] = groups[gk(c)] || []).push(c)); const order = F.group === 'risk' ? ['High risk', 'Medium risk', 'Low risk', 'Unavailable'] : F.group === 'age' ? ['Last 24 hours', 'Last 7 days', '8–14 days', 'Over 14 days', 'Unavailable'] : Object.keys(groups).sort();
     bodyRows = order.filter(g => groups[g]).map(g => `<tr class="u-grp"><td colspan="8"><b>${esc(g)}</b> <span style="color:var(--u-muted)">(${groups[g].length})</span></td></tr>${groups[g].map(tr).join('')}`).join(''); }
   else bodyRows = rows.map(tr).join('');
   const opt = (k, l, vals) => `<label class="u-qf"><span>${l}</span><select data-act="vqF" data-k="${k}"><option value="">All</option>${vals.map(v => `<option ${F[k] === v ? 'selected' : ''} value="${esc(v)}">${esc(v.replace(/^\d · /, ''))}</option>`).join('')}</select></label>`;
   const uniq = f => [...new Set(q0.map(f))].sort();
-  const old = q0.filter(c => (now() - new Date(c.submittedOn)) / 864e5 > 7).length;
+  const old = q0.filter(c => tkTime(c.submittedOn) != null && (now() - new Date(c.submittedOn)) / 864e5 > 7).length;
   return dShell('companies', C('Assign to me', 'vqAssign', {}, {i:'assign', dis:!sel.length}) + C('Refresh', 'refresh', {}, {i:'ref'}) + C('Export to Excel', 'exportViewXlsx', {}, {i:'excel'}),
-    `<div class="u-body">${viewHead('', {select:`<select class="vsel" data-act="coView" aria-label="View"><option selected>Review queue</option><option>All companies</option></select>`})}
-    <div class="u-kpis" style="margin-bottom:12px"><div class="u-kpi"><small>In the queue</small><b>${q0.length}</b></div><div class="u-kpi"><small>New – unassigned</small><b>${q0.filter(c => vStatus(c) === 'New – unassigned').length}</b></div><div class="u-kpi"><small>High risk</small><b style="color:${q0.some(c => c.risk === 'High') ? '#C50F1F' : 'inherit'}">${q0.filter(c => c.risk === 'High').length}</b></div><div class="u-kpi"><small>Waiting over 7 days</small><b style="color:${old ? '#C50F1F' : 'inherit'}">${old}</b></div><div class="u-kpi"><small>Awaiting applicant (RFI)</small><b>${q0.filter(c => c.status === 'RFI').length}</b></div></div>
-    <div class="u-qbar">${opt('age', 'Submitted', ['1 · Last 24 hours', '2 · Last 7 days', '3 · 8–14 days', '4 · Over 14 days'])}${opt('type', 'Company type', uniq(c => c.type))}${opt('risk', 'Risk rating', ['High', 'Medium', 'Low'])}${opt('vs', 'Review status', uniq(vStatus))}
-      <label class="u-qf"><span>Group by</span><select data-act="vqF" data-k="group">${[['', 'None'], ['age', 'Submission time'], ['type', 'Company type'], ['risk', 'Risk rating'], ['vs', 'Review status']].map(([v, l]) => `<option value="${v}" ${F.group === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    `<div class="u-body">${viewHead('', {select:`<select class="vsel" data-act="coView" aria-label="View"><option selected>Vetting queue</option><option>All companies</option></select>`})}
+    <div class="u-kpis" style="margin-bottom:12px"><div class="u-kpi"><small>In the queue</small><b>${q0.length}</b></div><div class="u-kpi"><small>New – unassigned</small><b>${q0.filter(c => vStatus(c) === 'New – unassigned').length}</b></div><div class="u-kpi"><small>High risk</small><b style="color:${q0.some(c => c.risk === 'High') ? '#C50F1F' : 'inherit'}">${q0.some(c => c._live && c.risk == null) ? '–' : q0.filter(c => c.risk === 'High').length}</b></div><div class="u-kpi"><small>Waiting over 7 days</small><b style="color:${old ? '#C50F1F' : 'inherit'}">${q0.some(c => tkTime(c.submittedOn) == null) ? '–' : old}</b></div><div class="u-kpi"><small>Awaiting applicant (RFI)</small><b>${q0.filter(c => c.status === 'RFI').length}</b></div></div>
+    <div class="u-qbar">${opt('age', 'Submitted', ['1 · Last 24 hours', '2 · Last 7 days', '3 · 8–14 days', '4 · Over 14 days'])}${opt('type', 'Company type', uniq(c => c.type))}${opt('risk', 'Risk rating', ['High', 'Medium', 'Low'])}${opt('vs', 'Vetting status', uniq(vStatus))}
+      <label class="u-qf"><span>Group by</span><select data-act="vqF" data-k="group">${[['', 'None'], ['age', 'Submission time'], ['type', 'Company type'], ['risk', 'Risk rating'], ['vs', 'Vetting status']].map(([v, l]) => `<option value="${v}" ${F.group === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       ${F.type || F.risk || F.vs || F.age || F.group ? '<button class="u-btn" data-act="vqClear">Clear filters</button>' : ''}</div>
-    <div class="u-grid"><table><thead><tr><th class="ck"><input type="checkbox" data-act="gSelAll" data-k="vq" aria-label="Select all"></th>${H('nameEn', 'Company')}${H('type', 'Company type')}${H('submittedOn', 'Submitted')}<th>Waiting</th>${H('risk', 'Risk rating')}<th>AI flags</th>${H('vs', 'Review status / officer')}</tr></thead>
+    <div class="u-grid"><table><thead><tr><th class="ck"><input type="checkbox" data-act="gSelAll" data-k="vq" aria-label="Select all"></th>${H('nameEn', 'Company')}${H('type', 'Company type')}${H('submittedOn', 'Submitted')}<th>Waiting</th>${H('risk', 'Risk rating')}<th>AI flags</th>${H('vs', 'Vetting status / officer')}</tr></thead>
     <tbody>${bodyRows || '<tr><td colspan="8" style="text-align:center;color:var(--u-muted);height:80px">No registrations match these filters.</td></tr>'}</tbody></table><div class="u-gfoot"><span>Rows: ${rows.length} of ${q0.length}${sel.length ? ` · ${sel.length} selected` : ''}</span><span>Page 1</span></div></div>
-    ${nb('info', 'New registrations from the Company Portal land here. Risk rating is set from the registration data and AI document checks (rules in CITF Setup › Risk Factors). Waiting over 7 days is shown in red. Approving issues the CIC CompanyID, creates the Okta account by SCIM and emails the Company Admin.')}</div>`); }
+    ${nb('info', inCrmShell() ? 'Company registration records only. Risk and waiting time are unavailable when source fields are missing. Connected registration decision handling is unavailable.' : 'New registrations from the Company Portal land here. Risk rating is set from the registration data and AI document checks (rules in CITF Setup › Risk Factors). Waiting over 7 days is shown in red. Approving issues the CIC CompanyID, creates the Okta account by SCIM and emails the Company Admin.')}</div>`); }
 function dCompany(id) {
-  const c = company(id); if (!c) return dShell('companies', '', '<div class="u-body">Not found</div>');
+  const c = S.companies[id]; if (!c || (c._live && !c._registration)) return dShell('companies', '', '<div class="u-body">Not found</div>');
+  if (c._live) return dCompanyLive(c);
   const stage = c.status === 'Pending Vetting' ? 1 : c.status === 'RFI' ? 1 : 3;
   const ocr = [['Legal name (EN)', c.nameEn, c.id === 'c2' && !c.brRenewed ? 'Kowloon MiC Solution Limited' : c.nameEn], ['BR number', c.br, c.br], ['BR expiry', fmtD(c.brExpiry), fmtD(c.brExpiry)], ['Registered address', c.address, c.address]];
   const CK = ['BR certificate valid and not expired', 'Company legitimacy (Companies Registry search)', 'Statutory standing – no adverse records', 'Contact email and mobile verified by OTP'];
@@ -2113,7 +2159,7 @@ function dCompany(id) {
   const cmd = (pend ? C('Approve', 'coApprove', {id}, {i:'check'}) + C('Request information', 'coRfi', {id}, {i:'mail'}) + C('Reject', 'coReject', {id}, {i:'x'}) : '') +
     (c.pendingChange ? C('Approve profile change', 'coChangeOk', {id}, {i:'check'}) + C('Reject change', 'coChangeNo', {id}, {i:'x'}) : '') +
     govButtons(c) + SEP + C('Back', 'goto', {h:'#/d/companies'}, {i:'back'});
-  return dShell('companies', cmd, formHead(esc(c.nameEn), 'Company Registration · ' + esc(c.type), [['BR no.', esc(c.br)], ['Risk', dot(c.risk)], ['CIC CompanyID', esc(c.companyId || '–')], ['Status', dot(c.status)]],
+  return dShell('companies', cmd, formHead(esc(c.nameEn), 'Company Registration · ' + esc(c.type), [['BR no.', esc(c.br)], ['Risk', dot(c.risk)], ['CIC CompanyID', esc(c._live ? '–' : c.companyId || '–')], ['Status', dot(c.status)]],
     bpfBar(['Submitted', 'Review', 'Decision', 'CompanyID issued'], stage, 'Company review', daysSince(c.submittedOn))) +
   `<div class="u-body"><div class="u-cols">
     ${c.status === 'Verified' ? sec('Fund ceiling (live, from the Calculation Engine)', ceilingPanel(c.id, true)) : ''}
@@ -2233,7 +2279,7 @@ function dApp(id, tab) {
   if (tab === 'items') body = subgrid('Items', [{h:'#', v:it => a.items.indexOf(it) + 1}, {h:'Item', v:it => `<b>${esc(it.product)}</b> <small>${esc(it.paCode || it.model)}</small><br><small>${esc(it.plan)}</small>`}, {h:'Type', v:it => it.type === 'PA' ? 'Pre-approved' : 'Non-PA'}, {h:'Qty', v:it => it.qty}, {h:'Amount', v:it => money(itemAmt(it))},
     {h:'AI check', v:it => it.aiCheck === 'flag' ? `<span style="color:#C50F1F">${esc(it.aiNote)}</span>` : '<span style="color:#107C10">✓ matches quotation</span>'}, {h:'Officer comment (field-level)', v:it => `<input data-act="itComment" data-id="${id}" data-it="${it.id}" value="${esc(it.comment || '')}" placeholder="Comment on this item" style="width:220px;height:28px;border:1px solid #D1D1D1;border-radius:3px;padding:0 6px">`}], a.items);
   if (tab === 'docs') body = subgrid('Documents · SharePoint /CITF/2027/' + a.ref, [{h:'Document', v:d => esc(d.type)}, {h:'File (auto-named)', v:d => '📄 ' + esc(a.ref + '-' + d.type.split(' ')[0] + (a.docs.filter(x => x.type === d.type).indexOf(d) + 1) + '.pdf')}, {h:'Original name', v:d => esc(d.file)}, {h:'AI', v:d => d.ai === 'ok' ? '<span style="color:#107C10">✓ Read</span>' : `<span style="color:#C50F1F">${esc(d.note)}</span>`}, {h:'Version', v:d => 'v' + (d.ver || 1) + (d.prev && d.prev.length ? `<br><small style="color:var(--u-muted)">${d.prev.map(p => 'v' + p.ver + ': ' + esc(p.file)).join('<br>')}</small>` : '')}], a.docs);
-  if (tab === 'qa') body = subgrid('Q&A tickets (D365 e-ticketing)', [{h:'#', v:q => a.queries.indexOf(q) + 1}, {h:'Field', v:q => esc(q.field)}, {h:'Query', v:q => esc(q.q)}, {h:'Due', v:q => fmtD(q.due)}, {h:'Read by applicant', v:q => q.read ? fmtDT(q.read) : '–'}, {h:'Answer', v:q => q.ans ? esc(q.ans) + (q.file ? ' 📄' : '') : dot('Pending information')}], a.queries, C('New query', 'qDlg', {id}, {i:'add', dis:!vetting || !isOfficer()})) + subgrid('Enquiry tickets on this case (incl. its disbursement requests)', [{h:'Ticket', v:t => `<a href="#/d/ticket/${t.id}">${t.ref}</a>`}, {h:'Linked to', v:t => tkCase(t).ref}, {h:'Subject', v:t => esc(t.subject)}, {h:'Last update', v:t => tkDate(tkLast(t).on)}, {h:'Status', v:t => dot(t.status)}], tks().filter(t => t.caseId === id || S.drs.some(d => d.id === t.caseId && d.appId === id)));
+  if (tab === 'qa') body = subgrid('Q&A tickets (D365 e-ticketing)', [{h:'#', v:q => a.queries.indexOf(q) + 1}, {h:'Field', v:q => esc(q.field)}, {h:'Query', v:q => esc(q.q)}, {h:'Due', v:q => fmtD(q.due)}, {h:'Read by applicant', v:q => q.read ? fmtDT(q.read) : '–'}, {h:'Answer', v:q => q.ans ? esc(q.ans) + (q.file ? ' 📄' : '') : dot('Pending information')}], a.queries, C('New query', 'qDlg', {id}, {i:'add', dis:!vetting || !isOfficer()})) + subgrid('Enquiry tickets on this case (incl. its disbursement requests)', [{h:'Ticket', v:t => `<a href="#/d/ticket/${t.id}">${t.ref}</a>`}, {h:'Linked to', v:t => tkCase(t).ref}, {h:'Subject', v:t => esc(t.subject)}, {h:'Last update', v:t => tkDate(tkLast(t).on)}, {h:'Status', v:t => dot(t.status)}], tks().filter(t => (['Funding','Application'].includes(t.caseType) && t.caseId === id) || (t.caseType === 'Disbursement' && S.drs.some(d => d.id === t.caseId && d.appId === id))));
   if (tab === 'letters') { const ls = (S.letters || []).filter(l => l.appId === id);
     body = subgrid('Letters issued', [{h:'Letter no.', v:l => `<a href="#" data-act="letterView" data-lid="${l.id}">${esc(l.no)}</a>`}, {h:'Type', v:l => esc(letterTpl(l.kind).name)}, {h:'Issued', v:l => fmtD(l.on)}, {h:'By', v:l => esc(l.by)}, {h:'Filed', v:() => 'SharePoint · portal'}], ls) + nb('info', 'Use <b>Generate letter</b> to preview any letter from its template, then issue it. Approval, rejection and payment letters are also issued automatically at the decision and payment steps.'); }
   if (tab === 'related') { const rel = related(a.companyId); const grp = [c].concat(rel.map(x => x.c));
@@ -2258,9 +2304,9 @@ function dBatches() {
     ${nb('info', 'A batch compiles the case summaries for the Vetting Sub-committee (BIM, ACT, MiC, MPD) or the MC-CITF (Pioneering). The system drafts the email; the CITF Team sends it. Replies are filed to each case.')}</div>`); }
 
 /* ---------- disbursement ---------- */
-function dDrs() { const cols = [{h:'DR', txt:d => d.ref, v:d => `<a href="#/d/dr/${d.id}">${d.ref || '–'}</a>`}, {h:'Application', v:d => { const a = app(d.appId); return a ? (a.ref || '–') : '–'; }}, {h:'Applicant', v:d => { const a = app(d.appId); return esc(a ? company(a.companyId).nameEn : ''); }}, {h:'Type', v:d => d.type || '–'}, {h:'Claimed', v:d => money(sum(d.lines, l => l.claim))}, {h:'AI flags', v:d => (d.docs || []).filter(x => x.ai === 'flag').length || '–'}, {h:'Status', v:d => d.status ? dot(d.status) : '–'}];
+function dDrs() { if (inCrmShell()) return dDrsLive(); const cols = [{h:'DR', txt:d => d.ref, v:d => `<a href="#/d/dr/${d.id}">${d.ref || '–'}</a>`}, {h:'Application', v:d => { const a = app(d.appId); return a ? (a.ref || '–') : '–'; }}, {h:'Applicant', v:d => { const a = app(d.appId); return esc(a ? company(a.companyId).nameEn : ''); }}, {h:'Type', v:d => d.type || '–'}, {h:'Claimed', v:d => money(sum(d.lines, l => l.claim))}, {h:'AI flags', v:d => (d.docs || []).filter(x => x.ai === 'flag').length || '–'}, {h:'Status', v:d => d.status ? dot(d.status) : '–'}];
   return dShell('drs', C('Refresh', 'refresh', {}, {i:'ref'}) + C('Export to Excel', 'exportViewXlsx', {}, {i:'excel'}), `<div class="u-body">${viewHead('Disbursement requests')}${grid('drs', cols, S.drs, {noSel:1})}</div>`); }
-function dDr(id) { const d = dr(id); if (!d) return dShell('drs', '', '<div class="u-body">Not found</div>'); const a = app(d.appId) || {id:'', ref:'', companyId:null, items:[], schemes:[]}; const c = company(a.companyId);
+function dDr(id) { const d = dr(id); if (!d) return dShell('drs', '', '<div class="u-body">Not found</div>'); if (d._live) return dDrLive(d); const a = app(d.appId) || {id:'', ref:'', companyId:null, items:[], schemes:[]}; const c = company(a.companyId);
   const st = d.status; const stage = {Submitted:0, Vetting:1, 'Pending information':1, 'Pending approval':2, 'DR approved – pending transfer':3, 'Finance signed off':3, Paid:5, Returned:1}[st];
   let cmd = '';
   if (['Submitted', 'Vetting'].includes(st)) cmd += C('Recommend approval', 'drRec', {id}, {i:'send', dis:!isOfficer()}) + C('Raise query', 'drQDlg', {id}, {i:'chat', dis:!isOfficer()});
@@ -2274,15 +2320,15 @@ function dDr(id) { const d = dr(id); if (!d) return dShell('drs', '', '<div clas
   ${d.exp ? subgrid('Expense reconciliation (submitted by applicant)', [{h:'Supplier', v:e => esc(e.sup)}, {h:'Invoice', v:e => esc(e.inv) + (e.date ? '<br><small>' + fmtD(e.date) + '</small>' : '')}, {h:'Amount', v:e => money(+e.amt)}, {h:'Mapped to', v:e => esc((a.items.find(i => i.id === e.item) || {}).product || '–')}], d.exp) : ''}
   ${(d.aiReview ? nb(d.aiReview.pass ? 'ok' : 'warn', '<b>AI automatic check (on submit)</b> — ' + esc(d.aiReview.summary)) : '')}${sec(ico('spark') + ' AI evidence verification', d.docs.map(x => nb(x.ai === 'ok' ? 'ok' : 'warn', `<b>${esc(x.type)}</b> · ${esc(x.file)} — ${esc(x.note || 'Read; matches approved item and amount')}`)).join('') + '<small style="color:var(--u-muted)">Same auto-check pattern as funding submit: invoice, PO, delivery note and payment proof are matched to approved items; dates and amounts are cross-checked.</small>')}
   ${sec('Payment instruction (compiled on approval)', d.pay ? kv([['Bank code', esc(d.pay.code)], ['Account no.', esc(d.pay.acct)], ['Account name', esc(d.pay.name)], ['Amount', money(d.pay.amount)], ['Reference', esc(d.pay.ref)], ['Particular', esc(d.pay.part)]]) : '<small style="color:var(--u-muted)">Generated automatically when the DR is approved.</small>')}</div></div>`); }
-function dPayments() { const rows = S.drs.filter(d => d.pay);
+function dPayments() { if (inCrmShell()) return dPaymentsLive(); const rows = S.drs.filter(d => d.pay);
   const sel = selOf('pay');
   const cols = [{h:'DR', txt:d => d.ref, v:d => `<a href="#/d/dr/${d.id}">${d.ref}</a>`}, {h:'Bank code', v:d => esc(d.pay.code)}, {h:'Account no.', v:d => canSee('Bank account number') ? esc(d.pay.acct) : '🔒 ' + maskAcct(d.pay.acct)}, {h:'Account name', v:d => esc(d.pay.name)}, {h:'Amount', v:d => money(d.pay.amount)}, {h:'Reference', v:d => esc(d.pay.ref)}, {h:'Particular', v:d => esc('CITF ' + app(d.appId).ref + ' ' + d.type)}, {h:'Status', v:d => dot(d.status)}];
   return dShell('payments', C('Generate bank file', 'bankFile', {}, {i:'doc', dis:!rows.length}) + C('Finance sign-off', 'finSign', {}, {i:'check', dis:!sel.length || !isFinance(), tip:isFinance() ? '' : 'Sign in as Finance Officer'}) + C('Export payment list (CSV)', 'payCsv', {}, {i:'excel', dis:!rows.length}) + C('Transmit to bank (H2H)', 'payH2H', {}, {i:'send'}) + C('Import paid list', 'importPaid', {}, {i:'excel', dis:!S.drs.some(d => d.status === 'Finance signed off')}) + SEP + C('Refresh', 'refresh', {}, {i:'ref'}),
     `<div class="u-body">${viewHead('Payment instructions')}${grid('pay', cols, rows, {empty:'No approved DRs yet. Approve a DR to compile its payment instruction.'})}${nb('info', 'Finance signs off the DR approval package (DR form, approval record, letter, bank statement and machine-check results), sends the bank file and imports the paid list. Applicants then get a bulk “Paid” notice.')}</div>`); }
 
 /* ---------- PAL ---------- */
-function dPalReq() { const cols = [{h:'Ref', txt:p => (p.ref || '') + ' ' + (p.name || '') + ' ' + (company(p.companyId).nameEn || ''), v:p => `<a href="#/d/palreq/${p.id}">${p.ref || '–'}</a>`}, {h:'Type', v:p => esc(p.kind || '–')}, {h:'Vendor', v:p => esc(company(p.companyId).nameEn || '–')}, {h:'Item', v:p => esc(p.name || '–')}, {h:'Submitted', v:p => fmtD(p.submittedOn)}, {h:'Status', v:p => dot(p.status)}];
-  return dShell('palreq', C('Run draft purge job', 'purgeRun', {}, {i:'ref'}) + C('Refresh', 'refresh', {}, {i:'ref'}), `<div class="u-body">${viewHead('PAL applications and change requests')}${grid('palreq', cols, S.palApps, {noSel:1, empty:'No PAL applications yet. A portal submission appears here after it is saved to Dataverse.'})}${subgrid('Draft purge log (unsubmitted drafts older than ' + rule('draftMonths') + ' months)', [{h:'Purged', v:x => fmtDT(x.on)}, {h:'Ref', v:x => esc(x.ref)}, {h:'Type', v:x => esc(x.what)}, {h:'Owner', v:x => esc(x.owner)}, {h:'Last edited', v:x => fmtD(x.last)}], S.purgeLog || [])}${nb('info', 'Only the latest submitted version of a request is kept: a resubmission replaces the earlier one. Drafts not submitted within ' + rule('draftMonths') + ' months are purged by a nightly job (period set in Funding Rules).')}</div>`); }
+function dPalReq() { const cols = [{h:'Ref', txt:p => (p.ref || '') + ' ' + (p.name || '') + ' ' + (company(p.companyId).nameEn || ''), v:p => `<a href="#" data-act="palReqOpen" data-id="${p.id}">${esc(p.ref || '–')}</a>`}, {h:'Type', v:p => esc(p.kind || '–')}, {h:'Vendor', v:p => esc(company(p.companyId).nameEn || '–')}, {h:'Item', v:p => esc(p.name || '–')}, {h:'Submitted', v:p => opsDate(p.submittedOn)}, {h:'Status', v:p => dot(p.status)}, {h:'Correspondence', v:p => `<a href="#/d/palcase/${p.id}">Open messages</a>`}];
+  return dShell('palreq', C('Run draft purge job', 'purgeRun', {}, {i:'ref'}) + C('Refresh', 'refresh', {}, {i:'ref'}), `<div class="u-body">${viewHead('PAL applications and change requests')}${grid('palreq', cols, S.palApps, {noSel:1, empty:'No PAL applications yet. A portal submission appears here after it is saved to Dataverse.'})}${subgrid('Draft purge log (unsubmitted drafts older than ' + rule('draftMonths') + ' months)', [{h:'Purged', v:x => fmtDT(x.on)}, {h:'Ref', v:x => esc(x.ref)}, {h:'Type', v:x => esc(x.what)}, {h:'Owner', v:x => esc(x.owner)}, {h:'Last edited', v:x => fmtD(x.last)}], S.purgeLog || [])}${nb('info', inCrmShell() ? 'Drafts are included in this list. Purge history and a connected purge handler are unavailable.' : 'Only the latest submitted version of a request is kept: a resubmission replaces the earlier one. Drafts not submitted within ' + rule('draftMonths') + ' months are purged by a nightly job (period set in Funding Rules).')}</div>`); }
 function dPalCase(id) {
   const r = (S.palApps || []).find(x => x.id === id);
   if (!r) return dShell('palreq', C('Back', 'goto', {h:'#/d/palreq'}, {i:'back'}), '<div class="u-body">Not found</div>');
@@ -2290,13 +2336,13 @@ function dPalCase(id) {
   const terminal = ['Listed', 'Approved', 'Rejected', 'Withdrawn'].includes(st);
   const step = {Draft:0, Submitted:0, Assigned:1, 'Under review':2, 'Under internal review':2, 'Pending information':2, 'ID Team assessment':3, 'Final review':3, 'VSC assessment':3, 'MC-CITF assessment':3, 'With committee':3, Listed:4, Approved:4, Rejected:4, Withdrawn:4}[st] ?? 0;
   let cmd = '';
-  if (!terminal) cmd += C('Raise query', 'palQDlg', {id}, {i:'chat', dis:!isOfficer()}) + C('Reject', 'palDecide', {id, r:'Rejected'}, {i:'x', dis:!isApprover()}) + C('Approve', 'palDecide', {id, r:'Approved'}, {i:'check', dis:!isApprover()});
+  if (!terminal) cmd += C('Raise query', 'palQDlg', {id}, {i:'chat', dis:!isOfficer()}) + C('Reject', 'palDecide', {id, r:'Rejected'}, {i:'x', dis:!palMaySetStatus('Rejected')}) + C('Approve', 'palDecide', {id, r:'Approved'}, {i:'check', dis:!palMaySetStatus('Listed')});
   cmd += SEP + C('Back', 'goto', {h:'#/d/palreq'}, {i:'back'});
   const steps = ['Submitted', 'Assigned', 'Under review', 'Assessment', 'Decision'];
-  return dShell('palreq', cmd, formHead(r.ref || '–', esc(r.kind || 'PAL application') + ' · ' + esc(company(r.companyId).nameEn || ''), [['Item', esc(r.name || '–')], ['Submitted', fmtDT(r.submittedOn)], ['Officer', officerSelect('palOfficer', id, r.officer || '')], ['Status', statusSelect('palStatus', id, st, PAL_STATUS)]],
-    bpfBar(steps, terminal ? steps.length : step, 'PAL application', daysSince(r.submittedOn))) + `<div class="u-body">${palReqView(r, true)}</div>`); }
+  return dShell('palreq', cmd, formHead(r.ref || '–', esc(r.kind || 'PAL application') + ' · ' + esc(company(r.companyId).nameEn || ''), [['Item', esc(r.name || '–')], ['Submitted', opsDate(r.submittedOn,true)], ['Officer', r._live ? palOfficerSelect(r) : officerSelect('palOfficer', id, r.officer || '')], ['Status', palStatusSelect(r)]],
+    bpfBar(steps, terminal ? steps.length : step, 'PAL application', tkTime(r.submittedOn) == null ? 'unknown duration' : daysSince(r.submittedOn))) + `<div class="u-body">${palReqView(r, true)}</div>`); }
 /* ---------- inspections ---------- */
-function dInspections() { const cols = [{h:'Case', txt:i => app(i.appId).ref, v:i => `<a href="#" data-act="inspOpen" data-id="${i.id}">${app(i.appId).ref}</a>`}, {h:'Applicant', v:i => esc(company(app(i.appId).companyId).nameEn)}, {h:'Method', v:i => esc(i.method)}, {h:'Visit date', v:i => fmtD(i.date)}, {h:'Officer', v:i => esc(i.officer)}, {h:'Result', v:i => (i.result ? dot(i.result) : '–') + (i.locked ? ' <small title="Locked in the audit trail">🔒</small>' : '')}, {h:'Status', v:i => dot(i.status)}];
+function dInspections() { if (inCrmShell()) return dInspectionsLive(); const cols = [{h:'Case', txt:i => app(i.appId).ref, v:i => `<a href="#" data-act="inspOpen" data-id="${i.id}">${app(i.appId).ref}</a>`}, {h:'Applicant', v:i => esc(company(app(i.appId).companyId).nameEn)}, {h:'Method', v:i => esc(i.method)}, {h:'Visit date', v:i => fmtD(i.date)}, {h:'Officer', v:i => esc(i.officer)}, {h:'Result', v:i => (i.result ? dot(i.result) : '–') + (i.locked ? ' <small title="Locked in the audit trail">🔒</small>' : '')}, {h:'Status', v:i => dot(i.status)}];
   return dShell('inspections', C('Run sampling', 'sample', {}, {i:'ref'}) + C('Refresh', 'refresh', {}, {i:'ref'}), `<div class="u-body">${viewHead('Inspections')}${grid('insp', cols, S.inspections, {noSel:1})}${nb('info', 'Sampling rates per scheme are set in CITF Setup › Inspection Sampling (e.g. 5% of approved ACT cases). Officers can add cases manually. Results and photos are kept in immutable storage.')}</div>`); }
 
 /* ---------- master tables ---------- */
@@ -2328,7 +2374,7 @@ function copAnswer(q) { const r = route(); const a = r.parts[0] === 'app' ? app(
 function renderD365(r) { const [pg, x, y] = r.parts;
   switch (pg) {
     case 'team': return dTeam(); case 'calc': return dCalc(x, y); case 'reports': return dReports(); case 'search': return dSearch(); case 'security': return dSecurity();
-    case 'companies': return dCompanies(); case 'company': return dCompany(x); case 'apps': return dApps(); case 'app': return dApp(x, y); case 'tickets': return dTickets(); case 'ticket': return dTicket(x); case 'batches': return dBatches();
+    case 'palcase': return dPalCorrespondence(x); case 'companies': return dCompanies(); case 'company': return dCompany(x); case 'apps': return dApps(); case 'app': return dApp(x, y); case 'tickets': return dTickets(); case 'ticket': return dTicket(x); case 'batches': return dBatches();
     case 'drs': return dDrs(); case 'dr': return dDr(x); case 'payments': return dPayments(); case 'pal': return dPal(); case 'palreq': return x ? dPalCase(x) : dPalReq(); case 'review': return dReview();
     case 'inspections': return dInspections(); case 'compliance': return dCompliance(x); case 'audit': return dAudit(); case 'master': return dMaster(x || 'schemes'); case 'emails': return dEmails(); default: return dDash(); } }
 
@@ -2883,7 +2929,14 @@ Object.assign(A, {
 const TK_CATS = ['Eligibility and funding rules', 'Documents and quotations', 'Disbursement and payment', 'Change of application', 'Portal or technical issue', 'Other'];
 const TK_SLA_DAYS = 2;
 function tks() { return (S.tickets = S.tickets || []); }
-function tkCase(t) { if (t.caseType === 'Disbursement') { const d = dr(t.caseId); return {ref:d ? d.ref : '–', app:d ? app(d.appId) : null, d}; } const a = app(t.caseId); return {ref:a ? a.ref : '–', app:a, d:null}; }
+function tkCase(t) { if (t.caseType === 'PAL') { const pal = (S.palApps || []).find(p => p.id === t.caseId); return {ref:pal ? pal.ref : '–', app:null, d:null, pal}; } if (t.caseType === 'Disbursement') { const d = dr(t.caseId); return {ref:d ? d.ref : '–', app:d ? app(d.appId) : null, d}; } const a = app(t.caseId); return {ref:a ? a.ref : '–', app:a, d:null}; }
+function tkStaffCaseLink(t) {
+  const k = tkCase(t);
+  const target = t.caseType === 'PAL' ? k.pal : t.caseType === 'Disbursement' ? k.d : ['Funding','Application'].includes(t.caseType) ? k.app : null;
+  if (!t.caseId || !target) return 'Linked case unavailable';
+  const route = t.caseType === 'PAL' ? 'palcase' : t.caseType === 'Disbursement' ? 'dr' : 'app';
+  return `<a href="#/d/${route}/${esc(t.caseId)}">${esc(k.ref || '–')}</a>`;
+}
 function tkLast(t) { return (t.msgs || []).filter(m => !m.internal).slice(-1)[0] || {}; }
 function tkTime(on) {
   const value = typeof on === 'string' ? on.trim() : '';
@@ -2943,19 +2996,19 @@ function tkBlock(a, drId) { const list = tks().filter(t => drId ? t.caseType ===
   return `<div class="card"><div class="row between"><h2>Messages about this ${drId ? 'request' : 'application'}</h2><button class="btn sm" data-act="tkNew" data-cs="${drId ? 'dr:' + drId : 'app:' + a.id}">+ Ask CIC</button></div>${tkRows(list, '#/p/messages/')}</div>`; }
 
 /* ---------- D365 ---------- */
-function dTickets() { const tab = UI.tkTab || 'enq';
+function dTickets() { if (typeof inCrmShell === "function" && inCrmShell()) return dTicketsLive(); const tab = UI.tkTab || 'enq';
   const tabs = [['enq', 'Enquiry tickets (' + tks().filter(t => t.status === 'Awaiting CIC').length + ' awaiting CIC)'], ['fq', 'Formal queries on applications']].map(t => `<a href="#" data-act="tkTab" data-t="${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</a>`).join('');
   let body;
-  if (tab === 'enq') body = grid('tkt', [{h:'Ticket', txt:t => t.ref + t.subject, v:t => `<a href="#/d/ticket/${t.id}">${t.ref}</a>`}, {h:'Linked case', v:t => { const k = tkCase(t); return `<a href="#/d/${t.caseType === 'Disbursement' ? 'dr/' + t.caseId : 'app/' + t.caseId}">${k.ref}</a><br><small style="color:var(--u-muted)">${t.caseType}</small>`; }}, {h:'Company', v:t => esc(company(t.companyId).nameEn)}, {h:'Subject', wrap:1, v:t => esc(t.subject) + '<br><small style="color:var(--u-muted)">' + esc(t.cat) + '</small>'}, {h:'Owner', v:t => esc(t.owner || '–')}, {h:'Waiting', v:t => t.status === 'Awaiting CIC' && tkAge(t) !== null ? `<span style="color:${tkAge(t) >= TK_SLA_DAYS ? '#C50F1F' : 'inherit'};font-weight:${tkAge(t) >= TK_SLA_DAYS ? 600 : 400}">${tkAge(t)} d</span>` : '–'}, {h:'Status', v:t => dot(t.status)}],
+  if (tab === 'enq') body = grid('tkt', [{h:'Ticket', txt:t => t.ref + t.subject, v:t => `<a href="#/d/ticket/${t.id}">${t.ref}</a>`}, {h:'Linked case', v:t => tkStaffCaseLink(t) + `<br><small style="color:var(--u-muted)">${esc(t.caseType)}</small>`}, {h:'Company', v:t => esc(company(t.companyId).nameEn)}, {h:'Subject', wrap:1, v:t => esc(t.subject) + '<br><small style="color:var(--u-muted)">' + esc(t.cat) + '</small>'}, {h:'Owner', v:t => esc(t.owner || '–')}, {h:'Waiting', v:t => t.status === 'Awaiting CIC' && tkAge(t) !== null ? `<span style="color:${tkAge(t) >= TK_SLA_DAYS ? '#C50F1F' : 'inherit'};font-weight:${tkAge(t) >= TK_SLA_DAYS ? 600 : 400}">${tkAge(t)} d</span>` : '–'}, {h:'Status', v:t => dot(t.status)}],
       tks().slice().sort((x, y) => (x.status === 'Awaiting CIC' ? 0 : 1) - (y.status === 'Awaiting CIC' ? 0 : 1) || tkOldest(x, y)), {noSel:1, empty:'No tickets.'})
     + nb('info', `Applicants open tickets from the portal; officers can also start one from a case. Every message is logged against the Application ID or Disbursement ID. Target: reply within ${TK_SLA_DAYS} working days (red when overdue).`);
   else { const rows = S.apps.flatMap(a => a.queries.map(q => Object.assign({}, q, {a})));
     body = grid('tk', [{h:'Application', txt:q => q.a.ref, v:q => `<a href="#/d/app/${q.a.id}/qa">${q.a.ref}</a>`}, {h:'Applicant', v:q => esc(company(q.a.companyId).nameEn)}, {h:'Field', v:q => esc(q.field)}, {h:'Asked', v:q => fmtD(q.on)}, {h:'Reply due', v:q => fmtD(q.due)}, {h:'Read', v:q => q.read ? '✓' : '–'}, {h:'Status', v:q => dot(q.ans ? 'Completed' : 'Pending information')}], rows, {noSel:1, empty:'No formal queries.'})
       + nb('info', 'Formal queries are raised by the officer during vetting and stop the clock (status Pending information). Reminders go automatically.'); }
   return dShell('tickets', C('Refresh', 'refresh', {}, {i:'ref'}), `<div class="u-body">${viewHead('Q&A Tickets')}<nav class="u-tabs" style="margin-bottom:12px">${tabs}</nav>${body}</div>`); }
-function dTicket(id) { const t = tks().find(x => x.id === id); if (!t) return dShell('tickets', '', '<div class="u-body">Not found</div>'); const k = tkCase(t), c = company(t.companyId);
+function dTicket(id) { const t = tks().find(x => x.id === id); if (!t) return dShell('tickets', '', '<div class="u-body">Not found</div>'); if (t.caseType === 'PAL') return dPalTicket(t); if (t._live) return dTicketLive(t); const k = tkCase(t), c = company(t.companyId);
   const cmd = (t.status !== 'Closed' ? C('Assign to me', 'tkMine', {id}, {i:'assign'}) + C('Close ticket', 'tkCloseD', {id}, {i:'check'}) : C('Reopen', 'tkReopenD', {id}, {i:'ref'})) + SEP + C('Back', 'goto', {h:'#/d/tickets'}, {i:'back'});
-  return dShell('tickets', cmd, formHead(t.ref + ' · ' + esc(t.subject), 'Q&A ticket · ' + esc(t.cat), [['Linked case', `<a href="#/d/${t.caseType === 'Disbursement' ? 'dr/' + t.caseId : 'app/' + t.caseId}">${k.ref}</a>`], ['Company', esc(c.nameEn)], ['Owner', esc(t.owner || '–')], ['Status', dot(t.status)]]) +
+  return dShell('tickets', cmd, formHead(t.ref + ' · ' + esc(t.subject), 'Q&A ticket · ' + esc(t.cat), [['Linked case', tkStaffCaseLink(t)], ['Company', esc(c.nameEn)], ['Owner', esc(t.owner || '–')], ['Status', dot(t.status)]]) +
   `<div class="u-body"><div class="u-cols" style="grid-template-columns:2fr 1fr">${sec('Conversation (logged against ' + k.ref + ')', `<div class="thread">${(t.msgs || []).map(m => `<div class="tm ${m.from === 'cic' ? 'me' : 'cic'} ${m.internal ? 'int' : ''}"><div class="tmh"><b>${m.from === 'cic' ? esc(m.by) + ' (CIC)' : esc(m.by) + ' · ' + esc(c.nameEn)}</b><small>${tkDate(m.on)}${m.internal ? ' · internal note' : m.from === 'cic' && m.read ? ' · read ' + tkDate(m.read) : ''}</small></div><div>${esc(m.text)}</div>${m.file ? `<small>📄 ${esc(m.file)}</small>` : ''}</div>`).join('')}</div>
     ${t.status !== 'Closed' ? `<div data-form style="display:flex;flex-direction:column;gap:6px;margin-top:10px"><textarea id="tkTxt" name="text" rows="4" style="width:100%;font:inherit;font-size:13px;padding:8px;border:1px solid #D1D1D1;border-radius:4px" placeholder="Write a reply to the applicant">${esc(UI.tkDraft && UI.tkDraft.id === id ? UI.tkDraft.text : '')}</textarea>
       <label class="chk"><input type="checkbox" name="internal"> Internal note (not visible to the applicant)</label><div class="row"><button class="u-btn pri" data-act="tkReplyD" data-id="${id}">Send</button><button class="u-btn" data-act="tkDraft" data-id="${id}">${ico('spark')} Copilot: draft a reply</button></div></div>` : ''}`)}
@@ -3286,7 +3339,7 @@ const PAL_TECH = {'PA-ACT-0412':'AI video analytics', 'PA-ACT-0398':'Constructio
 const PAL_SAFETY = {'PA-ACT-0412':'4S – Smart Site Safety System', 'PA-ACT-0441':'4S – Smart Site Safety System', 'PA-ACT-0398':'General', 'PA-ACT-0377':'General', 'PA-ACT-0302':'General'};
 const DL_STAGES = ['Received', 'Case handler assessment', 'Reviewer review', 'Committee', 'Decision'];
 const CR_FIELDS = [['spec', 'Technical specification / functions'], ['price', 'Unit price (HK$)'], ['channel', 'Distribution channel (authorised suppliers)']];
-function palInit() { S.pal.forEach(p => { p.tech = p.tech || PAL_TECH[p.code] || 'Other'; p.safety = (p.safety && p.safety !== 'General') ? p.safety : (PAL_SAFETY[p.code] || (p.scheme === 'ACT' ? 'General' : 'Not applicable'));
+function palInit() { S.pal.forEach(p => { if (p._live) return; p.tech = p.tech || PAL_TECH[p.code] || 'Other'; p.safety = (p.safety && p.safety !== 'General') ? p.safety : (PAL_SAFETY[p.code] || (p.scheme === 'ACT' ? 'General' : 'Not applicable'));
   p.list = p.list || (p.scheme === 'ACT' ? 'ACT products' : /course|training/i.test(p.name || '') ? 'BIM training courses' : (p.scheme ? 'BIM software' : 'Other'));
   p.functions = palFn(p);
   p.spec = p.spec || ({'PA-ACT-0412':'4K camera, edge AI for PPE and exclusion zones, IP67, 4G.', 'PA-ACT-0398':'Robotic total station, ±2 mm layout accuracy, BIM model import.'}[p.code] || 'As listed in the approved data sheet.');
@@ -3330,16 +3383,16 @@ async function saveFile(name, data) { let dl = null; try { dl = window.claude &&
 /* ---------- D365: PAL items dashboard ---------- */
 function dPal() { palInit(); const F = UI.pf = UI.pf || {list:'', tech:'', origin:'', safety:'', status: inCrmShell() ? '' : 'Listed', seg:'tech'};
   const all = S.pal, rows = all.filter(p => (!F.list || p.list === F.list) && (!F.tech || p.tech === F.tech) && (!F.origin || p.origin === F.origin) && (!F.safety || p.safety === F.safety) && (!F.status || p.status === F.status));
-  const uniq = k => [...new Set(all.map(p => p[k]))].sort(), opt = (k, l) => `<label class="u-qf"><span>${l}</span><select data-act="pfF" data-k="${k}"><option value="">All</option>${uniq(k).map(v => `<option ${F[k] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`;
-  const segs = {}; rows.forEach(p => { const k = p[F.seg]; segs[k] = segs[k] || {n:0, apps:0}; segs[k].n++; segs[k].apps += p.apps; }); const mx = Math.max(1, ...Object.values(segs).map(s => s.apps));
+  const uniq = k => [...new Set(all.map(p => p[k]).filter(Boolean))].sort(), opt = (k, l) => `<label class="u-qf"><span>${l}</span><select data-act="pfF" data-k="${k}"><option value="">All</option>${uniq(k).map(v => `<option ${F[k] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`;
+  const segs = {}; rows.forEach(p => { const k = p[F.seg] || 'Unavailable'; segs[k] = segs[k] || {n:0, apps:0, unknown:false}; segs[k].n++; segs[k].unknown = segs[k].unknown || p.apps == null; segs[k].apps += p.apps || 0; }); const mx = Math.max(1, ...Object.values(segs).map(s => s.apps));
   const lastWeb = S.webLog[0];
-  const cols = [{h:'PA code', txt:p => p.code + p.name, v:p => esc(p.code)}, {h:'Item', wrap:1, v:p => esc(p.name) + '<br><small style="color:var(--u-muted)">' + esc(p.list) + '</small>'}, {h:'Functions', wrap:1, txt:p => palFn(p), v:p => '<small>' + esc(palFn(p)) + '</small>'}, {h:'Core technology', v:p => esc(p.tech)}, {h:'Origin', v:p => esc(p.origin)}, {h:'Safety classification', v:p => esc(p.safety)}, {h:'Price / fee', v:p => money(p.price)}, {h:'Funding apps', v:p => p.apps}, {h:'Status', v:p => dot(p.status)}, {h:'CITF website', v:p => { const w = p.web || {}; return `<small>${w.state === 'Published' ? '✓ Published' : '– Removed'} ${fmtD(w.on)}</small>`; }}];
+  const cols = [{h:'PA code', txt:p => [p.code,p.name,p.origin,p.status,...(p.vendors || [])].join(' '), v:p => esc(p.code)}, {h:'Item', wrap:1, v:p => esc(p.name) + '<br><small style="color:var(--u-muted)">' + esc(p.list) + '</small>'}, {h:'Core technology', v:p => esc(p.tech)}, {h:'Origin', v:p => esc(p.origin)}, {h:'Safety classification', v:p => esc(p.safety)}, {h:'Price / fee', v:p => p.price == null ? '–' : money(p.price)}, {h:'Funding apps', v:p => p.apps == null ? '–' : p.apps}, {h:'Status', v:p => dot(p.status)}, {h:'CITF website', v:p => { const w = p.web || {}; if (p._live && !w.state) return '–'; return `<small>${w.state === 'Published' ? '✓ Published' : '– Removed'} ${fmtD(w.on)}</small>`; }}];
   return dShell('pal', C('Sync to CITF website', 'webSync', {}, {i:'globe'}) + C('Export full list (Excel)', 'palExport', {}, {i:'excel'}) + C('Preview public list', 'webPreview', {}, {i:'globe'}) + C('Refresh', 'refresh', {}, {i:'ref'}),
     `<div class="u-body">${viewHead('Pre-approved List')}
-    <div class="u-kpis" style="margin-bottom:12px"><div class="u-kpi"><small>Listed items</small><b>${all.filter(p => p.status === 'Listed').length}</b></div><div class="u-kpi"><small>Delisted</small><b>${all.filter(p => p.status === 'Delisted').length}</b></div><div class="u-kpi"><small>Funding applications (shown)</small><b>${sum(rows, p => p.apps)}</b></div><div class="u-kpi"><small>Pending requests</small><b>${S.palApps.filter(r => !['Draft', 'Approved', 'Rejected', 'Withdrawn'].includes(r.status)).length}</b></div><div class="u-kpi"><small>Website last synced</small><b style="font-size:15px">${lastWeb ? fmtDT(lastWeb.on) : '–'}</b></div></div>
+    <div class="u-kpis" style="margin-bottom:12px"><div class="u-kpi"><small>Listed items</small><b>${all.filter(p => p.status === 'Listed').length}</b></div><div class="u-kpi"><small>Delisted</small><b>${all.filter(p => p.status === 'Delisted').length}</b></div><div class="u-kpi"><small>Funding applications (shown)</small><b>${rows.some(p => p.apps == null) ? '–' : sum(rows, p => p.apps)}</b></div><div class="u-kpi"><small>Pending requests</small><b>${UI.dvReads && UI.dvReads.palApps && UI.dvReads.palApps.state !== 'ready' ? '–' : S.palApps.filter(r => !['Draft', 'Approved', 'Listed', 'Rejected', 'Withdrawn'].includes(r.status)).length}</b></div><div class="u-kpi"><small>Website last synced</small><b style="font-size:15px">${lastWeb ? fmtDT(lastWeb.on) : '–'}</b></div></div>
     <div class="u-qbar">${opt('list', 'List')}${opt('tech', 'Core technology')}${opt('origin', 'Origin')}${opt('safety', 'Safety classification')}${opt('status', 'Status')}<label class="u-qf"><span>Chart by</span><select data-act="pfF" data-k="seg">${[['tech', 'Core technology'], ['list', 'List'], ['origin', 'Origin'], ['safety', 'Safety classification']].map(([v, l]) => `<option value="${v}" ${F.seg === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
-    ${sec('Funding applications by ' + {tech:'core technology', list:'list', origin:'origin', safety:'safety classification'}[F.seg], `<div class="pbars">${Object.entries(segs).sort((a, b) => b[1].apps - a[1].apps).map(([k, s]) => `<div class="pbar"><span class="pl">${esc(k)}</span><span class="pt"><i style="width:${Math.round(s.apps / mx * 100)}%"></i></span><span class="pv">${s.apps} apps · ${s.n} item${s.n > 1 ? 's' : ''}</span></div>`).join('') || '–'}</div>`)}
-    ${grid('pal', cols, rows, {noSel:1})}${nb('info', 'Approved new listings, changes and delistings sync to the public CITF website (AEM) automatically. The export follows CIC’s Excel format: one sheet per list.')}</div>`); }
+    ${sec('Funding applications by ' + {tech:'core technology', list:'list', origin:'origin', safety:'safety classification'}[F.seg], `<div class="pbars">${Object.entries(segs).sort((a, b) => b[1].apps - a[1].apps).map(([k, s]) => `<div class="pbar"><span class="pl">${esc(k)}</span><span class="pt"><i style="width:${Math.round(s.apps / mx * 100)}%"></i></span><span class="pv">${s.unknown ? '–' : s.apps} apps · ${s.n} item${s.n > 1 ? 's' : ''}</span></div>`).join('') || '–'}</div>`)}
+    ${grid('pal', cols, rows, {noSel:1})}${nb('info', inCrmShell() ? 'Classification, functions and website publication are unavailable. Funding counts use explicit product lookups within accessible records.' : 'Approved new listings, changes and delistings sync to the public CITF website (AEM) automatically. The export follows CIC’s Excel format: one sheet per list.')}</div>`); }
 
 /* ---------- D365: request record (change, delisting, new listing) ---------- */
 function palReqView(r, page) { const it = S.pal.find(x => x.id === r.palId), can = !['Approved', 'Rejected', 'Withdrawn', 'Listed'].includes(r.status);
@@ -3352,19 +3405,20 @@ function palReqView(r, page) { const it = S.pal.find(x => x.id === r.palId), can
     ${can ? `<div data-form class="col" style="gap:6px"><label style="font-size:13px;font-weight:600" for="dlNote">${['Acknowledged', 'Under assessment'].includes(r.status) ? 'Assessment by case handler' : r.status === 'Under review' ? 'Reviewer comments' : 'Committee decision note'}</label><textarea id="dlNote" name="note" rows="2" style="width:100%;font:inherit;padding:6px;border:1px solid #D1D1D1;border-radius:4px"></textarea>
       ${['Acknowledged', 'Under assessment'].includes(r.status) ? `<label style="font-size:13px">Submit to committee? <select name="cm"><option>No</option><option>Yes</option></select></label>` : ''}</div>` : ''}`; }
   if (r.kind === 'New listing') main = palReqBody(r);
+  if (r._live) main = palLiveRequestBody(r);
   const acts = !can ? '' : r.kind === 'Delisting request' ? (['Acknowledged', 'Under assessment'].includes(r.status) ? (isOfficer() ? `<button class="btn pri" data-act="dlStep" data-id="${r.id}" data-s="assess">Complete assessment</button>` : '<span class="hint">Case handler (CITF Officer) assesses first.</span>')
       : r.status === 'Under review' ? (isApprover() ? `<button class="btn danger" data-act="dlStep" data-id="${r.id}" data-s="reject">Reject</button><button class="btn pri" data-act="dlStep" data-id="${r.id}" data-s="review">${r.committee === 'Yes' ? 'Endorse and submit to committee' : 'Approve delisting'}</button>` : '<span class="hint">Sign in as Reviewer / Approver.</span>')
       : r.status === 'With committee' ? (isApprover() ? `<button class="btn danger" data-act="dlStep" data-id="${r.id}" data-s="reject">Committee rejected</button><button class="btn pri" data-act="dlStep" data-id="${r.id}" data-s="committee">Record committee approval</button>` : '<span class="hint">Sign in as Reviewer / Approver to record the committee decision.</span>') : '')
-    : (isApprover() ? `<button class="btn danger" data-act="palDecide" data-id="${r.id}" data-r="Rejected">Reject</button><button class="btn pri" data-act="palDecide" data-id="${r.id}" data-r="Approved">Approve</button>` : '<span class="hint">Sign in as Reviewer / Approver to decide.</span>');
+    : (palMaySetStatus('Listed') ? `<button class="btn danger" data-act="palDecide" data-id="${r.id}" data-r="Rejected">Reject</button><button class="btn pri" data-act="palDecide" data-id="${r.id}" data-r="Approved">Approve</button>` : '<span class="hint">Sign in as Reviewer / Approver to decide.</span>');
   r.queries = r.queries || [];
   const qa = `<h3>Clarification Q&amp;A (PAL-08)</h3>${(r.queries.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>Topic</th><th>Query</th><th>Due</th><th>Vendor reply</th></tr></thead><tbody>${r.queries.map((q,i)=>`<tr><td>${i+1}</td><td>${esc(q.field)}</td><td>${esc(q.q)}</td><td>${fmtD(q.due)}</td><td>${q.ans ? esc(q.ans) + (q.file ? ' 📄' : '') + ' <small>(' + fmtDT(q.ansOn) + ')</small>' : '<span class="pill warn">Awaiting vendor</span>'}</td></tr>`).join('')}</tbody></table></div>` : '<span class="hint">No queries yet. Officers can raise a case-linked clarification before deciding.</span>')}
-    ${can && isOfficer() ? `<div class="row" style="margin-top:8px"><button class="btn" data-act="palQDlg" data-id="${r.id}">Raise query</button></div>` : ''}`;
+    ${can && isOfficer() ? `<div class="row" style="margin-top:8px"><button class="btn" data-act="palQDlg" data-id="${r.id}" ${r._live ? 'disabled title="A connected correspondence handler is unavailable."' : ''}>Raise query</button></div>` : ''}`;
   const decideNote = (r.kind === 'New listing' || r.kind === 'Change request') ? nb('info', 'Product listing approval is separate from funding approval — an approved catalogue item does not automatically qualify applicants for funding (FUND-09).') : '';
   const head = page ? '' : `<h2>${r.ref} · ${esc(r.kind)} ${pill(r.status)}</h2><div class="kv" style="font-size:13px"><span>Vendor</span><span>${esc(company(r.companyId).nameEn)}</span><span>Item</span><span>${esc(r.name)}</span><span>Submitted</span><span>${fmtDT(r.submittedOn)}${r.version > 1 ? ' · version ' + r.version + ' (replaces the earlier submission)' : ''}</span></div>`;
   const closeBtn = page ? '' : '<button class="btn" data-act="close">Close</button>';
-  return `${head}${main}${qa}
+  return `${head}${main}${r._live ? nb('info','Use Correspondence to view linked conversations. New queries require a connected correspondence handler.') : qa}
     ${(r.corr || []).length ? `<h3>Correspondence generated</h3><div style="font-size:13px">${r.corr.map(c => `📄 ${esc(c.type)} <b>${esc(c.no)}</b> · ${fmtDT(c.on)}`).join('<br>')}</div>` : ''}${decideNote}
-    <div class="acts">${closeBtn}${can && isOfficer() ? `<button class="btn" data-act="palQDlg" data-id="${r.id}">Raise query</button>` : ''}${acts}</div>`; }
+    <div class="acts">${closeBtn}<button class="btn" data-act="palCorrespondenceOpen" data-id="${r.id}">Correspondence</button>${page ? '' : `<a class="btn" href="#/d/palreq/${r.id}" data-act="palRecordOpen" data-id="${r.id}">Open record</a>`}${can && isOfficer() ? `<button class="btn" data-act="palQDlg" data-id="${r.id}" ${r._live ? 'disabled title="A connected correspondence handler is unavailable."' : ''}>Raise query</button>` : ''}${acts}</div>`; }
 
 /* ---------- portal: vendor requests ---------- */
 function palChangeForm(p, k) { const R = UI.crDraft || {};
@@ -3404,7 +3458,7 @@ Object.assign(A, {
     r.status = 'Withdrawn'; r.withdrawnOn = now().toISOString(); r.withdrawnBy = me().name; r.wReason = d.wr + (d.wd ? ' – ' + d.wd : ''); const no = corr(r, 'Withdrawal acknowledgement', 'WD');
     const c = company(r.companyId); email('palWd', c.contact.email, {Name:c.contact.name, Ref:r.ref, No:no}); save(); closeModal(); render(); modal(`<h2>Withdrawal acknowledged</h2>${ackLetter(r)}<div class="acts"><button class="btn" data-act="close">Close</button><button class="btn" data-act="letterDoc">Download letter</button></div>`, true); },
   palAck(el) { const r = S.palApps.find(x => x.id === el.dataset.id); modal(`<h2>Withdrawal acknowledgement</h2>${ackLetter(r)}<div class="acts"><button class="btn" data-act="close">Close</button><button class="btn" data-act="letterDoc">Download letter</button></div>`, true); },
-  palReqOpen(el) { go('#/d/palreq/' + el.dataset.id); },
+  palReqOpen(el) { const r = S.palApps.find(x => x.id === el.dataset.id); if (r) modal(palReqView(r), true); },
   dlStep(el) { const r = S.palApps.find(x => x.id === el.dataset.id), s = el.dataset.s, d = formData(el), note = (document.getElementById('dlNote') || {}).value || '', it = S.pal.find(x => x.id === r.palId), c = company(r.companyId);
     r.notes = r.notes || [];
     if (s === 'assess') { r.committee = d.cm || 'No'; r.notes.push({stage:'Case handler assessment', text:(note || 'Checked: no open funding applications depend on the item.') + ' Committee: ' + r.committee, by:meD(), on:now().toISOString()}); r.status = 'Under review'; r.dl = 2; }
@@ -3496,8 +3550,8 @@ function dTeam() { opsInit(); const sel = UI.rd || {};
 function dReports() { opsInit(); const p = UI.repRole || (/Disbursement|Finance/.test(persona()) ? 'Disbursement Officer' : /Review Officer/.test(persona()) ? 'Case Officer' : 'Manager');
   const tiles = {Manager:[['Pipeline value (open)', money(sum(S.apps.filter(a => !preSubmit(a) && !['Approved', 'Rejected', 'Withdrawn'].includes(a.status)), grantOf))], ['Approved grants', money(sum(S.apps.filter(a => a.status === 'Approved'), grantOf))], ['Cases near pledge (≤ 7 d)', S.apps.filter(a => !['Approved', 'Rejected', 'Withdrawn', 'Draft', 'Pending endorsement'].includes(a.status) && daysTo(pledgeDate(a)) <= 7).length], ['PAL items listed', S.pal.filter(x => x.status === 'Listed').length]],
     'Case Officer':[['My open cases', openLoad(meD())], ['My queries awaiting reply', S.apps.filter(a => a.officer === meD()).flatMap(a => a.queries).filter(q => !q.ans).length], ['My cases near pledge', S.apps.filter(a => a.officer === meD() && !['Approved', 'Rejected', 'Withdrawn'].includes(a.status) && daysTo(pledgeDate(a)) <= 7).length], ['My SLA met (90 days)', '96%']],
-    'Disbursement Officer':[['DRs in progress', S.drs.filter(d => d.status !== 'Paid').length], ['Awaiting finance sign-off', S.drs.filter(d => d.status === 'DR approved – pending transfer').length], ['Paid this month', money(sum(S.drs.filter(d => d.status === 'Paid'), d => sum(d.lines, l => l.claim)))], ['Avg. days to pay', '9.5']]}[p];
-  return dShell('reports', C('New scheduled report', 'repSchedDlg', {}, {i:'cal'}) + C('Refresh', 'refresh', {}, {i:'ref'}), `<div class="u-body">${viewHead('Reports and analytics')}
+    'Disbursement Officer':[['DRs in progress', S.drs.filter(d => d.status !== 'Paid').length], ['Awaiting finance sign-off', S.drs.filter(d => d.status === 'DR approved – pending transfer').length], ['Paid this month', opsAmount(opsPaidTotal(S.drs,true))], ['Avg. days to pay', '9.5']]}[p];
+  return dShell('reports', C('New scheduled report', 'repSchedDlg', {}, {i:'cal'}) + C('Refresh', 'refresh', {}, {i:'ref'}), `<div class="u-body">${viewHead('Reports and analytics')}${inCrmShell() ? opsAggregateNotice() : ''}
     <nav class="u-tabs" style="margin-bottom:10px">${['Case Officer', 'Manager', 'Disbursement Officer'].map(r => `<a href="#" data-act="repRole" data-r="${r}" class="${p === r ? 'on' : ''}">${r === 'Manager' ? 'Manager (strategic pipeline)' : r === 'Case Officer' ? 'Officer (SLA compliance)' : 'Finance (payments)'}</a>`).join('')}</nav>
     <div class="u-nb info">${ico('flag')}<span><b>As of ${fmtDT(now())}</b> · case assignment snapshot taken ${fmtDT(addDays(now(), 0))}. Every report and export carries its “as of” time.</span></div>
     <div class="u-kpis" style="margin:10px 0">${tiles.map(t => `<div class="u-kpi"><small>${esc(t[0])}</small><b>${t[1]}</b></div>`).join('')}</div>
@@ -3506,14 +3560,14 @@ function dReports() { opsInit(); const p = UI.repRole || (/Disbursement|Finance/
 function repData(name) { const asof = fmtDT(now());
   if (name === 'Officer workload') return {asof, h:['Officer', 'Status', 'Open cases', 'Capacity', 'Utilisation %'], rows:S.team.map(t => [t.name, t.avail, openLoad(t.name), t.cap, Math.round(openLoad(t.name) / t.cap * 100)])};
   if (name === 'SLA bottlenecks' || name === 'My SLA compliance') { const r = S.apps.filter(a => !preSubmit(a) && !['Approved', 'Rejected', 'Withdrawn'].includes(a.status) && (name === 'SLA bottlenecks' || a.officer === meD())); return {asof, h:['Case', 'Officer', 'Stage', 'Days since submission', 'Days to pledge', 'Open queries'], rows:r.map(a => [a.ref, a.officer || '–', a.status, Math.floor((now() - new Date(a.submittedOn)) / 864e5), daysTo(pledgeDate(a)), a.queries.filter(q => !q.ans).length])}; }
-  if (name === 'Disbursement status') return {asof, h:['DR', 'Application', 'Milestone', 'Stage', 'Amount (HK$)'], rows:S.drs.map(d => [d.ref, app(d.appId).ref, d.type, d.status, sum(d.lines, l => l.claim)])};
+  if (name === 'Disbursement status') return {asof, h:['DR', 'Application', 'Milestone', 'Stage', 'Amount (HK$)'], rows:S.drs.map(d => [d.ref, (app(d.appId) || {}).ref || '–', d.type, d.status, opsClaimValue(d) == null ? 'Unknown' : opsClaimValue(d)])};
   if (name === 'Pre-approved List statistics') return {asof, h:['List', 'Items listed', 'Funding applications', 'Average price (HK$)'], rows:['ACT products', 'BIM software', 'BIM training courses'].map(l => { const x = S.pal.filter(p => (p.list || '') === l && p.status === 'Listed'); return [l, x.length, sum(x, p => p.apps), x.length ? Math.round(sum(x, p => p.price) / x.length) : 0]; })};
-  return {asof, h:['Scheme', 'Approved cases', 'Approved grant (HK$)', 'Disbursed (HK$)', 'In review (HK$)'], rows:SCHEMES.map(s => { const ap = S.apps.filter(a => a.schemes.includes(s.code)); const appr = ap.filter(a => a.status === 'Approved'); return [s.code, appr.length, sum(appr, grantOf), sum(S.drs.filter(d => d.status === 'Paid' && appr.some(a => a.id === d.appId)), d => sum(d.lines, l => l.claim)), sum(ap.filter(a => !preSubmit(a) && !['Approved', 'Rejected', 'Withdrawn'].includes(a.status)), grantOf)]; })}; }
+  return {asof, h:['Scheme', 'Approved cases', 'Approved grant (HK$)', 'Disbursed (HK$)', 'In review (HK$)'], rows:SCHEMES.map(s => { const ap = S.apps.filter(a => opsFundingCodes(a).includes(s.code)); const appr = ap.filter(a => a.status === 'Approved'); const paid = opsPaidTotal(S.drs,false,s.code); return [s.code, appr.length, sum(appr, grantOf), paid == null ? 'Unknown' : paid, sum(ap.filter(a => !preSubmit(a) && !['Approved', 'Rejected', 'Withdrawn'].includes(a.status)), grantOf)]; })}; }
 
 function dSearch() { opsInit(); const q = (UI.gq || '').toLowerCase(), T = UI.gt || 'All';
   const recs = [].concat(Object.values(S.companies).map(c => ({t:'Applicant', ref:c.companyId || c.br, title:c.nameEn, sub:c.type + ' · ' + c.status, link:'#/d/company/' + c.id, tags:['BR ' + c.br]})),
     S.apps.filter(a => !preSubmit(a)).map(a => ({t:'Funding application', ref:a.ref, title:company(a.companyId).nameEn, sub:a.schemes.join(', ') + ' · ' + a.status + ' · ' + money(grantOf(a)), link:'#/d/app/' + a.id, tags:[a.project || '']})),
-    S.drs.map(d => ({t:'Disbursement', ref:d.ref, title:app(d.appId).ref + ' · ' + d.type, sub:d.status + ' · ' + money(sum(d.lines, l => l.claim)), link:'#/d/dr/' + d.id, tags:[]})),
+    S.drs.map(d => ({t:'Disbursement', ref:d.ref, title:((app(d.appId) || {}).ref || '–') + ' · ' + d.type, sub:d.status + ' · ' + opsClaim(d), link:'#/d/dr/' + d.id, tags:[]})),
     S.inspections.map(i => ({t:'Inspection', ref:app(i.appId).ref, title:i.method + ' · ' + fmtD(i.date), sub:i.status + (i.result ? ' · ' + i.result : ''), link:'#/d/inspections', tags:[]})),
     S.pal.map(p => ({t:'Pre-approved item', ref:p.code, title:p.name, sub:p.status + ' · ' + money(p.price), link:'#/d/pal', tags:[p.tech || '', p.origin]})),
     S.apps.filter(a => !preSubmit(a)).flatMap(a => a.docs.map((d, i) => ({t:'Document', ref:a.ref + '-' + d.type.split(' ')[0] + (i + 1) + '.pdf', title:d.type + (d.ver > 1 ? ' (v' + d.ver + ')' : ''), sub:'Indexed: ' + d.type + ' · ' + a.ref + ' · ' + company(a.companyId).nameEn, link:'#/d/app/' + a.id + '/docs', tags:[d.type, a.ref]}))));
@@ -4351,7 +4405,7 @@ function initPaneMode() {
   if (inWr) UI.paneMode = true;
   if (UI.paneMode) {
     try { document.documentElement.classList.add('citf-pane'); document.body.classList.add('citf-pane'); } catch (e) {}
-    var route = dataParamToRoute(d) || '#/d/dash';
+    var route = /^#\/d\//.test(location.hash) ? location.hash : (dataParamToRoute(d) || '#/d/dash');
     CUR = route;
     applyHash(route);
   }
@@ -4399,10 +4453,10 @@ function persistPalStatus(r, opts) {
   const body = {};
   if (code != null) body.cicapos_status = code;
   if (opts.assign) {
-    const u = (UI.dvUsers || []).find(x => x.name === r.officer);
+    const u = palOfficerDirectory().find(x => x.id === palUserId(r.officerId));
     if (u) body['cicapos_casehandlerid@odata.bind'] = '/systemusers(' + u.id + ')';
-    else if (!r.officer) body.cicapos_casehandlerid = null;
-    else toast('“' + r.officer + '” is not a Dataverse user, so the case handler was not saved.', true);
+    else if (!r.officerId) body.cicapos_casehandlerid = null;
+    else { toast('The selected case handler is unavailable in the connected directory.', true); return Promise.resolve(); }
   }
   if (!Object.keys(body).length) return Promise.resolve();
   return dvWrite('PATCH', 'cicapos_palapplications', id, body).catch(function (e) { toast('Could not save PAL status: ' + (e && e.message || e), true); });
@@ -4464,6 +4518,8 @@ const DV_ENTITY_SET = {
   cicapos_fundingapplication: 'cicapos_fundingapplications',
   cicapos_companyregistration: 'cicapos_companyregistrations',
   cicapos_disbursementrequest: 'cicapos_disbursementrequests',
+  cicapos_disbursementline: 'cicapos_disbursementlines',
+  cicapos_inspectionsamplingrate: 'cicapos_inspectionsamplingrates',
   cicapos_fundingitem: 'cicapos_fundingitems',
   cicapos_fundingscheme: 'cicapos_fundingschemes',
   cicapos_preapprovedproduct: 'cicapos_preapprovedproducts',
@@ -4478,7 +4534,7 @@ const DV_KEY_ENTITY = {
   apps: 'cicapos_fundingapplication', cos: 'cicapos_companyregistration', drs: 'cicapos_disbursementrequest',
   items: 'cicapos_fundingitem', schemes: 'cicapos_fundingscheme', pal: 'cicapos_preapprovedproduct',
   palApps: 'cicapos_palapplication', tickets: 'cicapos_casequery', pays: 'cicapos_payment',
-  insp: 'cicapos_inspection', batches: 'cicapos_committeebatch', checks: 'cicapos_vettingchecklistitem'
+  insp: 'cicapos_inspection', drLines: 'cicapos_disbursementline', sampling: 'cicapos_inspectionsamplingrate', batches: 'cicapos_committeebatch', checks: 'cicapos_vettingchecklistitem'
 };
 // Global funding-item factory (seed's local `item()` is not in scope for dvHydrate)
 function mkFundingItem(o) {
@@ -4525,14 +4581,17 @@ async function dvRetrieveAll(entity, query, cap) {
   cap = cap || 5000;
   const all = [];
   let q = query || '';
+  let incomplete = false;
+  const top = /[?&]\$top=(\d+)/i.exec(q);
   for (let n = 0; n < 15 && all.length < cap; n++) {
     const page = await dvRetrieve(entity, q);
     const ents = page.entities || [];
     for (let i = 0; i < ents.length && all.length < cap; i++) all.push(ents[i]);
+    if (all.length >= cap || (top && all.length >= +top[1]) || (n === 14 && page.nextLink) || (page.nextLink && !ents.length)) incomplete = true;
     if (!page.nextLink || !ents.length) break;
     q = page.nextLink;
   }
-  return { entities: all };
+  return { entities: all, __incomplete: incomplete };
 }
 async function dvRetrieveKey(k, query) {
   try {
@@ -4575,10 +4634,12 @@ async function dvElevateAdmin(x) {
 }
 async function dvLoadUsers(x) {
   if (!x || !x.WebApi) return;
+  UI.dvUsersState = 'loading';
   try {
     var res = await x.WebApi.retrieveMultipleRecords('systemuser', '?$select=systemuserid,fullname&$filter=isdisabled eq false&$orderby=fullname asc&$top=200');
     UI.dvUsers = (res.entities || []).map(function (u) { return { id: u.systemuserid, name: u.fullname || '' }; }).filter(function (u) { return u.id && u.name; });
-  } catch (e) { UI.dvUsers = UI.dvUsers || []; }
+    UI.dvUsersState = 'ready';
+  } catch (e) { UI.dvUsers = UI.dvUsers || []; UI.dvUsersState = 'error'; }
 }
 let dvSeq = 0;
 function dvClient() {
@@ -4758,17 +4819,20 @@ async function dvHydrate(opts) {
   if (!dvAvailable()) { UI.dvLive.on = false; UI.dvLive.err = 'No Dataverse client URL / Xrm'; return false; }
   try {
     UI.dvLive.err = 'Loading from Dataverse…';
+    UI.dvReads = Object.fromEntries(Object.keys(DV_KEY_ENTITY).map(k => [k, {state:'loading'}]));
     const q = {
       apps: '?$select=cicapos_fundingapplicationid,cicapos_name,cicapos_status,cicapos_submittedon,cicapos_pledgedate,cicapos_approvedgrant,cicapos_amountapplied,cicapos_projectname,cicapos_aisummary,createdon,_cicapos_casehandlerid_value,_cicapos_applicantid_value&$orderby=createdon desc',
-      cos: '?$select=cicapos_companyregistrationid,cicapos_name,cicapos_legalname,cicapos_legalnamezh,cicapos_brnumber,cicapos_brexpiry,cicapos_companytype,cicapos_status,cicapos_submittedon,cicapos_contactname,cicapos_contactemail,cicapos_contactmobile,cicapos_registeredaddress,cicapos_website,_cicapos_casehandlerid_value&$top=500',
-      drs: '?$select=cicapos_disbursementrequestid,cicapos_name,cicapos_status,cicapos_submittedon,cicapos_claimedamount,cicapos_instalmenttype,_cicapos_fundingapplicationid_value&$top=500',
-      items: '?$select=cicapos_fundingitemid,cicapos_name,cicapos_approvedamount,cicapos_unitprice,cicapos_quantity,_cicapos_fundingapplicationid_value,_cicapos_schemeid_value&$top=5000',
+      cos: '?$select=cicapos_companyregistrationid,cicapos_name,cicapos_legalname,cicapos_legalnamezh,cicapos_brnumber,cicapos_branchcode,cicapos_brexpiry,cicapos_companytype,cicapos_status,cicapos_submittedon,cicapos_contactname,cicapos_contactemail,cicapos_contactmobile,cicapos_registeredaddress,cicapos_correspondenceaddress,cicapos_emaildomain,cicapos_contactphone,cicapos_contacttitle,cicapos_website,_cicapos_accountid_value,_cicapos_casehandlerid_value&$top=500',
+      drs: '?$select=cicapos_disbursementrequestid,cicapos_name,cicapos_status,cicapos_submittedon,cicapos_claimedamount,cicapos_instalmenttype,cicapos_reviewrequired,cicapos_spotcheckselected,_cicapos_casehandlerid_value,_cicapos_fundingapplicationid_value&$top=500',
+      drLines: '?$select=cicapos_disbursementlineid,cicapos_name,cicapos_claimamount,cicapos_spentamount,_cicapos_disbursementrequestid_value,_cicapos_fundingitemid_value&$top=5000',
+      items: '?$select=cicapos_fundingitemid,cicapos_name,cicapos_approvedamount,cicapos_unitprice,cicapos_quantity,_cicapos_preapprovedproductid_value,_cicapos_fundingapplicationid_value,_cicapos_schemeid_value&$top=5000',
       schemes: '?$select=cicapos_fundingschemeid,cicapos_code,cicapos_name&$top=50',
-      pal: '?$select=cicapos_preapprovedproductid,cicapos_name,cicapos_code,cicapos_status,cicapos_unitprice,cicapos_origin,cicapos_listedon,_cicapos_schemeid_value&$top=500',
-      palApps: '?$select=cicapos_palapplicationid,cicapos_name,cicapos_productname,cicapos_status,cicapos_kind,cicapos_proposedprice,cicapos_note,cicapos_submittedon,createdon,_cicapos_applicantid_value,_cicapos_schemeid_value,_cicapos_casehandlerid_value&$orderby=createdon desc',
-      tickets: '?$select=cicapos_casequeryid,cicapos_name,cicapos_question,cicapos_answer,cicapos_status,cicapos_askedon,cicapos_duedate,_cicapos_fundingapplicationid_value&$top=500',
+      pal: '?$select=cicapos_preapprovedproductid,cicapos_name,cicapos_code,cicapos_status,cicapos_unitprice,cicapos_origin,cicapos_listedon,cicapos_is4s,_cicapos_vendorid_value,_cicapos_schemeid_value&$top=500',
+      palApps: '?$select=cicapos_palapplicationid,cicapos_name,cicapos_productname,cicapos_status,cicapos_kind,cicapos_proposedprice,cicapos_note,cicapos_submittedon,createdon,_cicapos_preapprovedproductid_value,_cicapos_applicantid_value,_cicapos_schemeid_value,_cicapos_casehandlerid_value&$orderby=createdon desc',
+      tickets: '?$select=cicapos_casequeryid,cicapos_name,cicapos_question,cicapos_answer,cicapos_status,cicapos_askedon,cicapos_duedate,_cicapos_palapplicationid_value,_cicapos_disbursementrequestid_value,_cicapos_fundingapplicationid_value&$top=500',
       pays: '?$select=cicapos_paymentid,cicapos_name,cicapos_status,cicapos_amount,cicapos_paidon,_cicapos_disbursementrequestid_value&$top=200',
-      insp: '?$select=cicapos_inspectionid,cicapos_name,cicapos_status,cicapos_scheduledon,_cicapos_fundingapplicationid_value&$top=200',
+      insp: '?$select=cicapos_inspectionid,cicapos_name,cicapos_status,cicapos_scheduledon,cicapos_method,cicapos_result,cicapos_notes,_cicapos_officerid_value,_cicapos_schemeid_value,_cicapos_fundingapplicationid_value&$top=200',
+      sampling: '?$select=cicapos_inspectionsamplingrateid,cicapos_name,cicapos_samplepercent,cicapos_isactive,_cicapos_schemeid_value&$top=200',
       batches: '?$select=cicapos_committeebatchid,cicapos_name,cicapos_status,createdon&$top=100',
       checks: '?$select=cicapos_vettingchecklistitemid,cicapos_name,cicapos_sequencenumber,cicapos_appliesto,statecode&$top=200'
     };
@@ -4782,6 +4846,7 @@ async function dvHydrate(opts) {
         var part = await Promise.all(chunk.map(function (k) { return dvRetrieveKey(k, q[k]).then(function (r) { return [k, r]; }); }));
         part.forEach(function (pair) {
           bag[pair[0]] = pair[1].entities || [];
+          UI.dvReads[pair[0]] = {state: pair[1].__err ? 'error' : 'ready', denied: /403|forbidden|access denied|privilege/i.test(pair[1].__err || ''), count: bag[pair[0]].length, incomplete:['apps','drs','pays','items','schemes'].includes(pair[0]) && !!pair[1].__incomplete};
           if (pair[1].__err) errs.push(pair[0] + ': ' + pair[1].__err);
         });
       }
@@ -4798,6 +4863,7 @@ async function dvHydrate(opts) {
         const retry = await dvRetrieveAll(DV_KEY_ENTITY.apps, '?$select=cicapos_fundingapplicationid,cicapos_name,cicapos_status,createdon,_cicapos_casehandlerid_value,_cicapos_applicantid_value&$orderby=createdon desc');
         bag.apps = retry.entities || [];
         appsErr = '';
+        UI.dvReads.apps = {state:'ready',count:bag.apps.length,incomplete:!!retry.__incomplete};
       } catch (e2) {
         appsErr = 'Applications did not load: ' + String(e2 && e2.message || e2);
       }
@@ -4813,12 +4879,14 @@ async function dvHydrate(opts) {
       const id = c.cicapos_companyregistrationid;
       companies[id] = {
         id, nameEn: c.cicapos_legalname || c.cicapos_name || '', nameTc: c.cicapos_legalnamezh || '',
-        br: c.cicapos_brnumber || '', brExpiry: c.cicapos_brexpiry || '', branch: '', address: c.cicapos_registeredaddress || '', website: c.cicapos_website || '',
-        status: dvFmt(c,'cicapos_status') || DV_CO_ST[dvOpt(c,'cicapos_status')] || '',
+        br: c.cicapos_brnumber || '', brExpiry: c.cicapos_brexpiry || '', branch: c.cicapos_branchcode || '', address: c.cicapos_registeredaddress || '', website: c.cicapos_website || '',
+        status: DV_CO_ST[dvOpt(c,'cicapos_status')] || dvFmt(c,'cicapos_status') || '',
+        sourceStatus: dvFmt(c,'cicapos_status'), _registration: true, accountId: c._cicapos_accountid_value || null,
         submittedOn: c.cicapos_submittedon || null, risk: null,
         vetter: c['_cicapos_casehandlerid_value@OData.Community.Display.V1.FormattedValue'] || '',
         pendingChange: null, companyId: c.cicapos_name || '',
-        contact: { name: c.cicapos_contactname || '', email: c.cicapos_contactemail || '', mobile: c.cicapos_contactmobile || '' },
+        contact: { name: c.cicapos_contactname || '', email: c.cicapos_contactemail || '', mobile: c.cicapos_contactmobile || '', phone: c.cicapos_contactphone || '', title: c.cicapos_contacttitle || '' },
+        corr: c.cicapos_correspondenceaddress || '', domain: c.cicapos_emaildomain || '', checklist: {},
         ents: {}, docs: [], shareholders: [], sites: [], bank: null, history: [],
         ai: { flags: [] }, type: dvFmt(c,'cicapos_companytype') || '', levy: '', _live: true
       };
@@ -4829,14 +4897,20 @@ async function dvHydrate(opts) {
       const st = dvFmt(a,'cicapos_status') || DV_APP_ST[dvOpt(a,'cicapos_status')] || '';
       const officer = a['_cicapos_casehandlerid_value@OData.Community.Display.V1.FormattedValue'] || '';
       const its = itemsByApp[id] || [];
-      const schemesOnApp = [...new Set(its.map(i => schemes[i._cicapos_schemeid_value]).filter(Boolean))];
+      const schemeLinks = its.map(i => {
+        const target = bag.schemes.find(s => s.cicapos_fundingschemeid === i._cicapos_schemeid_value);
+        const code = target && target.cicapos_code || null;
+        return {itemId:i.cicapos_fundingitemid,lookupId:i._cicapos_schemeid_value || null,code,display:target && (code || target.cicapos_name) || null,state:!i._cicapos_schemeid_value ? 'missing' : !target ? 'unresolved' : !code ? 'missing-code' : 'known'};
+      });
+      const schemesOnApp = [...new Set(schemeLinks.map(link => link.display).filter(Boolean))];
+      const schemeCoverage = {links:schemeLinks,itemsState:UI.dvReads.items.state,schemesState:UI.dvReads.schemes.state,itemsIncomplete:!!UI.dvReads.items.incomplete,schemesIncomplete:!!UI.dvReads.schemes.incomplete,complete:its.length > 0 && UI.dvReads.items.state === 'ready' && !UI.dvReads.items.incomplete && UI.dvReads.schemes.state === 'ready' && schemeLinks.every(link => link.state === 'known') && !bag.items.some(i => !i._cicapos_fundingapplicationid_value)};
       const coId = a._cicapos_applicantid_value || null;
       const applicantName = a['_cicapos_applicantid_value@OData.Community.Display.V1.FormattedValue'] || '';
       if (coId && !companies[coId]) companies[coId] = { id: coId, nameEn: applicantName, nameTc: '', address: '', status: '', type: '', br: '', contact: { name: '', email: '', phone: '', mobile: '', title: '' }, docs: [], history: [], shareholders: [], sites: [], ents: {}, bank: null, ai: { flags: [] }, checklist: {}, _live: true };
       return {
-        id, _dvId: id, ref: a.cicapos_name || '', companyId: coId, schemes: schemesOnApp, project: a.cicapos_projectname || '',
+        id, _dvId: id, ref: a.cicapos_name || '', companyId: coId, schemes: schemesOnApp, _schemeCoverage:schemeCoverage, project: a.cicapos_projectname || '',
         status: st, submittedOn: a.cicapos_submittedon || null, createdOn: a.createdon || null, officer, priority: null, checklist: {}, queries: [], docs: [], history: [],
-        items: its.map(i => mkFundingItem({ product: i.cicapos_name || '', qty: i.cicapos_quantity == null ? null : +i.cicapos_quantity, unit: i.cicapos_unitprice == null ? null : +i.cicapos_unitprice, approved: i.cicapos_approvedamount == null ? null : +i.cicapos_approvedamount, type: null, paCode: null, aiCheck: null, lowest: null })),
+        items: its.map(i => mkFundingItem({ id:i.cicapos_fundingitemid, _dvId:i.cicapos_fundingitemid, product: i.cicapos_name || '', qty: i.cicapos_quantity == null ? null : +i.cicapos_quantity, unit: i.cicapos_unitprice == null ? null : +i.cicapos_unitprice, approved: i.cicapos_approvedamount == null ? null : +i.cicapos_approvedamount, type: null, paCode: null, aiCheck: null, lowest: null })),
         decision: null,
         ai: a.cicapos_aisummary ? { summary: a.cicapos_aisummary, source: 'submission', risks: [], score: null } : { summary: '', score: null, risks: [] },
         _dvApplied: a.cicapos_amountapplied == null ? null : +a.cicapos_amountapplied,
@@ -4849,19 +4923,26 @@ async function dvHydrate(opts) {
     const drs = bag.drs.map(d => ({
       id: d.cicapos_disbursementrequestid, ref: d.cicapos_name || '', appId: d._cicapos_fundingapplicationid_value || null,
       type: DR_TYPE[dvOpt(d,'cicapos_instalmenttype')] || dvFmt(d,'cicapos_instalmenttype') || '',
-      status: dvFmt(d,'cicapos_status') || DV_DR_ST[dvOpt(d,'cicapos_status')] || '',
-      submittedOn: d.cicapos_submittedon || null, officer: '',
-      lines: [{ itemId: null, claim: d.cicapos_claimedamount == null ? null : +d.cicapos_claimedamount }], docs: [], history: [], queries: [], _live: true
+      status: d['cicapos_status@OData.Community.Display.V1.FormattedValue'] || DV_DR_ST[dvOpt(d,'cicapos_status')] || '',
+      submittedOn: d.cicapos_submittedon || null,
+      officer: d['_cicapos_casehandlerid_value@OData.Community.Display.V1.FormattedValue'] || '', officerId: d._cicapos_casehandlerid_value || null,
+      claimedAmount: d.cicapos_claimedamount == null ? null : +d.cicapos_claimedamount,
+      reviewRequired: d.cicapos_reviewrequired == null ? null : d.cicapos_reviewrequired, spotcheckSelected: d.cicapos_spotcheckselected == null ? null : d.cicapos_spotcheckselected,
+      lines: bag.drLines.filter(l => l._cicapos_disbursementrequestid_value === d.cicapos_disbursementrequestid).map(l => ({id:l.cicapos_disbursementlineid,itemId:l._cicapos_fundingitemid_value || null,claim:l.cicapos_claimamount == null ? null : +l.cicapos_claimamount,spent:l.cicapos_spentamount == null ? null : +l.cicapos_spentamount})), docs: [], history: [], queries: [], _live: true
     }));
 
     const pal = bag.pal.map(p => {
-      const st = dvFmt(p,'cicapos_status') || '';
+      const st = ({542400000:'Listed',542400001:'Under review',542400002:'Delisted'})[dvOpt(p,'cicapos_status')] || dvFmt(p,'cicapos_status') || '';
       const listedOn = p.cicapos_listedon ? String(p.cicapos_listedon).slice(0,10) : '';
       return {
         id: p.cicapos_preapprovedproductid, code: p.cicapos_code || p.cicapos_name, name: p.cicapos_name || p.cicapos_code,
         scheme: schemes[p._cicapos_schemeid_value] || '', price: p.cicapos_unitprice == null ? null : +p.cicapos_unitprice, origin: p.cicapos_origin || '',
-        status: st, apps: 0, listedOn, vendors: [], channel: '', tech: '', safety: '', list: '',
-        web: { on: listedOn || null, state: /listed/i.test(st) ? 'Published' : 'Removed' }, _live: true
+        status: st, sourceStatus: dvFmt(p,'cicapos_status'),
+        apps: errs.some(e => /^(items|apps):/.test(e)) ? null : new Set(bag.items.filter(i => i._cicapos_preapprovedproductid_value === p.cicapos_preapprovedproductid).map(i => i._cicapos_fundingapplicationid_value).filter(Boolean)).size,
+        listedOn, vendor: p._cicapos_vendorid_value || null,
+        vendors: p['_cicapos_vendorid_value@OData.Community.Display.V1.FormattedValue'] ? [p['_cicapos_vendorid_value@OData.Community.Display.V1.FormattedValue']] : [],
+        is4s: p.cicapos_is4s == null ? null : p.cicapos_is4s, channel: '', tech: '', safety: '', list: '',
+        web: { on: null, state: null }, _live: true
       };
     });
     const PAL_KIND = {542400000:'New listing', 542400001:'Change request'};
@@ -4873,29 +4954,41 @@ async function dvHydrate(opts) {
       return {
         id: r.cicapos_palapplicationid, _dvId: r.cicapos_palapplicationid, ref: r.cicapos_name || '', companyId: coId, name: r.cicapos_productname || r.cicapos_name || '',
         officer: r['_cicapos_casehandlerid_value@OData.Community.Display.V1.FormattedValue'] || '',
+        officerId: r._cicapos_casehandlerid_value || '',
         scheme: schemes[r._cicapos_schemeid_value] || '', price: r.cicapos_proposedprice == null ? null : +r.cicapos_proposedprice,
-        status: r['cicapos_status@OData.Community.Display.V1.FormattedValue'] || DV_PAL_ST[dvOpt(r,'cicapos_status')] || '',
-        submittedOn: r.cicapos_submittedon || r.createdon || null,
+        status: DV_PAL_ST[dvOpt(r,'cicapos_status')] || dvFmt(r,'cicapos_status') || '', sourceStatus: dvFmt(r,'cicapos_status'),
+        submittedOn: r.cicapos_submittedon || null, createdOn: r.createdon || null, palId: r._cicapos_preapprovedproductid_value || null,
         kind: kindLabel, note: r.cicapos_note || '', items: [], decl: {}, queries: [], history: [], _live: true
       };
     });
 
     // Tickets / case queries → S.tickets shape used by Q&A
     const tickets = bag.tickets.map(t => {
-      const st = dvFmt(t,'cicapos_status') || DV_CQ_ST[dvOpt(t,'cicapos_status')] || '';
+      const st = t._cicapos_palapplicationid_value ? (DV_CQ_ST[dvOpt(t,'cicapos_status')] || t['cicapos_status@OData.Community.Display.V1.FormattedValue'] || '') : (t['cicapos_status@OData.Community.Display.V1.FormattedValue'] || DV_CQ_ST[dvOpt(t,'cicapos_status')] || '');
       const qtext = t.cicapos_question || t.cicapos_name || '';
+      const parentId = t._cicapos_palapplicationid_value || t._cicapos_disbursementrequestid_value || t._cicapos_fundingapplicationid_value || null;
+      const parentType = t._cicapos_palapplicationid_value ? 'PAL' : t._cicapos_disbursementrequestid_value ? 'Disbursement' : t._cicapos_fundingapplicationid_value ? 'Funding' : 'Unknown';
+      const parentDr = parentType === 'Disbursement' ? drs.find(d => d.id === parentId) : null;
+      const parentApp = apps.find(a => a.id === (parentDr ? parentDr.appId : parentId));
+      const parentPal = parentType === 'PAL' ? palApps.find(r => r.id === parentId) : null;
       return {
         id: t.cicapos_casequeryid, ref: t.cicapos_name || '', subject: qtext,
         status: st,
-        companyId: null, caseId: t._cicapos_fundingapplicationid_value || null, caseType: 'Funding',
-        msgs: [{ on: t.cicapos_askedon || null, by: 'Applicant', text: qtext }].concat(t.cicapos_answer ? [{ on: null, by: 'CIC', text: t.cicapos_answer }] : []),
+        companyId: parentPal ? parentPal.companyId : parentType !== 'PAL' && parentApp ? parentApp.companyId : null,
+        caseId: parentId, caseType: parentType,
+        parentLookups: {PAL:t._cicapos_palapplicationid_value || null, Disbursement:t._cicapos_disbursementrequestid_value || null, Funding:t._cicapos_fundingapplicationid_value || null},
+        due: t.cicapos_duedate || null,
+        msgs: [{ on: t.cicapos_askedon || null, from:'applicant', by: 'Applicant', text: qtext }].concat(t.cicapos_answer ? [{ on: null, from:'cic', by: 'CIC', text: t.cicapos_answer }] : []),
         _live: true
       };
     });
 
     const inspections = bag.insp.map(x => ({
-      id: x.cicapos_inspectionid, appId: x._cicapos_fundingapplicationid_value || null, status: dvFmt(x,'cicapos_status') || '',
-      date: x.cicapos_scheduledon ? String(x.cicapos_scheduledon).slice(0,10) : '', officer: '', result: '', method: '', _live: true
+      id: x.cicapos_inspectionid, ref:x.cicapos_name || '', appId: x._cicapos_fundingapplicationid_value || null, status: dvFmt(x,'cicapos_status') || '',
+      date: x.cicapos_scheduledon || null, officerId:x._cicapos_officerid_value || null,
+      officer:x['_cicapos_officerid_value@OData.Community.Display.V1.FormattedValue'] || '',
+      result:x['cicapos_result@OData.Community.Display.V1.FormattedValue'] || '', method:x['cicapos_method@OData.Community.Display.V1.FormattedValue'] || '', notes:x.cicapos_notes || '',
+      schemeId:x._cicapos_schemeid_value || null, scheme:schemes[x._cicapos_schemeid_value] || '', locked:null, actualOn:null, _live: true
     }));
 
     // Payments → map into S.drs paid or keep separate if prototype uses S.payments - check
@@ -4929,9 +5022,8 @@ async function dvHydrate(opts) {
       drs.forEach(d => {
         const ps = byDr[d.id] || [];
         if (!ps.length) return;
-        const p0 = ps[0];
-        d.pay = { ref: p0.cicapos_name || '', amount: p0.cicapos_amount == null ? null : +p0.cicapos_amount, on: p0.cicapos_paidon || null, status: dvFmt(p0,'cicapos_status') || '' };
-        if (d.pay.status === 'Paid') d.status = 'Paid';
+        d.payments = ps.map(p => ({id:p.cicapos_paymentid,ref:p.cicapos_name || '',amount:p.cicapos_amount == null ? null : +p.cicapos_amount,on:p.cicapos_paidon || null,status:({542400000:'Compiled',542400001:'Finance signed off',542400002:'Sent to bank',542400003:'Paid',542400004:'Failed'})[dvOpt(p,'cicapos_status')] || ''}));
+        // Live payments have no single d.pay alias: each record retains its own identity and workflow.
       });
     }
 
@@ -4943,6 +5035,7 @@ async function dvHydrate(opts) {
     S.palApps = palApps;
     S.tickets = tickets;
     S.inspections = inspections;
+    S.inspectionSampling = bag.sampling.map(r => ({id:r.cicapos_inspectionsamplingrateid,name:r.cicapos_name || '',schemeId:r._cicapos_schemeid_value || null,scheme:schemes[r._cicapos_schemeid_value] || '',percent:r.cicapos_samplepercent == null ? null : +r.cicapos_samplepercent,active:r.cicapos_isactive == null ? null : r.cicapos_isactive}));
     S.batches = batches;
     S.emails = [];
     if (!S.reviews || !S.reviews.length) S.reviews = [{id:'rv1', year:'2027', status:'Scheduled', items:[], schedule:'2027-01-15'}];
@@ -4959,12 +5052,395 @@ async function dvHydrate(opts) {
     if (!opts.silent) toast('Operation Platform data loaded from Dataverse · ' + shownApps.length + ' apps · ' + tickets.length + ' tickets');
     return true;
   } catch (e) {
+    Object.keys(UI.dvReads || {}).forEach(k => { if (UI.dvReads[k].state === 'loading') UI.dvReads[k] = {state:'error'}; });
     UI.dvLive = { on: false, asof: null, err: String(e && e.message || e), counts: {} };
     if (!opts.silent) toast('Dataverse load failed: ' + (e && e.message || e), true);
     console.warn('dvHydrate', e);
     return false;
   }
 }
+
+/* Company / PAL views: display only backed fields, preserving the existing API boundary. */
+function registrationRows() {
+  return Object.values(S.companies).filter(c => !c._live || c._registration);
+}
+function opsReadNotice(page) {
+  const key = {companies:'cos', pal:'pal', palreq:'palApps',tickets:'tickets',drs:'drs',inspections:'insp'}[page];
+  const read = (UI.dvReads || {})[key];
+  if (read && read.state === 'ready') {
+    if (read.incomplete) return `<div class="u-body ops-read" role="status">${nb('warn','Only a bounded subset was returned. The read limit was reached; totals are unknown. Refresh or narrow the source query before relying on totals.')}</div>`;
+    if (page === 'pal' && ['items','palApps','schemes'].some(k => UI.dvReads[k] && UI.dvReads[k].state !== 'ready')) return `<div class="u-body ops-read" role="status">${nb('warn','Some related records could not be loaded. Related counts and scheme details may be unavailable. Refresh to retry.')}</div>`;
+    return '';
+  }
+  const loading = read ? read.state === 'loading' : !UI.dvLive.err || /Connecting|Loading/.test(UI.dvLive.err);
+  if (read && read.denied) return `<div class="u-body ops-read" role="status">${nb('warn','Access denied. Check your Dataverse permissions, then Refresh. No records could be read.')}</div>`;
+  return `<div class="u-body ops-read" role="status">${nb(loading ? 'info' : 'warn', loading ? 'Loading records from Dataverse…' : 'Records could not be loaded. Check your connection and access, then Refresh. An empty table below does not mean there are no records.')}</div>`;
+}
+function opsDate(value, time) {
+  const stamp = tkTime(value);
+  return stamp == null ? '–' : (time ? fmtDT(new Date(stamp)) : fmtD(new Date(stamp)));
+}
+// Read failures, absent lookups and inaccessible parents must remain distinct.
+function opsRelated(key) {
+  const r = (UI.dvReads || {})[key];
+  if (!r || r.state === 'loading') return 'Loading related records…';
+  if (r.state !== 'ready') return r.denied ? 'Access denied to related records. Refresh after checking permissions.' : 'Related records could not be loaded. Refresh to retry.';
+  return '';
+}
+function opsParent(appId) {
+  const notice = opsRelated('apps');
+  if (notice) return notice;
+  if (!appId) return 'No funding application linked';
+  const a = app(appId);
+  return a ? `<a href="#/d/app/${esc(a.id)}">${esc(a.ref || '–')}</a>` : 'Linked funding application was not returned';
+}
+function opsFunding(appId) { return opsRelated('apps') ? null : app(appId); }
+function opsAmount(value) { return value == null ? '–' : money(value); }
+function opsClaimValue(d) { return d._live ? (typeof d.claimedAmount === 'number' && Number.isFinite(d.claimedAmount) ? d.claimedAmount : null) : sum(d.lines,l => l.claim); }
+function opsClaim(d) { return opsAmount(opsClaimValue(d)); }
+// Identity and status belong to each payment, never to its DR or the first response row.
+function opsPaymentState(requests) {
+  const seen = new Map(), conflicts = new Set();
+  let unknown = !!opsRelated('pays') || !!((UI.dvReads || {}).pays || {}).incomplete;
+  (requests || S.drs).filter(d => d._live).forEach(d => (d.payments || []).forEach(source => {
+    const id = String(source.id || '').trim().replace(/^\{(.+)\}$/,'$1').toLowerCase();
+    if (!id) { unknown = true; return; }
+    const p = {...source,id};
+    const row = {d,p};
+    const signature = JSON.stringify([d.id,p.status,p.amount,p.on,p.ref,p.code,p.acct,p.name,p.part]);
+    if (seen.has(p.id) && seen.get(p.id).signature !== signature) { conflicts.add(p.id); unknown = true; }
+    else seen.set(p.id,{...row,signature});
+  }));
+  return {unknown,rows:[...seen.values()].filter(r => !conflicts.has(r.p.id)).sort((a,b) => String(a.p.id).localeCompare(String(b.p.id)))};
+}
+function opsPendingPayments(bankFile) {
+  if (opsRelated('pays') || ['drs','pays'].some(key => (UI.dvReads || {})[key] && UI.dvReads[key].incomplete) || !opsMayViewPayments() || !isFinance() || !canSee('Bank account number')) return [];
+  return opsPaymentState().rows.filter(({p}) => p.status === 'Finance signed off' && typeof p.amount === 'number' && Number.isFinite(p.amount) && p.amount > 0 && (!bankFile || [p.code,p.acct,p.name].every(v => typeof v === 'string' && v.trim())));
+}
+function opsPaymentMonth(value) {
+  const stamp = tkTime(value);
+  if (stamp == null) return null;
+  const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Hong_Kong',year:'numeric',month:'2-digit'}).formatToParts(new Date(stamp));
+  return parts.find(p => p.type === 'year').value + '-' + parts.find(p => p.type === 'month').value;
+}
+function opsFundingCodes(a) {
+  return a._schemeCoverage ? a._schemeCoverage.links.map(link => link.code).filter(Boolean) : a._live ? [] : (a.schemes || []);
+}
+function opsAggregateNotice() {
+  const reads = UI.dvReads || {};
+  const totals = ['drs','pays'].some(key => reads[key] && reads[key].incomplete);
+  const grouping = ['apps','items','schemes'].some(key => reads[key] && reads[key].incomplete);
+  return totals || grouping ? nb('warn',(totals ? 'Disbursement or payment results reached a read limit. Finance totals are unknown. ' : '') + (grouping ? 'Funding or scheme results reached a read limit. Some scheme absence may be unknown; explicit returned scheme matches remain usable.' : '')) : '';
+}
+function opsPaymentDate(value) {
+  const stamp = tkTime(value);
+  return stamp == null ? '–' : new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Hong_Kong',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(stamp));
+}
+function opsPaidTotal(requests, thisMonth, schemeCode) {
+  const live = requests.filter(d => d._live), state = opsPaymentState(live);
+  const connected = inCrmShell() || live.length > 0;
+  if (connected && (opsRelated('drs') || opsRelated('pays') || ['drs','pays'].some(key => UI.dvReads[key] && UI.dvReads[key].incomplete))) return null;
+  // Payments are attached to their DR during hydration. Unmatched rows cannot become zero.
+  const returned = (UI.dvReads || {}).pays;
+  const parents = (UI.dvReads || {}).drs;
+  if (connected && parents && Number.isFinite(parents.count) && parents.count !== S.drs.length) return null;
+  if (connected && returned && Number.isFinite(returned.count) && returned.count !== (S.drs || []).reduce((n,d) => n + (d.payments || []).length,0)) return null;
+  let total = sum(requests.filter(d => !d._live && d.status === 'Paid' && (!schemeCode || S.apps.some(a => a.id === d.appId && a.status === 'Approved' && a.schemes.includes(schemeCode)))),d => sum(d.lines,l => l.claim));
+  if (connected && state.unknown) return null;
+  for (const {d,p} of state.rows) {
+    if (!['Compiled','Finance signed off','Sent to bank','Paid','Failed'].includes(p.status)) return null;
+    if (p.status !== 'Paid') continue;
+    if (p.amount === 0) continue;
+    if (schemeCode) {
+      const reads = UI.dvReads || {};
+      if (!reads.apps || reads.apps.state !== 'ready') return null;
+      const parent = app(d.appId);
+      if (!parent || !Object.values(DV_APP_ST).includes(parent.status)) return null;
+      if (parent.status !== 'Approved') continue;
+      if (['items','schemes'].some(key => !reads[key] || reads[key].state !== 'ready')) return null;
+      const codes = opsFundingCodes(parent);
+      if (!Array.isArray(codes) || !codes.length) return null;
+      if (!codes.includes(schemeCode)) {
+        if (parent._schemeCoverage ? !parent._schemeCoverage.complete : ['items','schemes'].some(key => reads[key].incomplete)) return null;
+        continue;
+      }
+    }
+    if (thisMonth) {
+      const month = opsPaymentMonth(p.on);
+      if (month == null) return null;
+      if (month !== opsPaymentMonth(now().toISOString())) continue;
+    }
+    if (typeof p.amount !== 'number' || !Number.isFinite(p.amount)) return null;
+    total += p.amount;
+  }
+  return total;
+}
+function dPaymentsLive() {
+  const rows = opsMayViewPayments() ? opsPaymentState().rows.map(({d,p}) => ({id:p.id,d,p})) : [], pending = opsPendingPayments(false), bank = opsPendingPayments(true);
+  const cols = [{h:'DR',txt:r => [r.d.ref,r.p.ref,r.p.status].join(' '),v:r => `<a href="#/d/dr/${esc(r.d.id)}">${esc(r.d.ref || '–')}</a>`},{h:'Payment ID',v:r => esc(r.p.id)},
+    {h:'Bank code',v:r => esc(r.p.code || 'Unknown')},{h:'Account no.',v:r => canSee('Bank account number') ? esc(r.p.acct || 'Unknown') : '🔒 Masked'},
+    {h:'Account name',v:r => esc(r.p.name || 'Unknown')},{h:'Amount',v:r => opsAmount(r.p.amount)},{h:'Reference',v:r => esc(r.p.ref || '–')},{h:'Particular',v:r => esc(r.p.part || 'Unknown')},{h:'Status',v:r => dot(r.p.status || 'Unknown')}];
+  const unavailable = 'A connected payment workflow is unavailable.';
+  return dShell('payments',C('Generate bank file','bankFile',{}, {i:'doc',dis:!bank.length}) + C('Finance sign-off','finSign',{}, {i:'check',dis:true,tip:unavailable}) + C('Export payment list (CSV)','payCsv',{}, {i:'excel',dis:!pending.length}) + C('Transmit to bank (H2H)','payH2H',{}, {i:'send',dis:true,tip:unavailable}) + C('Import paid list','importPaid',{}, {i:'excel',dis:true,tip:unavailable}) + SEP + C('Refresh','refresh',{}, {i:'ref'}),`<div class="u-body">${viewHead('Payment instructions')}${opsAggregateNotice()}${grid('pay',cols,rows,{noSel:1,empty:opsRelated('pays') || 'No payment records.'})}${nb('info','Only explicitly Finance signed off payment records with known positive amounts are included in the pending payment export. Paid, sent, failed, compiled and unknown statuses are excluded. Bank files additionally require available bank details; missing or masked bank data is never inferred. Sign-off, bank transmission and paid import require a connected workflow.')}</div>`);
+}
+function opsMayViewPayments() { const permission = S.sec && S.sec.perm && S.sec.perm[persona()]; return isAdminD() || !!(permission && permission[3] && permission[3][0] === 'V'); }
+function opsPaymentCsv(bankFile) {
+  const rows = opsPendingPayments(bankFile);
+  if (!rows.length) return toast(bankFile ? 'No signed-off payments with available bank details can be compiled.' : 'No signed-off payments are available for export.',true);
+  const quote = value => '"' + String(value == null || value === '' ? 'Unknown' : value).replace(/"/g,'""') + '"';
+  const headers = ['Bank Code','Account Number','Account Name','Amount','Reference','Particular','Payment ID','Payment Status'];
+  const csv = [headers.join(',')].concat(rows.map(({p}) => [p.code,p.acct,p.name,p.amount.toFixed(2),p.ref,p.part,p.id,p.status].map(quote).join(','))).join('\n');
+  if (bankFile) return modal(`<h2>Bank payment file</h2><p>Local compilation preview of signed-off payment records. No transfer was initiated.</p><pre style="overflow:auto">${esc(csv)}</pre><div class="acts"><button class="btn" data-act="close">Close</button></div>`,true);
+  return saveFile('CITF_payment_list_' + now().toISOString().slice(0,10) + '.csv',csv);
+}
+function opsFormalQueries() {
+  if (opsRelated('apps')) return [];
+  const role = persona(), permission = S.sec && S.sec.perm && S.sec.perm[role];
+  return S.apps.filter(a => (isAdminD() || permission && permission[1] && permission[1][0] === 'V') && (isAdminD() || !(S.sec && S.sec.coi || []).some(x => x.appRef === a.ref && x.officer === meD()))).flatMap(a => (a.queries || []).map(q => ({...q,a})));
+}
+function opsTicketParent(t) {
+  const key = {PAL:'palApps',Disbursement:'drs',Funding:'apps',Application:'apps'}[t.caseType];
+  if (!t.caseId) return 'No linked case';
+  const notice = key && opsRelated(key);
+  return notice || tkStaffCaseLink(t);
+}
+function opsTicketCompany(t) {
+  const parentKey = {PAL:'palApps',Disbursement:'drs',Funding:'apps',Application:'apps'}[t.caseType];
+  if (parentKey && opsRelated(parentKey)) return opsRelated(parentKey);
+  const k = tkCase(t), a = k.app;
+  if (t.caseType === 'Disbursement' && (!k.d || opsRelated('apps'))) return opsRelated('apps') || '–';
+  return esc(company(t.companyId || (a && a.companyId)).nameEn || '–');
+}
+function dTicketsLive() {
+  const formal = UI.tkTab === 'fq';
+  const list = tks().slice().sort((x,y) => (x.status === 'Awaiting CIC' ? 0 : 1) - (y.status === 'Awaiting CIC' ? 0 : 1) || tkOldest(x,y));
+  const body = formal ? nb('info','Cloud formal funding requests have not been loaded: the connected case query table does not identify a separate formal request stream. This table retains accessible formal queries already present in the current session; general case enquiries remain in the first tab.') + grid('tk',[{h:'Application',txt:r => [r.a.ref,r.field,r.q].join(' '),v:r => `<a href="#/d/app/${esc(r.a.id)}/qa">${esc(r.a.ref)}</a>`},{h:'Subject',v:r => esc(r.field || '–') + '<br><small>' + esc(r.q || '') + '</small>'},{h:'Reply by',v:r => opsDate(r.due)},{h:'Status',v:r => dot(r.ans ? 'Completed' : 'Pending information')}],opsFormalQueries(),{noSel:1,empty:'No accessible formal queries in this session; cloud formal request data has not been loaded.'}) : grid('tkt',[
+    {h:'Ticket',txt:t => [t.ref,t.subject,tkCase(t).ref,t.caseType,company(t.companyId).nameEn,t.status].join(' '),v:t => `<a href="#/d/ticket/${esc(t.id)}">${esc(t.ref || '–')}</a>`},
+    {h:'Linked case',v:t => opsTicketParent(t) + `<br><small>${esc(t.caseType)}</small>`},
+    {h:'Company',v:opsTicketCompany},{h:'Subject',wrap:1,v:t => esc(t.subject || '–')},
+    {h:'Owner',v:() => '–'},
+    {h:'Waiting',v:t => t.status === 'Awaiting CIC' && tkAge(t) != null ? `<span style="color:${tkAge(t) >= TK_SLA_DAYS ? '#C50F1F' : 'inherit'}">${tkAge(t)} d</span>` : '–'},
+    {h:'Status',v:t => dot(t.status || 'Unknown')}
+  ],list,{noSel:1,empty:opsRelated('tickets') || 'No conversations.'});
+  return dShell('tickets',C('Refresh','refresh',{}, {i:'ref'}),`<div class="u-body">${viewHead('Case correspondence')}<nav class="u-tabs" style="margin-bottom:16px"><a href="#" data-act="tkTab" data-t="enq" class="${formal ? '' : 'on'}">Enquiries · Funding / Disbursement / PAL</a><a href="#" data-act="tkTab" data-t="fq" class="${formal ? 'on' : ''}">Formal funding requests</a></nav>${body}</div>`);
+}
+function dTicketLive(t) {
+  const cmd = C('Back to tickets','goto',{h:'#/d/tickets'}, {i:'back'});
+  return dShell('tickets',cmd,`<div class="u-body"><div class="case-conversation"><h1>${esc(t.subject || '–')}</h1><div class="case-message-meta"><span>${esc(t.ref)}</span><span>${opsTicketParent(t)}</span><span>${opsTicketCompany(t)}</span><span>Owner: Unknown</span>${dot(t.status || 'Unknown')}</div><section class="conversation-window" aria-label="Applicant conversation"><header><h2>Applicant Conversation</h2><p>${opsTicketCompany(t)} · ${opsTicketParent(t)}</p></header><div class="chat-log" role="log" aria-label="Conversation history">${(t.msgs || []).map(m => `<article class="chat-bubble ${m.from === 'cic' ? 'chat-outgoing' : ''}"><div class="chat-message-meta"><b>${esc(m.by)}</b><time>${opsDate(m.on,true)}</time></div><p>${esc(m.text)}</p></article>`).join('')}</div><p class="hint">Reply by: ${opsDate(t.due)}. Conversation updates and assignment require a connected correspondence handler. Message authors and reply dates are unavailable when the source does not supply them.</p></section></div></div>`);
+}
+function dDrsLive() {
+  const cols = [
+    {h:'DR',txt:d => [d.ref,(opsFunding(d.appId) || {}).ref,company((opsFunding(d.appId) || {}).companyId).nameEn,d.type,d.status].join(' '),v:d => `<a href="#/d/dr/${esc(d.id)}">${esc(d.ref || '–')}</a>`},
+    {h:'Application',v:d => opsParent(d.appId)}, {h:'Applicant',v:d => esc(company((opsFunding(d.appId) || {}).companyId).nameEn || '–')},
+    {h:'Type',v:d => esc(d.type || '–')}, {h:'Claimed',v:opsClaim}, {h:'AI flags',v:() => 'Unknown'}, {h:'Status',v:d => dot(d.status || 'Unknown')}
+  ];
+  return dShell('drs',C('Refresh','refresh',{}, {i:'ref'}) + C('Export to Excel','exportViewXlsx',{}, {i:'excel'}),`<div class="u-body">${viewHead('Disbursement requests')}${grid('drs',cols,S.drs,{noSel:1,empty:opsRelated('drs') || 'No disbursement requests.'})}</div>`);
+}
+function dDrLive(d) {
+  const a = opsFunding(d.appId), c = company(a && a.companyId), unavailable = 'A connected disbursement workflow handler is unavailable.';
+  let cmd = '';
+  if (['Submitted','Assigned','Vetting','Under review'].includes(d.status)) cmd += C('Recommend approval','drRec',{id:d.id},{i:'send',dis:true,tip:unavailable}) + C('Raise query','drQDlg',{id:d.id},{i:'chat',dis:true,tip:'A connected correspondence handler is unavailable.'});
+  if (d.status === 'Pending approval') cmd += C('Approve DR','drApprove',{id:d.id},{i:'check',dis:true,tip:unavailable}) + C('Return to officer','drReturn',{id:d.id},{i:'back',dis:true,tip:unavailable});
+  cmd += C(d.status === 'Paid' ? 'Payment letter' : 'Preview payment letter','payLetter',{id:d.id},{i:'doc',dis:true,tip:'A connected payment letter source is unavailable.'}) + SEP + C('Back','goto',{h:'#/d/drs'},{i:'back'});
+  const stage = {Submitted:0,Assigned:1,Vetting:1,'Under review':1,'Pending information':1,'Pending approval':2,Approved:3,'DR approved – pending transfer':3,'Finance signed off':3,Paid:4}[d.status] ?? -1;
+  const rows = d.lines.map(l => ({l,it:a && a.items.find(it => it.id === l.itemId)}));
+  const lineNotice = opsRelated('drLines');
+  const lines = lineNotice ? nb('warn',lineNotice) : subgrid('Balance sheet – item by item',[
+    {h:'Item',v:x => opsRelated('items') || esc(x.it ? x.it.product : x.l.itemId ? 'Linked funding item was not returned' : 'No funding item linked')},
+    {h:'Approved grant',v:x => opsRelated('items') ? '–' : opsAmount(x.it && x.it.approved)}, {h:'This claim',v:x => opsAmount(x.l.claim)},
+    {h:'Instalment',v:() => esc(d.type || '–')}, {h:'Check',v:() => 'Unknown'}
+  ],rows) + (!rows.length ? nb('info','No disbursement lines were returned. The request total above comes from the request; approved funding items are not claim lines.') : '');
+  const ticketNotice = opsRelated('tickets');
+  const tickets = ticketNotice ? nb('warn',ticketNotice) : subgrid('Enquiry tickets on this request',[{h:'Ticket',v:t => `<a href="#/d/ticket/${esc(t.id)}">${esc(t.ref)}</a>`},{h:'Subject',v:t => esc(t.subject)},{h:'Last update',v:t => tkDate(tkLast(t).on)},{h:'Status',v:t => dot(t.status)}],tks().filter(t => t.caseType === 'Disbursement' && t.caseId === d.id));
+  const payNotice = opsRelated('pays');
+  const payments = payNotice ? nb('warn',payNotice) : (d.payments || []).length ? subgrid('Payment records',[{h:'Reference',v:p => esc(p.ref || '–')},{h:'Amount',v:p => opsAmount(p.amount)},{h:'Status',v:p => esc(p.status || 'Unknown')},{h:'Paid on',v:p => opsPaymentDate(p.on)}],d.payments) : nb('info','No payment records were returned for this request.');
+  return dShell('drs',cmd,formHead(esc(d.ref),'Disbursement Request · ' + esc(a ? a.ref : 'Funding application unavailable') + ' · ' + esc(c.nameEn || '–'),[['Type',esc(d.type || '–')],['Claimed',opsClaim(d)],['Officer',esc(d.officer || '–')],['Status',dot(d.status || 'Unknown')]],bpfBar(['Submitted','Vetting','Approval','Finance','Paid'],stage,'Disbursement',tkTime(d.submittedOn) == null ? 'unknown duration' : daysSince(d.submittedOn))) + `<div class="u-body">${nb('info',unavailable)}<div class="u-cols">${sec('Request context',kv([['Funding application',opsParent(d.appId)],['Submitted',opsDate(d.submittedOn,true)],['Review required',d.reviewRequired == null ? 'Unknown' : d.reviewRequired ? 'Yes' : 'No'],['Spot check selected',d.spotcheckSelected == null ? 'Unknown' : d.spotcheckSelected ? 'Yes' : 'No']]))}${lines}${tickets}${sec('AI evidence verification',nb('info','Evidence documents and automatic verification results are unavailable.'))}${sec('Payment instruction (compiled on approval)',payments + nb('info','Payment records retain their own status. Compiled does not confirm a transfer or payment; bank instructions and payment letters are unavailable here.'))}</div></div>`);
+}
+function dInspectionsLive() {
+  const cols = [{h:'Case',txt:i => [i.ref,(opsFunding(i.appId) || {}).ref,i.method,i.officer,i.status,i.result].join(' '),v:i => `<a href="#" data-act="inspOpen" data-id="${esc(i.id)}">${esc((opsFunding(i.appId) || {}).ref || i.ref || 'Open inspection')}</a>`},
+    {h:'Applicant',v:i => esc(company((opsFunding(i.appId) || {}).companyId).nameEn || '–')}, {h:'Method',v:i => esc(i.method || 'Unknown')},
+    {h:'Visit date',v:i => opsDate(i.date)}, {h:'Officer',v:i => esc(i.officer || '–')}, {h:'Result',v:i => i.result ? dot(i.result) : 'Unknown'}, {h:'Status',v:i => dot(i.status || 'Unknown')}];
+  return dShell('inspections',C('Run sampling','sample',{}, {i:'ref',dis:true,tip:'A connected sampling workflow is unavailable.'}) + C('Refresh','refresh',{}, {i:'ref'}),`<div class="u-body">${viewHead('Inspections')}${grid('insp',cols,S.inspections,{noSel:1,empty:opsRelated('insp') || 'No inspections.'})}${nb('info','Visit date is the scheduled date. Actual visit date, evidence and outcome locking are unknown. Sampling rates are shown from CITF Setup; running sampling requires a connected workflow.')}</div>`);
+}
+function inspLiveOpen(i) {
+  const a = opsFunding(i.appId), c = company(a && a.companyId);
+  const samplingNotice = opsRelated('sampling');
+  const rates = (S.inspectionSampling || []).filter(r => i.schemeId && r.schemeId === i.schemeId && r.active === true);
+  const sampling = samplingNotice || (rates.length ? rates.map(r => r.percent == null ? 'Unknown rate' : r.percent + '%').join(', ') : 'No applicable sampling rate returned');
+  modal(`<h2>Inspection – ${esc(a ? a.ref : i.ref || 'Unknown case')} ${pill(i.status || 'Unknown')}</h2><div class="phone ops-inspection"><div class="top">D365 mobile · inspection form</div><div class="in"><small>${esc(c.nameEn || '–')}${a && a.project ? ' · ' + esc(a.project) : ''}</small>${nb('info','Site verification, photos, video and immutable evidence are unavailable.')}<label>Notes<textarea rows="3" readonly>${esc(i.notes || '')}</textarea></label><label>Result<select disabled aria-label="Result"><option>${esc(i.result || 'Unknown')}</option></select></label></div></div><details><summary>Funding, scheduling and sampling</summary>${kv([['Funding application',opsParent(i.appId)],['Method',esc(i.method || 'Unknown')],['Scheme',esc(i.scheme || 'Unknown')],['Sampling rate',esc(sampling)],['Officer',esc(i.officer || '–')],['Scheduled visit',opsDate(i.date)],['Actual visit','Unknown'],['Outcome lock','Unknown']])}</details><p class="hint">A connected inspection review and evidence handler is required.</p><div class="acts"><button class="btn" data-act="close">Close</button>${i.status === 'Scheduled' ? '<button class="btn pri" disabled title="A connected inspection review handler is unavailable.">Submit for M / SM review</button>' : i.status === 'Pending review' ? '<button class="btn pri" disabled title="A connected inspection review handler is unavailable.">Accept (M / SM)</button>' : ''}</div>`,true);
+}
+function dCompanyLive(c) {
+  const pending = ['Pending Vetting','RFI'].includes(c.status);
+  // These prototype actions have no company-registration persistence adapter.
+  // Keep their locations and permission boundary visible without reporting a fake save.
+  const unavailable = 'This action has no connected company registration handler.';
+  const cmd = (pending ? C('Approve','coApprove',{id:c.id},{i:'check',dis:true,tip:unavailable}) + C('Request information','coRfi',{id:c.id},{i:'mail',dis:true,tip:unavailable}) + C('Reject','coReject',{id:c.id},{i:'x',dis:true,tip:unavailable}) : '') + C('Back','goto',{h:'#/d/companies'},{i:'back'});
+  const unknown = '<span class="hint">Unavailable</span>';
+  const text = value => value ? esc(value) : '–';
+  const stage = c.status === 'Draft' ? 0 : pending ? 1 : ['Verified','Rejected','Withdrawn'].includes(c.status) ? 3 : -1;
+  const bpf = bpfBar(['Submitted','Review','Decision'],stage,'Company review',tkTime(c.submittedOn) == null ? 'unknown duration' : daysSince(c.submittedOn));
+  return dShell('companies',cmd,formHead(esc(c.nameEn),'Company Registration · ' + esc(c.type),[['BR no.',text(c.br)],['Risk',unknown],['CIC CompanyID',unknown],['Status',dot(c.status)]],bpf) + `<div class="u-body"><div class="u-cols">
+    ${sec('Registration',kv([['Legal name (EN)',text(c.nameEn)],['Legal name (TC)',text(c.nameTc)],['Type',text(c.type)],['BR / branch',text([c.br,c.branch].filter(Boolean).join(' / '))],['BR expiry',opsDate(c.brExpiry)],['Address',text(c.address)],['Correspondence address',text(c.corr)],['Contact',text([c.contact.name,c.contact.email,c.contact.mobile].filter(Boolean).join(' · '))],['Verification',unknown]]))}
+    ${sec(ico('spark') + ' AI cross-check of BR certificate',nb('info','BR extraction and verification results are unavailable for this record.'))}
+    ${sec('Vetting checklist',nb('info','Saved checklist and document requests are unavailable. Company decisions require a connected registration handler.'))}
+    ${sec('Documents',nb('info','Document records have not been loaded.'))}
+    ${sec('Audit trail (append-only)',nb('info','Audit history has not been loaded.'))}
+  </div></div>`);
+}
+function palLiveRequestBody(r) {
+  const it = S.pal.find(p => p.id === r.palId);
+  const price = value => value == null ? '–' : money(value);
+  const details = kv([['Item',esc(r.name || '–')],['Scheme',esc(r.scheme || '–')],['Proposed price',price(r.price)],['Details',esc(r.note || '–')],['Linked approved item',it ? esc(it.code + ' · ' + it.name) : r.palId ? 'Linked item unavailable' : '–']]);
+  if (r.kind !== 'Change request') return sec('Application details',details) + nb('info','Supporting item details and declarations are unavailable.');
+  return `<h3>Approved vs proposed</h3><div class="scroll"><table class="tbl cmp"><thead><tr><th>Field</th><th>Approved (current list)</th><th>Proposed</th></tr></thead><tbody><tr><td>Unit price (HK$)</td><td>${it ? price(it.price) : '–'}</td><td>${price(r.price)}</td></tr><tr><td>Technical specification / functions</td><td>Unavailable</td><td>Unavailable</td></tr><tr><td>Distribution channel (authorised suppliers)</td><td>${it ? esc((it.vendors || []).join(', ') || '–') : '–'}</td><td>Unavailable</td></tr></tbody></table></div>${details}`;
+}
+function dPalCorrespondence(id) {
+  const r = S.palApps.find(p => p.id === id);
+  if (!r) return dShell('palreq',C('Back','goto',{h:'#/d/palreq'},{i:'back'}),'<div class="u-body">PAL request unavailable.</div>');
+  const read = (UI.dvReads || {}).tickets;
+  const notice = read && read.state !== 'ready' ? nb(read.state === 'loading' ? 'info' : 'warn',read.state === 'loading' ? 'Loading conversations…' : 'Conversations could not be loaded. Check your access and Refresh.') : '';
+  const list = (S.tickets || []).filter(t => t.caseType === 'PAL' && t.caseId === id);
+  return dShell('palreq','',`<div class="u-body"><div class="case-conversation"><a href="#/d/palreq">← PAL requests</a><h1>${esc(r.ref)} · Correspondence</h1><p class="sub">${esc(r.kind || 'PAL request')} · ${esc(r.name || '')} · ${esc(company(r.companyId).nameEn)}</p><div class="row between">${pill(r.status)}<button class="btn" data-act="palReqOpen" data-id="${id}">View application</button></div><div class="card" style="margin-top:20px"><h2>Conversations</h2>${notice}${tkRows(list,'#/d/ticket/')}</div></div></div>`);
+}
+function dPalTicket(t) {
+  const r = S.palApps.find(p => p.id === t.caseId);
+  return dShell(r ? 'palreq' : 'tickets',C('Back','goto',{h:r ? '#/d/palcase/' + t.caseId : '#/d/tickets'},{i:'back'}),`<div class="u-body"><div class="case-conversation"><h1>${esc(t.subject)}</h1><p class="sub">${esc(t.ref)} · ${r ? tkStaffCaseLink(t) : 'PAL request unavailable'} · ${esc(company(t.companyId).nameEn)}</p>${pill(t.status)}${sec('Conversation',`<div class="thread">${(t.msgs || []).map(m => `<div class="tm"><b>${esc(m.by || '–')}</b> <small>${opsDate(m.on,true)}</small><p>${esc(m.text)}</p></div>`).join('')}</div>`)}${nb('info','Conversation updates require a connected PAL correspondence handler.')}</div></div>`);
+}
+// The reference public preview is a modal. Publication is not inferred from a listing.
+function palLivePreview() {
+  modal(`<h2>CITF website – Pre-approved List (public view)</h2>${nb('info','Publication status and the last website sync are unavailable. Listed records below are a catalogue preview, not confirmation of publication.')}<div class="scroll"><table class="tbl"><thead><tr><th>PA code</th><th>Item</th><th>Origin</th><th>Approved price / fee</th><th>Authorised suppliers</th></tr></thead><tbody>${S.pal.filter(p => p.status === 'Listed').map(p => `<tr><td>${esc(p.code)}</td><td>${esc(p.name)}</td><td>${esc(p.origin || '–')}</td><td>${p.price == null ? '–' : money(p.price)}</td><td>${esc((p.vendors || []).join(', ') || '–')}</td></tr>`).join('') || '<tr><td colspan="5">No listed records available.</td></tr>'}</tbody></table></div><div class="acts"><button class="btn" data-act="close">Close</button></div>`,true);
+}
+function palMaySetStatus(status) {
+  return !['Approved','Listed','Rejected'].includes(status) || isApprover();
+}
+function palStatusSelect(r) {
+  const options = PAL_STATUS.includes(r.status) ? PAL_STATUS : [r.status,...PAL_STATUS];
+  return `<select data-act="palStatus" data-id="${esc(r.id)}" aria-label="Status">${options.map(s => `<option ${s === r.status ? 'selected' : ''} ${palMaySetStatus(s) ? '' : 'disabled'}>${esc(s)}</option>`).join('')}</select>`;
+}
+function palUserId(value) {
+  const id = String(value || '').trim().replace(/^\{([^{}]+)\}$/, '$1').toLowerCase();
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id) ? id : '';
+}
+function palOfficerDirectory() {
+  if (UI.dvUsersState !== 'ready') return [];
+  const users = new Map();
+  (UI.dvUsers || []).forEach(u => { const id = palUserId(u.id); if (id && !users.has(id)) users.set(id,{id,name:u.name || 'Directory user'}); });
+  return [...users.values()].sort((a,b) => a.id.localeCompare(b.id));
+}
+function palOfficerSelect(r) {
+  const users = palOfficerDirectory(), current = palUserId(r.officerId);
+  const matches = users.filter(u => u.id === current);
+  const unavailable = current && !matches.length ? `<option value="${esc(current)}" selected disabled>${esc(r.officer || 'Assigned officer')} (directory unavailable)</option>` : '';
+  return `<select data-act="palOfficer" data-id="${esc(r.id)}" aria-label="Officer"><option value="">Unassigned</option>${unavailable}${users.map(u => {
+    const sameName = users.filter(other => other.name === u.name);
+    const marker = sameName.length > 1 ? ' · Directory entry ' + (sameName.findIndex(other => other.id === u.id) + 1) : '';
+    return `<option value="${esc(u.id)}" ${u.id === current ? 'selected' : ''}>${esc(u.name + marker)}</option>`;
+  }).join('')}</select>`;
+}
+function opsRestorePalControls(r) {
+  const saved = S.palApps.find(x => x.id === r.id) || r;
+  document.querySelectorAll('[data-act="palStatus"], [data-act="palOfficer"]').forEach(el => {
+    if (el.dataset.id === r.id) el.value = (el.dataset.act === 'palStatus' ? saved.status : palUserId(saved.officerId)) || '';
+  });
+}
+async function opsPatchPal(r, changes, body) {
+  if (r._saving) { opsRestorePalControls(r); return false; }
+  r._saving = true;
+  try {
+    await dvWrite('PATCH','cicapos_palapplications',dvRowId(r),body);
+    Object.assign(r,changes);
+    closeModal(); render();
+    toast('PAL record saved.');
+    return true;
+  } catch (e) {
+    toast('Could not save PAL record. No local status change was applied.',true);
+    return false;
+  } finally { delete r._saving; opsRestorePalControls(r); }
+}
+function opsPalChange(key, el) {
+  const r = S.palApps.find(x => x.id === el.dataset.id);
+  if (!r) return;
+  const fail = message => { opsRestorePalControls(r); toast(message,true); return false; };
+  const changes = {}, body = {};
+  if (key === 'palOfficer') {
+    const id = palUserId(el.value), current = palUserId(r.officerId);
+    if (el.value && !id) return fail('Select a connected Dataverse user.');
+    if (id === current) { opsRestorePalControls(r); return false; }
+    const user = palOfficerDirectory().find(u => u.id === id);
+    if (id && !user) return fail('Select a connected Dataverse user. Refresh if users could not be loaded.');
+    changes.officerId = id;
+    changes.officer = user ? user.name : '';
+    if (user) body['cicapos_casehandlerid@odata.bind'] = '/systemusers(' + user.id + ')';
+    else body.cicapos_casehandlerid = null;
+    if (id && ['Draft','Submitted',''].includes(r.status)) changes.status = 'Assigned';
+  } else {
+    changes.status = key === 'palStatus' ? el.value : el.dataset.r === 'Approved' ? 'Listed' : el.dataset.r;
+    if (!palMaySetStatus(changes.status)) return fail('Only the Reviewer / Approver can decide.');
+  }
+  if (changes.status || key !== 'palOfficer') {
+    const code = dvStatusCode(DV_PAL_ST,changes.status);
+    if (code == null) return fail('This status has no Dataverse mapping.');
+    body.cicapos_status = code;
+  }
+  return opsPatchPal(r,changes,body);
+}
+// Preserve the existing status/assignment writes, with success reported only after the API.
+['palStatus','palOfficer','palDecide'].forEach(key => {
+  const original = A[key];
+  A[key] = function(el) {
+    const r = S.palApps.find(x => x.id === el.dataset.id);
+    if (!r || !r._live) return original.call(this,el);
+    return opsPalChange(key,el);
+  };
+});
+const OPS_WEB_PREVIEW = A.webPreview;
+A.webPreview = function() { if (inCrmShell()) return palLivePreview(); return OPS_WEB_PREVIEW.call(this); };
+const OPS_PAL_EXPORT = A.palExport;
+A.palExport = function() {
+  if (!inCrmShell()) return OPS_PAL_EXPORT.call(this);
+  const rows = [['PA code','Item','Scheme','Origin','Approved price / fee (HK$)','Supplier','Funding applications','Listed since','Status']].concat(S.pal.map(p => [p.code,p.name,p.scheme,p.origin,p.price == null ? '' : p.price,(p.vendors || []).join(', '),p.apps == null ? '' : p.apps,p.listedOn,p.sourceStatus || p.status]));
+  return saveFile('CITF_Pre-approved_List_' + now().toISOString().slice(0,10) + '.xlsx',xlsx([['PAL items',rows]]));
+};
+// Keep unconnected prototype mutations visible but never fabricate success in CRM.
+['coApprove','coRfi','coReject','coChangeOk','coChangeNo','vqAssign','webSync','purgeRun','palQDlg'].forEach(key => {
+  const original = A[key];
+  if (!original) return;
+  A[key] = function(el, ...args) {
+    if (inCrmShell()) return toast('A connected handler is unavailable for this action.',true);
+    return original.call(this,el,...args);
+  };
+});
+Object.assign(A, {
+  palCorrespondenceOpen(el) { closeModal(); go('#/d/palcase/' + el.dataset.id); },
+  palRecordOpen(el) { closeModal(); go('#/d/palreq/' + el.dataset.id); }
+});
+const OPS_INSPECTION_OPEN = A.inspOpen;
+['bankFile','payCsv'].forEach(key => {
+  const original = A[key];
+  A[key] = function(...args) { return inCrmShell() ? opsPaymentCsv(key === 'bankFile') : original.apply(this,args); };
+});
+const OPS_VIEW_EXPORT = A.exportViewXlsx;
+A.exportViewXlsx = function() {
+  if (!inCrmShell() || route().parts[0] !== 'drs') return OPS_VIEW_EXPORT.call(this);
+  const table = document.querySelector('.u-grid table');
+  if (!table || opsRelated('drs')) return toast('Load disbursement requests before exporting.',true);
+  const rows = [...table.querySelectorAll('tr')].map(tr => [...tr.children].map(cell => cell.innerText.trim()));
+  saveFile('CITF_Disbursement_requests.xlsx',xlsx([['Disbursement requests',rows]]));
+};
+A.inspOpen = function(el) {
+  const i = S.inspections.find(x => x.id === el.dataset.id);
+  if (inCrmShell()) return i ? inspLiveOpen(i) : toast('Inspection unavailable. Refresh to retry.',true);
+  return OPS_INSPECTION_OPEN.call(this,el);
+};
+// These original actions only mutate prototype storage; none has a Dataverse adapter.
+['drRec','drReturn','drApprove','drQDlg','drQSave','payLetter','sample','inspSave','inspAccept','tkMine','tkReplyD','tkCloseD','tkReopenD','tkDraft','finSign','payH2H','importPaid'].forEach(key => {
+  const original = A[key];
+  if (!original) return;
+  A[key] = function(el,...args) {
+    if (inCrmShell()) return toast('A connected workflow handler is unavailable for this action. No record was changed.',true);
+    return original.call(this,el,...args);
+  };
+});
 
 try { load(); } catch (eLoad) { S = emptyStore(); }
 try { compTick(true); } catch (e0) {}
@@ -5009,7 +5485,7 @@ if (!CUR) CUR = curHash() || DEFAULT_ROUTE;
 try {
   if (UI.paneMode) {
     var d2 = getWrDataParam();
-    CUR = dataParamToRoute(d2) || CUR || '#/d/dash';
+    CUR = /^#\/d\//.test(location.hash) ? location.hash : (dataParamToRoute(d2) || CUR || '#/d/dash');
   } else if (/WebResources|d365ops/i.test(location.href)) {
     if (!CUR || CUR.indexOf('#/d/') !== 0) CUR = '#/d/dash';
   }
