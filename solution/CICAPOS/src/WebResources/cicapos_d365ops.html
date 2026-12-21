@@ -2059,7 +2059,7 @@ function dShell(on, cmdbar, body) {
   const map = `<nav class="u-map" aria-label="Site map"><div class="hb">☰</div>${Lk('#/d/dash', 'Dashboards', 'dash', 'chart')}
     <div class="grp">Operations</div>${Lk('#/d/team', 'Team and Workload', 'team', 'users')}${Lk('#/d/calc', 'Calculation Engine (optional)', 'calc', 'money')}${Lk('#/d/reports', 'Reports', 'reports', 'chart')}${Lk('#/d/search', 'Search Records', 'search', 'doc')}
     <div class="grp">Company Portal</div>${Lk('#/d/companies', 'Company Registrations', 'companies', 'users', nPend)}
-    <div class="grp">Funding</div>${Lk('#/d/apps', 'Funding Applications', 'apps', 'doc')}${Lk('#/d/tickets', 'Q&A Tickets', 'tickets', 'chat', (S.tickets || []).filter(t => t.status === 'Awaiting CIC').length)}${Lk('#/d/batches', 'Committee Batches', 'batches', 'users')}${Lk('#/d/drs', 'Disbursement Requests', 'drs', 'money', nDr)}${Lk('#/d/payments', 'Payments (Finance)', 'payments', 'money')}
+    <div class="grp">Funding</div>${Lk('#/d/apps', 'Funding Applications', 'apps', 'doc')}${Lk('#/d/tickets', 'Q&A Tickets', 'tickets', 'chat', opsPendingQueryCount())}${Lk('#/d/batches', 'Committee Batches', 'batches', 'users')}${Lk('#/d/drs', 'Disbursement Requests', 'drs', 'money', nDr)}${Lk('#/d/payments', 'Payments (Finance)', 'payments', 'money')}
     <div class="grp">Pre-approved List</div>${Lk('#/d/pal', 'PAL Items', 'pal', 'star')}${Lk('#/d/palreq', 'PAL Requests', 'palreq', 'doc')}${Lk('#/d/review', 'Annual Review', 'review', 'cal')}
     <div class="grp">Compliance</div>${Lk('#/d/inspections', 'Inspections', 'inspections', 'check')}${Lk('#/d/compliance', 'Post-award Compliance', 'compliance', 'flag', (S.comp ? S.comp.nc.filter(n => n.status === 'Under review').length : 0))}${Lk('#/d/emails', 'Email Log', 'emails', 'mail')}${Lk('#/d/audit', 'System Audit Trail', 'audit', 'lock')}
     <div class="grp">CITF Setup</div>${Object.entries(MASTER_DEF).map(([k, v]) => Lk('#/d/master/' + k, v.title, 'm_' + k, v.icon)).join('')}
@@ -2113,12 +2113,12 @@ function dDash() {
 }
 
 /* ---------- company registrations ---------- */
-const vStatus = c => c.pendingChange ? 'Profile change to review' : c.status === 'RFI' ? 'Awaiting information (RFI)' : c.status === 'Pending Vetting' ? (c.vetter ? 'In vetting' : 'New – unassigned') : c.status;
+const vStatus = c => c._live ? c.cicStatus || 'Unknown' : c.pendingChange ? 'Profile change to review' : c.status === 'RFI' ? 'Awaiting information (RFI)' : c.status === 'Pending Vetting' ? (c.vetter ? 'In vetting' : 'New – unassigned') : c.status;
 const ageBand = c => { if (tkTime(c.submittedOn) == null) return ''; const d = (now() - new Date(c.submittedOn)) / 864e5; return d < 1 ? '1 · Last 24 hours' : d <= 7 ? '2 · Last 7 days' : d <= 14 ? '3 · 8–14 days' : '4 · Over 14 days'; };
 function dCompanies() { if (!UI.sel.coAll) return dVetQueue();
   const all = UI.sel.coAll; const rows = registrationRows().filter(c => all || c.status === 'Pending Vetting' || c.status === 'RFI' || c.pendingChange).sort((a, b) => (b.submittedOn || '').localeCompare(a.submittedOn || ''));
   const cols = [{h:'Company', txt:c => c.nameEn, v:c => `<a href="#/d/company/${c.id}">${esc(c.nameEn)}</a>`}, {h:'BR no.', v:c => esc(c.br)}, {h:'Type', v:c => esc(c.type)}, {h:'Submitted', v:c => opsDate(c.submittedOn, true)},
-    {h:'Risk', v:c => dot(c.risk || "–")}, {h:'AI flags', v:c => c.ai.flags.filter(f => !/valid/.test(f)).length ? `<span style="color:#C50F1F">${c.ai.flags.filter(f => !/valid/.test(f)).length} flag(s)</span>` : '–'}, {h:'Status', v:c => dot(c.pendingChange ? 'Pending review' : c.status)}, {h:'CompanyID', v:c => esc(c._live ? '–' : c.companyId || '–')}];
+    {h:'Risk', v:c => dot(c.risk || "–")}, {h:'AI flags', v:c => c.ai.flags.filter(f => !/valid/.test(f)).length ? `<span style="color:#C50F1F">${c.ai.flags.filter(f => !/valid/.test(f)).length} flag(s)</span>` : '–'}, {h:'Status', v:c => dot(c._live ? c.cicStatus || 'Unknown' : c.pendingChange ? 'Pending review' : c.status)}, {h:'CompanyID', v:c => esc(c._live ? '–' : c.companyId || '–')}];
   return dShell('companies', C('Refresh', 'refresh', {}, {i:'ref'}) + C('Export to Excel', 'exportViewXlsx', {}, {i:'excel'}),
     `<div class="u-body">${viewHead('', {select:`<select class="vsel" data-act="coView" aria-label="View"><option ${all ? '' : 'selected'}>Vetting queue</option><option ${all ? 'selected' : ''}>All companies</option></select>`})}${grid('co', cols, rows, {empty:'Nothing waiting for review.'})}
     ${nb('info', inCrmShell() ? 'Company registration records only. Verification, AI evidence and decision handling are unavailable.' : 'New registrations from the Company Portal land here. Approving issues the CIC CompanyID, creates the Okta account by SCIM and emails the Company Admin. Every action is written to the audit log.')}</div>`); }
@@ -2279,7 +2279,7 @@ function dApp(id, tab) {
   if (tab === 'items') body = subgrid('Items', [{h:'#', v:it => a.items.indexOf(it) + 1}, {h:'Item', v:it => `<b>${esc(it.product)}</b> <small>${esc(it.paCode || it.model)}</small><br><small>${esc(it.plan)}</small>`}, {h:'Type', v:it => it.type === 'PA' ? 'Pre-approved' : 'Non-PA'}, {h:'Qty', v:it => it.qty}, {h:'Amount', v:it => money(itemAmt(it))},
     {h:'AI check', v:it => it.aiCheck === 'flag' ? `<span style="color:#C50F1F">${esc(it.aiNote)}</span>` : '<span style="color:#107C10">✓ matches quotation</span>'}, {h:'Officer comment (field-level)', v:it => `<input data-act="itComment" data-id="${id}" data-it="${it.id}" value="${esc(it.comment || '')}" placeholder="Comment on this item" style="width:220px;height:28px;border:1px solid #D1D1D1;border-radius:3px;padding:0 6px">`}], a.items);
   if (tab === 'docs') body = subgrid('Documents · SharePoint /CITF/2027/' + a.ref, [{h:'Document', v:d => esc(d.type)}, {h:'File (auto-named)', v:d => '📄 ' + esc(a.ref + '-' + d.type.split(' ')[0] + (a.docs.filter(x => x.type === d.type).indexOf(d) + 1) + '.pdf')}, {h:'Original name', v:d => esc(d.file)}, {h:'AI', v:d => d.ai === 'ok' ? '<span style="color:#107C10">✓ Read</span>' : `<span style="color:#C50F1F">${esc(d.note)}</span>`}, {h:'Version', v:d => 'v' + (d.ver || 1) + (d.prev && d.prev.length ? `<br><small style="color:var(--u-muted)">${d.prev.map(p => 'v' + p.ver + ': ' + esc(p.file)).join('<br>')}</small>` : '')}], a.docs);
-  if (tab === 'qa') body = subgrid('Q&A tickets (D365 e-ticketing)', [{h:'#', v:q => a.queries.indexOf(q) + 1}, {h:'Field', v:q => esc(q.field)}, {h:'Query', v:q => esc(q.q)}, {h:'Due', v:q => fmtD(q.due)}, {h:'Read by applicant', v:q => q.read ? fmtDT(q.read) : '–'}, {h:'Answer', v:q => q.ans ? esc(q.ans) + (q.file ? ' 📄' : '') : dot('Pending information')}], a.queries, C('New query', 'qDlg', {id}, {i:'add', dis:!vetting || !isOfficer()})) + subgrid('Enquiry tickets on this case (incl. its disbursement requests)', [{h:'Ticket', v:t => `<a href="#/d/ticket/${t.id}">${t.ref}</a>`}, {h:'Linked to', v:t => tkCase(t).ref}, {h:'Subject', v:t => esc(t.subject)}, {h:'Last update', v:t => tkDate(tkLast(t).on)}, {h:'Status', v:t => dot(t.status)}], tks().filter(t => (['Funding','Application'].includes(t.caseType) && t.caseId === id) || (t.caseType === 'Disbursement' && S.drs.some(d => d.id === t.caseId && d.appId === id))));
+  if (tab === 'qa') body = subgrid('Q&A tickets (D365 e-ticketing)', [{h:'#', v:q => a.queries.indexOf(q) + 1}, {h:'Field', v:q => esc(q.field)}, {h:'Query', v:q => esc(q.q)}, {h:'Due', v:q => fmtD(q.due)}, {h:'Read by applicant', v:q => q.read ? fmtDT(q.read) : '–'}, {h:'Answer', v:q => q.ans ? esc(q.ans) + (q.file ? ' 📄' : '') : dot('Pending information')}], a.queries, C('New query', 'qDlg', {id}, {i:'add', dis:!vetting || !isOfficer()})) + subgrid('Enquiry tickets on this case (incl. its disbursement requests)', [{h:'Ticket', v:t => `<a href="#/d/ticket/${t.id}">${t.ref}</a>`}, {h:'Linked to', v:t => tkCase(t).ref}, {h:'Subject', v:t => esc(t.subject)}, {h:'Last update', v:t => tkDate(tkLast(t).on)}, {h:'Status', v:t => dot(t.status)}], tks().filter(t => opsQueryVisible(t) && ((['Funding','Application'].includes(t.caseType) && t.caseId === id) || (t.caseType === 'Disbursement' && S.drs.some(d => d.id === t.caseId && d.appId === id)))));
   if (tab === 'letters') { const ls = (S.letters || []).filter(l => l.appId === id);
     body = subgrid('Letters issued', [{h:'Letter no.', v:l => `<a href="#" data-act="letterView" data-lid="${l.id}">${esc(l.no)}</a>`}, {h:'Type', v:l => esc(letterTpl(l.kind).name)}, {h:'Issued', v:l => fmtD(l.on)}, {h:'By', v:l => esc(l.by)}, {h:'Filed', v:() => 'SharePoint · portal'}], ls) + nb('info', 'Use <b>Generate letter</b> to preview any letter from its template, then issue it. Approval, rejection and payment letters are also issued automatically at the decision and payment steps.'); }
   if (tab === 'related') { const rel = related(a.companyId); const grp = [c].concat(rel.map(x => x.c));
@@ -2316,7 +2316,7 @@ function dDr(id) { const d = dr(id); if (!d) return dShell('drs', '', '<div clas
   const lines = d.lines.map(l => { const it = (a.items || []).find(i => i.id === l.itemId) || {product:'', approved:null}; return {id:l.itemId, it, l}; });
   return dShell('drs', cmd, formHead(d.ref, 'Disbursement Request · ' + esc(a.ref) + ' · ' + esc(c.nameEn), [['Type', d.type], ['Claimed', money(sum(d.lines, l => l.claim))], ['Officer', esc(d.officer)], ['Status', dot(st)]], bpfBar(['Submitted', 'Review', 'Approval', 'Finance', 'Paid'], stage, 'Disbursement', daysSince(d.submittedOn))) +
   `<div class="u-body">${(d.queries||[]).length ? `<div class="card" style="margin-bottom:12px"><h3>Clarification Q&amp;A</h3><table class="tbl"><thead><tr><th>#</th><th>Topic</th><th>Query</th><th>Due</th><th>Reply</th></tr></thead><tbody>${d.queries.map((q,i)=>`<tr><td>${i+1}</td><td>${esc(q.field)}</td><td>${esc(q.q)}</td><td>${fmtD(q.due)}</td><td>${q.ans?esc(q.ans)+' <small>('+fmtDT(q.ansOn)+')</small>':'<span class="pill warn">Awaiting</span>'}</td></tr>`).join('')}</tbody></table></div>` : ''}<div class="u-cols">${subgrid('Balance sheet – item by item', [{h:'Item', v:x => esc(x.it.product)}, {h:'Approved grant', v:x => money(x.it.approved)}, {h:'This claim', v:x => money(x.l.claim)}, {h:'Instalment', v:() => d.type === 'First instalment' ? 'First – up to ' + Math.round(rule('drFirst') * 100) + '%' : 'Final – remaining ' + (100 - Math.round(rule('drFirst') * 100)) + '%'}, {h:'Check', v:x => { const lim = d.type === 'First instalment' ? Math.round(x.it.approved * rule('drFirst')) : x.it.approved; return x.l.claim <= lim ? '<span style="color:#107C10">✓ within ' + money(lim) + '</span>' : '<b style="color:#C50F1F">Over-claim (limit ' + money(lim) + ')</b>'; }}], lines)}
-  ${subgrid('Enquiry tickets on this request', [{h:'Ticket', v:t => `<a href="#/d/ticket/${t.id}">${t.ref}</a>`}, {h:'Subject', v:t => esc(t.subject)}, {h:'Last update', v:t => tkDate(tkLast(t).on)}, {h:'Status', v:t => dot(t.status)}], tks().filter(t => t.caseId === d.id))}
+  ${subgrid('Enquiry tickets on this request', [{h:'Ticket', v:t => `<a href="#/d/ticket/${t.id}">${t.ref}</a>`}, {h:'Subject', v:t => esc(t.subject)}, {h:'Last update', v:t => tkDate(tkLast(t).on)}, {h:'Status', v:t => dot(t.status)}], tks().filter(t => t.caseId === d.id && opsQueryVisible(t)))}
   ${d.exp ? subgrid('Expense reconciliation (submitted by applicant)', [{h:'Supplier', v:e => esc(e.sup)}, {h:'Invoice', v:e => esc(e.inv) + (e.date ? '<br><small>' + fmtD(e.date) + '</small>' : '')}, {h:'Amount', v:e => money(+e.amt)}, {h:'Mapped to', v:e => esc((a.items.find(i => i.id === e.item) || {}).product || '–')}], d.exp) : ''}
   ${(d.aiReview ? nb(d.aiReview.pass ? 'ok' : 'warn', '<b>AI automatic check (on submit)</b> — ' + esc(d.aiReview.summary)) : '')}${sec(ico('spark') + ' AI evidence verification', d.docs.map(x => nb(x.ai === 'ok' ? 'ok' : 'warn', `<b>${esc(x.type)}</b> · ${esc(x.file)} — ${esc(x.note || 'Read; matches approved item and amount')}`)).join('') + '<small style="color:var(--u-muted)">Same auto-check pattern as funding submit: invoice, PO, delivery note and payment proof are matched to approved items; dates and amounts are cross-checked.</small>')}
   ${sec('Payment instruction (compiled on approval)', d.pay ? kv([['Bank code', esc(d.pay.code)], ['Account no.', esc(d.pay.acct)], ['Account name', esc(d.pay.name)], ['Amount', money(d.pay.amount)], ['Reference', esc(d.pay.ref)], ['Particular', esc(d.pay.part)]]) : '<small style="color:var(--u-muted)">Generated automatically when the DR is approved.</small>')}</div></div>`); }
@@ -2336,10 +2336,10 @@ function dPalCase(id) {
   const terminal = ['Listed', 'Approved', 'Rejected', 'Withdrawn'].includes(st);
   const step = {Draft:0, Submitted:0, Assigned:1, 'Under review':2, 'Under internal review':2, 'Pending information':2, 'ID Team assessment':3, 'Final review':3, 'VSC assessment':3, 'MC-CITF assessment':3, 'With committee':3, Listed:4, Approved:4, Rejected:4, Withdrawn:4}[st] ?? 0;
   let cmd = '';
-  if (!terminal) cmd += C('Raise query', 'palQDlg', {id}, {i:'chat', dis:!isOfficer()}) + C('Reject', 'palDecide', {id, r:'Rejected'}, {i:'x', dis:!palMaySetStatus('Rejected')}) + C('Approve', 'palDecide', {id, r:'Approved'}, {i:'check', dis:!palMaySetStatus('Listed')});
+  if (!terminal) cmd += C('Raise query', 'palQDlg', {id}, {i:'chat', dis:!isOfficer()}) + C('Reject', 'palDecide', {id, r:'Rejected'}, {i:'x', dis:!palMaySetStatus('Rejected',r)}) + C('Approve', 'palDecide', {id, r:'Approved'}, {i:'check', dis:!palMaySetStatus('Listed',r)});
   cmd += SEP + C('Back', 'goto', {h:'#/d/palreq'}, {i:'back'});
   const steps = ['Submitted', 'Assigned', 'Under review', 'Assessment', 'Decision'];
-  return dShell('palreq', cmd, formHead(r.ref || '–', esc(r.kind || 'PAL application') + ' · ' + esc(company(r.companyId).nameEn || ''), [['Item', esc(r.name || '–')], ['Submitted', opsDate(r.submittedOn,true)], ['Officer', r._live ? palOfficerSelect(r) : officerSelect('palOfficer', id, r.officer || '')], ['Status', palStatusSelect(r)]],
+  return dShell('palreq', cmd, formHead(r.ref || '–', esc(r.kind || 'PAL application') + ' · ' + esc(company(r.companyId).nameEn || ''), [['Item', esc(r.name || '–')], ['Submitted', opsDate(r.submittedOn,true)], ['Officer', palOfficerSelect(r)], ['Status', palStatusSelect(r)]],
     bpfBar(steps, terminal ? steps.length : step, 'PAL application', tkTime(r.submittedOn) == null ? 'unknown duration' : daysSince(r.submittedOn))) + `<div class="u-body">${palReqView(r, true)}</div>`); }
 /* ---------- inspections ---------- */
 function dInspections() { if (inCrmShell()) return dInspectionsLive(); const cols = [{h:'Case', txt:i => app(i.appId).ref, v:i => `<a href="#" data-act="inspOpen" data-id="${i.id}">${app(i.appId).ref}</a>`}, {h:'Applicant', v:i => esc(company(app(i.appId).companyId).nameEn)}, {h:'Method', v:i => esc(i.method)}, {h:'Visit date', v:i => fmtD(i.date)}, {h:'Officer', v:i => esc(i.officer)}, {h:'Result', v:i => (i.result ? dot(i.result) : '–') + (i.locked ? ' <small title="Locked in the audit trail">🔒</small>' : '')}, {h:'Status', v:i => dot(i.status)}];
@@ -2978,41 +2978,41 @@ function qaSeed(S0, app, item) { const keep = S; S = S0; S.tickets = []; S.seq.t
 function myCases(c) { const apps = S.apps.filter(a => a.companyId === c.id && !preSubmit(a));
   return apps.flatMap(a => [{v:'app:' + a.id, l:a.ref + ' · ' + (a.project || 'application')}].concat(S.drs.filter(d => d.appId === a.id).map(d => ({v:'dr:' + d.id, l:d.ref + ' · ' + drLabel(d.type) + ' for ' + a.ref})))); }
 function tkRows(list, base) { return `<div class="scroll"><table class="tbl"><thead><tr><th>Ticket</th><th>Linked to</th><th>Subject</th><th>Last update</th><th>Status</th></tr></thead><tbody>${list.slice().sort(tkNewest).map(t => `<tr><td><a href="${base}${t.id}">${t.ref}</a></td><td>${tkCase(t).ref}<br><small class="hint">${t.caseType}</small></td><td>${esc(t.subject)}<br><small class="hint">${esc(t.cat)}</small></td><td>${tkDate(tkLast(t).on)}<br><small class="hint">${tkLast(t).by ? (tkLast(t).from === 'cic' ? 'CIC replied' : 'You wrote') : '—'}</small></td><td>${pill(t.status === 'Awaiting applicant' ? 'Reply needed' : t.status)}</td></tr>`).join('') || '<tr><td colspan="5">No messages yet.</td></tr>'}</tbody></table></div>`; }
-function vMessages(x) { if (needLogin()) return ''; const c = myCo(); const mine = tks().filter(t => t.companyId === c.id);
+function vMessages(x) { if (needLogin()) return ''; const c = myCo(); const mine = tks().filter(t => t.companyId === c.id && opsQueryVisible(t));
   if (x === 'new') { const F = UI.tkForm || {}; const cases = myCases(c);
     return pPage('msg', `<a href="#/p/messages">← Messages</a><h1>Ask CIC a question</h1><p class="sub">Every message is linked to an application or disbursement request, so the officer handling it sees the full history.</p>
     <form class="card" data-form onsubmit="return false"><div class="grid g2">${fld('About', 'cs', F.cs || '', {type:'select', req:1, options:cases.map(o => [o.v, o.l])})}${fld('Topic', 'cat', F.cat || '', {type:'select', req:1, options:TK_CATS})}</div>
       <div class="note info">Questions about rules, documents or your funding cap? <a href="#" data-act="buddy">CIC Buddy</a> answers instantly from the CITF guidelines.</div>
       ${fld('Subject', 'subject', F.subject || '', {req:1})}${fld('Your question', 'text', F.text || '', {type:'textarea', req:1, rows:5})}<label class="chk"><input type="checkbox" name="file"> Attach a file (sample)</label>${err('tk')}
       <div class="row"><button class="btn pri" data-act="tkSend">Send to CIC</button><a class="btn ghost" href="#/p/messages">Cancel</a></div></form>`); }
-  if (x) { const t = tks().find(y => y.id === x && y.companyId === c.id); if (!t) return pPage('msg', '<div class="card">Not found</div>'); const k = tkCase(t);
+  if (x) { const t = tks().find(y => y.id === x && y.companyId === c.id && opsQueryVisible(y)); if (!t) return pPage('msg', '<div class="card">Not found</div>'); const k = tkCase(t);
     (t.msgs || []).forEach(m => { if (m.from === 'cic' && !m.read) m.read = now().toISOString(); });
     return pPage('msg', `<a href="#/p/messages">← Messages</a><div class="row between"><div><h1>${esc(t.subject)}</h1><p class="sub">${t.ref} · ${t.caseType} <a href="#/p/app/${k.app.id}/${t.caseType === 'Disbursement' ? 'dr' : 'overview'}">${k.ref}</a> · ${esc(t.cat)}</p></div>${pill(t.status === 'Awaiting applicant' ? 'Reply needed' : t.status)}</div>
     <div class="card"><div class="thread">${(t.msgs || []).filter(m => !m.internal).map(m => `<div class="tm ${m.from === 'cic' ? 'cic' : 'me'}"><div class="tmh"><b>${m.from === 'cic' ? 'CIC · ' + esc(m.by) : esc(m.by)}</b><small>${tkDate(m.on)}</small></div><div>${esc(m.text)}</div>${m.file ? `<small>📄 ${esc(m.file)}</small>` : ''}</div>`).join('')}</div></div>
     ${t.status === 'Closed' ? `<div class="card"><span>This ticket is closed.</span><button class="btn sm ghost" data-act="tkReopen" data-id="${t.id}" style="align-self:flex-start">Reopen</button></div>` : `<form class="card" data-form onsubmit="return false"><h2>Reply</h2>${fld('Message', 'text', '', {type:'textarea', rows:4})}<label class="chk"><input type="checkbox" name="file"> Attach a file (sample)</label>${err('tkr')}<div class="row"><button class="btn pri" data-act="tkReply" data-id="${t.id}">Send</button><button class="btn ghost" data-act="tkClose" data-id="${t.id}">My question is answered – close</button></div></form>`}`); }
   return pPage('msg', `<div class="row between"><div><h1>Messages</h1><p class="sub">Your questions to CIC, each linked to an application or disbursement request.</p></div><button class="btn pri" data-act="tkNew">+ Ask CIC a question</button></div>
     <div class="card">${tkRows(mine, '#/p/messages/')}</div>`); }
-function tkBlock(a, drId) { const list = tks().filter(t => drId ? t.caseType === 'Disbursement' && t.caseId === drId : (t.caseType === 'Application' && t.caseId === a.id) || (t.caseType === 'Disbursement' && S.drs.some(d => d.id === t.caseId && d.appId === a.id)));
+function tkBlock(a, drId) { const list = tks().filter(t => opsQueryVisible(t) && (drId ? t.caseType === 'Disbursement' && t.caseId === drId : (t.caseType === 'Application' && t.caseId === a.id) || (t.caseType === 'Disbursement' && S.drs.some(d => d.id === t.caseId && d.appId === a.id))));
   return `<div class="card"><div class="row between"><h2>Messages about this ${drId ? 'request' : 'application'}</h2><button class="btn sm" data-act="tkNew" data-cs="${drId ? 'dr:' + drId : 'app:' + a.id}">+ Ask CIC</button></div>${tkRows(list, '#/p/messages/')}</div>`; }
 
 /* ---------- D365 ---------- */
 function dTickets() { if (typeof inCrmShell === "function" && inCrmShell()) return dTicketsLive(); const tab = UI.tkTab || 'enq';
-  const tabs = [['enq', 'Enquiry tickets (' + tks().filter(t => t.status === 'Awaiting CIC').length + ' awaiting CIC)'], ['fq', 'Formal queries on applications']].map(t => `<a href="#" data-act="tkTab" data-t="${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</a>`).join('');
+  const tabs = [['enq', 'Enquiry tickets (' + tks().filter(t => t.status === 'Awaiting CIC' && opsQueryVisible(t)).length + ' awaiting CIC)'], ['fq', 'Formal queries on applications']].map(t => `<a href="#" data-act="tkTab" data-t="${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</a>`).join('');
   let body;
   if (tab === 'enq') body = grid('tkt', [{h:'Ticket', txt:t => t.ref + t.subject, v:t => `<a href="#/d/ticket/${t.id}">${t.ref}</a>`}, {h:'Linked case', v:t => tkStaffCaseLink(t) + `<br><small style="color:var(--u-muted)">${esc(t.caseType)}</small>`}, {h:'Company', v:t => esc(company(t.companyId).nameEn)}, {h:'Subject', wrap:1, v:t => esc(t.subject) + '<br><small style="color:var(--u-muted)">' + esc(t.cat) + '</small>'}, {h:'Owner', v:t => esc(t.owner || '–')}, {h:'Waiting', v:t => t.status === 'Awaiting CIC' && tkAge(t) !== null ? `<span style="color:${tkAge(t) >= TK_SLA_DAYS ? '#C50F1F' : 'inherit'};font-weight:${tkAge(t) >= TK_SLA_DAYS ? 600 : 400}">${tkAge(t)} d</span>` : '–'}, {h:'Status', v:t => dot(t.status)}],
-      tks().slice().sort((x, y) => (x.status === 'Awaiting CIC' ? 0 : 1) - (y.status === 'Awaiting CIC' ? 0 : 1) || tkOldest(x, y)), {noSel:1, empty:'No tickets.'})
+      tks().filter(opsQueryVisible).sort((x, y) => (x.status === 'Awaiting CIC' ? 0 : 1) - (y.status === 'Awaiting CIC' ? 0 : 1) || tkOldest(x, y)), {noSel:1, empty:'No tickets.'})
     + nb('info', `Applicants open tickets from the portal; officers can also start one from a case. Every message is logged against the Application ID or Disbursement ID. Target: reply within ${TK_SLA_DAYS} working days (red when overdue).`);
   else { const rows = S.apps.flatMap(a => a.queries.map(q => Object.assign({}, q, {a})));
     body = grid('tk', [{h:'Application', txt:q => q.a.ref, v:q => `<a href="#/d/app/${q.a.id}/qa">${q.a.ref}</a>`}, {h:'Applicant', v:q => esc(company(q.a.companyId).nameEn)}, {h:'Field', v:q => esc(q.field)}, {h:'Asked', v:q => fmtD(q.on)}, {h:'Reply due', v:q => fmtD(q.due)}, {h:'Read', v:q => q.read ? '✓' : '–'}, {h:'Status', v:q => dot(q.ans ? 'Completed' : 'Pending information')}], rows, {noSel:1, empty:'No formal queries.'})
       + nb('info', 'Formal queries are raised by the officer during vetting and stop the clock (status Pending information). Reminders go automatically.'); }
   return dShell('tickets', C('Refresh', 'refresh', {}, {i:'ref'}), `<div class="u-body">${viewHead('Q&A Tickets')}<nav class="u-tabs" style="margin-bottom:12px">${tabs}</nav>${body}</div>`); }
-function dTicket(id) { const t = tks().find(x => x.id === id); if (!t) return dShell('tickets', '', '<div class="u-body">Not found</div>'); if (t.caseType === 'PAL') return dPalTicket(t); if (t._live) return dTicketLive(t); const k = tkCase(t), c = company(t.companyId);
+function dTicket(id) { const t = tks().find(x => x.id === id); if (!t) return dShell('tickets', '', '<div class="u-body">Not found</div>'); if (t._live) return dTicketLive(t); if (t.caseType === 'PAL') return dPalTicket(t); const k = tkCase(t), c = company(t.companyId);
   const cmd = (t.status !== 'Closed' ? C('Assign to me', 'tkMine', {id}, {i:'assign'}) + C('Close ticket', 'tkCloseD', {id}, {i:'check'}) : C('Reopen', 'tkReopenD', {id}, {i:'ref'})) + SEP + C('Back', 'goto', {h:'#/d/tickets'}, {i:'back'});
   return dShell('tickets', cmd, formHead(t.ref + ' · ' + esc(t.subject), 'Q&A ticket · ' + esc(t.cat), [['Linked case', tkStaffCaseLink(t)], ['Company', esc(c.nameEn)], ['Owner', esc(t.owner || '–')], ['Status', dot(t.status)]]) +
   `<div class="u-body"><div class="u-cols" style="grid-template-columns:2fr 1fr">${sec('Conversation (logged against ' + k.ref + ')', `<div class="thread">${(t.msgs || []).map(m => `<div class="tm ${m.from === 'cic' ? 'me' : 'cic'} ${m.internal ? 'int' : ''}"><div class="tmh"><b>${m.from === 'cic' ? esc(m.by) + ' (CIC)' : esc(m.by) + ' · ' + esc(c.nameEn)}</b><small>${tkDate(m.on)}${m.internal ? ' · internal note' : m.from === 'cic' && m.read ? ' · read ' + tkDate(m.read) : ''}</small></div><div>${esc(m.text)}</div>${m.file ? `<small>📄 ${esc(m.file)}</small>` : ''}</div>`).join('')}</div>
     ${t.status !== 'Closed' ? `<div data-form style="display:flex;flex-direction:column;gap:6px;margin-top:10px"><textarea id="tkTxt" name="text" rows="4" style="width:100%;font:inherit;font-size:13px;padding:8px;border:1px solid #D1D1D1;border-radius:4px" placeholder="Write a reply to the applicant">${esc(UI.tkDraft && UI.tkDraft.id === id ? UI.tkDraft.text : '')}</textarea>
       <label class="chk"><input type="checkbox" name="internal"> Internal note (not visible to the applicant)</label><div class="row"><button class="u-btn pri" data-act="tkReplyD" data-id="${id}">Send</button><button class="u-btn" data-act="tkDraft" data-id="${id}">${ico('spark')} Copilot: draft a reply</button></div></div>` : ''}`)}
-    ${sec('Case context', kv([['Case', k.ref + ' · ' + t.caseType], ['Status', esc(t.caseType === 'Disbursement' ? (k.d ? k.d.status : '–') : (k.app ? k.app.status : '–'))], ['Applicant contact', esc(c.contact.name + ' · ' + c.contact.email)], ['Other tickets on this case', String(tks().filter(x => x.caseId === t.caseId && x.id !== t.id).length)]]))}</div></div>`); }
+    ${sec('Case context', kv([['Case', k.ref + ' · ' + t.caseType], ['Status', esc(t.caseType === 'Disbursement' ? (k.d ? k.d.status : '–') : (k.app ? k.app.status : '–'))], ['Applicant contact', esc(c.contact.name + ' · ' + c.contact.email)], ['Other tickets on this case', String(tks().filter(x => x.caseId === t.caseId && x.id !== t.id && opsQueryVisible(x)).length)]]))}</div></div>`); }
 function tkSuggest(t) { const k = tkCase(t), a = k.app;
   if (t.cat === 'Disbursement and payment' && k.d) { const st = DR_STAGES[drStage(k.d) === 5 ? 4 : drStage(k.d)]; return `Dear ${company(t.companyId).contact.name},\nThank you for your message. ${k.ref} is now at the “${st}” stage. Once approved, Finance normally releases payment within 10 working days, and you will receive a payment letter in the portal. You can follow each step on the Disbursement tab of ${a.ref}.\nCITF Secretariat`; }
   if (/rent/i.test(t.subject + t.msgs.map(m => m.text).join(' '))) return `Dear Applicant,\nUnder the CITF Application Framework, rental of equipment is funded at ${Math.round(rule('ratioRental') * 100)}% of the rental cost, while purchase is funded at ${Math.round(rule('ratioStd') * 100)}% (${Math.round(rule('ratioLocal') * 100)}% for locally developed technology). Please select “rental” for the item in your application and upload the rental quotation.\nCITF Secretariat`;
@@ -3409,7 +3409,7 @@ function palReqView(r, page) { const it = S.pal.find(x => x.id === r.palId), can
   const acts = !can ? '' : r.kind === 'Delisting request' ? (['Acknowledged', 'Under assessment'].includes(r.status) ? (isOfficer() ? `<button class="btn pri" data-act="dlStep" data-id="${r.id}" data-s="assess">Complete assessment</button>` : '<span class="hint">Case handler (CITF Officer) assesses first.</span>')
       : r.status === 'Under review' ? (isApprover() ? `<button class="btn danger" data-act="dlStep" data-id="${r.id}" data-s="reject">Reject</button><button class="btn pri" data-act="dlStep" data-id="${r.id}" data-s="review">${r.committee === 'Yes' ? 'Endorse and submit to committee' : 'Approve delisting'}</button>` : '<span class="hint">Sign in as Reviewer / Approver.</span>')
       : r.status === 'With committee' ? (isApprover() ? `<button class="btn danger" data-act="dlStep" data-id="${r.id}" data-s="reject">Committee rejected</button><button class="btn pri" data-act="dlStep" data-id="${r.id}" data-s="committee">Record committee approval</button>` : '<span class="hint">Sign in as Reviewer / Approver to record the committee decision.</span>') : '')
-    : (palMaySetStatus('Listed') ? `<button class="btn danger" data-act="palDecide" data-id="${r.id}" data-r="Rejected">Reject</button><button class="btn pri" data-act="palDecide" data-id="${r.id}" data-r="Approved">Approve</button>` : '<span class="hint">Sign in as Reviewer / Approver to decide.</span>');
+    : (palMaySetStatus('Listed',r) ? `<button class="btn danger" data-act="palDecide" data-id="${r.id}" data-r="Rejected">Reject</button><button class="btn pri" data-act="palDecide" data-id="${r.id}" data-r="Approved">Approve</button>` : '<span class="hint">Sign in as Reviewer / Approver to decide.</span>');
   r.queries = r.queries || [];
   const qa = `<h3>Clarification Q&amp;A (PAL-08)</h3>${(r.queries.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>Topic</th><th>Query</th><th>Due</th><th>Vendor reply</th></tr></thead><tbody>${r.queries.map((q,i)=>`<tr><td>${i+1}</td><td>${esc(q.field)}</td><td>${esc(q.q)}</td><td>${fmtD(q.due)}</td><td>${q.ans ? esc(q.ans) + (q.file ? ' 📄' : '') + ' <small>(' + fmtDT(q.ansOn) + ')</small>' : '<span class="pill warn">Awaiting vendor</span>'}</td></tr>`).join('')}</tbody></table></div>` : '<span class="hint">No queries yet. Officers can raise a case-linked clarification before deciding.</span>')}
     ${can && isOfficer() ? `<div class="row" style="margin-top:8px"><button class="btn" data-act="palQDlg" data-id="${r.id}" ${r._live ? 'disabled title="A connected correspondence handler is unavailable."' : ''}>Raise query</button></div>` : ''}`;
@@ -4416,7 +4416,7 @@ function initPaneMode() {
 UI.dvLive = UI.dvLive || { on: false, asof: null, err: null, counts: {} };
 const DV_APP_ST = {542400000:'Draft',542400001:'Submitted',542400002:'Assigned',542400003:'Under review',542400004:'Pending information',542400005:'ID Team assessment',542400006:'Review',542400007:'Final review',542400008:'VSC assessment',542400009:'Approved',542400010:'Rejected',542400011:'Withdrawn',542400012:'Pending endorsement'};
 const DV_CO_ST = {542400000:'Draft',542400001:'Pending Vetting',542400002:'Pending Vetting',542400003:'RFI',542400004:'Verified',542400005:'Rejected',542400006:'Withdrawn'};
-const DV_DR_ST = {542400000:'Draft',542400001:'Submitted',542400002:'Vetting',542400003:'Vetting',542400004:'Pending approval',542400005:'Vetting',542400006:'Paid',542400007:'Returned'};
+const DV_DR_ST = {542400000:'Draft',542400001:'Submitted',542400002:'Assigned',542400003:'Under review',542400004:'Review',542400005:'Spot check',542400006:'Approved',542400007:'Rejected'};
 const DV_PAL_ST = {542400000:'Draft',542400001:'Submitted',542400002:'Assigned',542400003:'Under review',542400004:'ID Team assessment',542400005:'Final review',542400006:'VSC assessment',542400007:'MC-CITF assessment',542400008:'Listed',542400009:'Rejected',542400010:'Withdrawn'};
 function dvStatusCode(map, label) {
   const keys = Object.keys(map);
@@ -4444,24 +4444,12 @@ function persistAssign(a, name) {
   return dvWrite('PATCH', 'cicapos_fundingapplications', id, body).catch(function (e) { toast('Could not assign: ' + (e && e.message || e), true); });
 }
 function persistPalStatus(r, opts) {
-  opts = opts || {};
-  const id = dvRowId(r);
-  if (!id || typeof dvWrite !== 'function') return Promise.resolve();
-  let label = r.status;
-  if (label === 'Approved' && r.kind !== 'Delisting request') label = 'Listed';
-  const code = dvStatusCode(DV_PAL_ST, label);
-  const body = {};
-  if (code != null) body.cicapos_status = code;
-  if (opts.assign) {
-    const u = palOfficerDirectory().find(x => x.id === palUserId(r.officerId));
-    if (u) body['cicapos_casehandlerid@odata.bind'] = '/systemusers(' + u.id + ')';
-    else if (!r.officerId) body.cicapos_casehandlerid = null;
-    else { toast('The selected case handler is unavailable in the connected directory.', true); return Promise.resolve(); }
-  }
-  if (!Object.keys(body).length) return Promise.resolve();
-  return dvWrite('PATCH', 'cicapos_palapplications', id, body).catch(function (e) { toast('Could not save PAL status: ' + (e && e.message || e), true); });
+  if (opsPalConnected(r)) toast('PAL changes require a verified role and transition contract. No record was changed.',true);
+  // Legacy demonstration handlers never persist PAL changes to Dataverse.
+  return Promise.resolve(false);
 }
-const DV_CQ_ST = {542400000:'Open',542400001:'Awaiting CIC',542400002:'Closed'};
+
+const DV_CQ_ST = {542400000:'Open',542400001:'Answered',542400002:'Closed'};
 function dvXrm() {
   try {
     if (window.Xrm && Xrm.WebApi) return Xrm;
@@ -4822,14 +4810,14 @@ async function dvHydrate(opts) {
     UI.dvReads = Object.fromEntries(Object.keys(DV_KEY_ENTITY).map(k => [k, {state:'loading'}]));
     const q = {
       apps: '?$select=cicapos_fundingapplicationid,cicapos_name,cicapos_status,cicapos_submittedon,cicapos_pledgedate,cicapos_approvedgrant,cicapos_amountapplied,cicapos_projectname,cicapos_aisummary,createdon,_cicapos_casehandlerid_value,_cicapos_applicantid_value&$orderby=createdon desc',
-      cos: '?$select=cicapos_companyregistrationid,cicapos_name,cicapos_legalname,cicapos_legalnamezh,cicapos_brnumber,cicapos_branchcode,cicapos_brexpiry,cicapos_companytype,cicapos_status,cicapos_submittedon,cicapos_contactname,cicapos_contactemail,cicapos_contactmobile,cicapos_registeredaddress,cicapos_correspondenceaddress,cicapos_emaildomain,cicapos_contactphone,cicapos_contacttitle,cicapos_website,_cicapos_accountid_value,_cicapos_casehandlerid_value&$top=500',
+      cos: '?$select=cicapos_companyregistrationid,cicapos_name,cicapos_legalname,cicapos_legalnamezh,cicapos_brnumber,cicapos_branchcode,cicapos_brexpiry,cicapos_companytype,cicapos_status,cicapos_submittedon,cicapos_contactname,cicapos_contactemail,cicapos_contactmobile,cicapos_registeredaddress,cicapos_correspondenceaddress,cicapos_emaildomain,cicapos_contactphone,cicapos_contacttitle,cicapos_website,modifiedon,_modifiedby_value,_cicapos_accountid_value,_cicapos_casehandlerid_value&$top=500',
       drs: '?$select=cicapos_disbursementrequestid,cicapos_name,cicapos_status,cicapos_submittedon,cicapos_claimedamount,cicapos_instalmenttype,cicapos_reviewrequired,cicapos_spotcheckselected,_cicapos_casehandlerid_value,_cicapos_fundingapplicationid_value&$top=500',
       drLines: '?$select=cicapos_disbursementlineid,cicapos_name,cicapos_claimamount,cicapos_spentamount,_cicapos_disbursementrequestid_value,_cicapos_fundingitemid_value&$top=5000',
       items: '?$select=cicapos_fundingitemid,cicapos_name,cicapos_approvedamount,cicapos_unitprice,cicapos_quantity,_cicapos_preapprovedproductid_value,_cicapos_fundingapplicationid_value,_cicapos_schemeid_value&$top=5000',
       schemes: '?$select=cicapos_fundingschemeid,cicapos_code,cicapos_name&$top=50',
       pal: '?$select=cicapos_preapprovedproductid,cicapos_name,cicapos_code,cicapos_status,cicapos_unitprice,cicapos_origin,cicapos_listedon,cicapos_is4s,_cicapos_vendorid_value,_cicapos_schemeid_value&$top=500',
       palApps: '?$select=cicapos_palapplicationid,cicapos_name,cicapos_productname,cicapos_status,cicapos_kind,cicapos_proposedprice,cicapos_note,cicapos_submittedon,createdon,_cicapos_preapprovedproductid_value,_cicapos_applicantid_value,_cicapos_schemeid_value,_cicapos_casehandlerid_value&$orderby=createdon desc',
-      tickets: '?$select=cicapos_casequeryid,cicapos_name,cicapos_question,cicapos_answer,cicapos_status,cicapos_askedon,cicapos_duedate,_cicapos_palapplicationid_value,_cicapos_disbursementrequestid_value,_cicapos_fundingapplicationid_value&$top=500',
+      tickets: '?$select=cicapos_casequeryid,cicapos_name,cicapos_question,cicapos_answer,cicapos_status,cicapos_askedon,cicapos_duedate,modifiedon,_modifiedby_value,_cicapos_palapplicationid_value,_cicapos_disbursementrequestid_value,_cicapos_fundingapplicationid_value&$top=500',
       pays: '?$select=cicapos_paymentid,cicapos_name,cicapos_status,cicapos_amount,cicapos_paidon,_cicapos_disbursementrequestid_value&$top=200',
       insp: '?$select=cicapos_inspectionid,cicapos_name,cicapos_status,cicapos_scheduledon,cicapos_method,cicapos_result,cicapos_notes,_cicapos_officerid_value,_cicapos_schemeid_value,_cicapos_fundingapplicationid_value&$top=200',
       sampling: '?$select=cicapos_inspectionsamplingrateid,cicapos_name,cicapos_samplepercent,cicapos_isactive,_cicapos_schemeid_value&$top=200',
@@ -4880,11 +4868,13 @@ async function dvHydrate(opts) {
       companies[id] = {
         id, nameEn: c.cicapos_legalname || c.cicapos_name || '', nameTc: c.cicapos_legalnamezh || '',
         br: c.cicapos_brnumber || '', brExpiry: c.cicapos_brexpiry || '', branch: c.cicapos_branchcode || '', address: c.cicapos_registeredaddress || '', website: c.cicapos_website || '',
-        status: DV_CO_ST[dvOpt(c,'cicapos_status')] || dvFmt(c,'cicapos_status') || '',
-        sourceStatus: dvFmt(c,'cicapos_status'), _registration: true, accountId: c._cicapos_accountid_value || null,
+        status: DV_CO_ST[dvOpt(c,'cicapos_status')] || '',
+        sourceStatus: dvFmt(c,'cicapos_status'), statusCode: dvOpt(c,'cicapos_status') ?? null,
+        cicStatus: ({542400000:'Draft',542400001:'Submitted',542400002:'Under review',542400003:'Request for information',542400004:'Approved',542400005:'Rejected',542400006:'Withdrawn'})[dvOpt(c,'cicapos_status')] || 'Unknown',
+        modifiedOn: c.modifiedon || null, modifiedById: c._modifiedby_value || null, modifiedBy: c['_modifiedby_value@OData.Community.Display.V1.FormattedValue'] || '', _registration: true, accountId: c._cicapos_accountid_value || null,
         submittedOn: c.cicapos_submittedon || null, risk: null,
         vetter: c['_cicapos_casehandlerid_value@OData.Community.Display.V1.FormattedValue'] || '',
-        pendingChange: null, companyId: c.cicapos_name || '',
+        pendingChange: null, companyId: '', registrationRef: c.cicapos_name || '',
         contact: { name: c.cicapos_contactname || '', email: c.cicapos_contactemail || '', mobile: c.cicapos_contactmobile || '', phone: c.cicapos_contactphone || '', title: c.cicapos_contacttitle || '' },
         corr: c.cicapos_correspondenceaddress || '', domain: c.cicapos_emaildomain || '', checklist: {},
         ents: {}, docs: [], shareholders: [], sites: [], bank: null, history: [],
@@ -4894,7 +4884,7 @@ async function dvHydrate(opts) {
 
     const apps = bag.apps.map(a => {
       const id = a.cicapos_fundingapplicationid;
-      const st = dvFmt(a,'cicapos_status') || DV_APP_ST[dvOpt(a,'cicapos_status')] || '';
+      const st = DV_APP_ST[dvOpt(a,'cicapos_status')] || '';
       const officer = a['_cicapos_casehandlerid_value@OData.Community.Display.V1.FormattedValue'] || '';
       const its = itemsByApp[id] || [];
       const schemeLinks = its.map(i => {
@@ -4923,7 +4913,7 @@ async function dvHydrate(opts) {
     const drs = bag.drs.map(d => ({
       id: d.cicapos_disbursementrequestid, ref: d.cicapos_name || '', appId: d._cicapos_fundingapplicationid_value || null,
       type: DR_TYPE[dvOpt(d,'cicapos_instalmenttype')] || dvFmt(d,'cicapos_instalmenttype') || '',
-      status: d['cicapos_status@OData.Community.Display.V1.FormattedValue'] || DV_DR_ST[dvOpt(d,'cicapos_status')] || '',
+      status: DV_DR_ST[dvOpt(d,'cicapos_status')] || '', statusCode: dvOpt(d,'cicapos_status') ?? null,
       submittedOn: d.cicapos_submittedon || null,
       officer: d['_cicapos_casehandlerid_value@OData.Community.Display.V1.FormattedValue'] || '', officerId: d._cicapos_casehandlerid_value || null,
       claimedAmount: d.cicapos_claimedamount == null ? null : +d.cicapos_claimedamount,
@@ -4932,7 +4922,7 @@ async function dvHydrate(opts) {
     }));
 
     const pal = bag.pal.map(p => {
-      const st = ({542400000:'Listed',542400001:'Under review',542400002:'Delisted'})[dvOpt(p,'cicapos_status')] || dvFmt(p,'cicapos_status') || '';
+      const st = ({542400000:'Listed',542400001:'Under review',542400002:'Delisted'})[dvOpt(p,'cicapos_status')] || '';
       const listedOn = p.cicapos_listedon ? String(p.cicapos_listedon).slice(0,10) : '';
       return {
         id: p.cicapos_preapprovedproductid, code: p.cicapos_code || p.cicapos_name, name: p.cicapos_name || p.cicapos_code,
@@ -4956,7 +4946,7 @@ async function dvHydrate(opts) {
         officer: r['_cicapos_casehandlerid_value@OData.Community.Display.V1.FormattedValue'] || '',
         officerId: r._cicapos_casehandlerid_value || '',
         scheme: schemes[r._cicapos_schemeid_value] || '', price: r.cicapos_proposedprice == null ? null : +r.cicapos_proposedprice,
-        status: DV_PAL_ST[dvOpt(r,'cicapos_status')] || dvFmt(r,'cicapos_status') || '', sourceStatus: dvFmt(r,'cicapos_status'),
+        status: DV_PAL_ST[dvOpt(r,'cicapos_status')] || '', sourceStatus: dvFmt(r,'cicapos_status'),
         submittedOn: r.cicapos_submittedon || null, createdOn: r.createdon || null, palId: r._cicapos_preapprovedproductid_value || null,
         kind: kindLabel, note: r.cicapos_note || '', items: [], decl: {}, queries: [], history: [], _live: true
       };
@@ -4964,7 +4954,7 @@ async function dvHydrate(opts) {
 
     // Tickets / case queries → S.tickets shape used by Q&A
     const tickets = bag.tickets.map(t => {
-      const st = t._cicapos_palapplicationid_value ? (DV_CQ_ST[dvOpt(t,'cicapos_status')] || t['cicapos_status@OData.Community.Display.V1.FormattedValue'] || '') : (t['cicapos_status@OData.Community.Display.V1.FormattedValue'] || DV_CQ_ST[dvOpt(t,'cicapos_status')] || '');
+      const st = DV_CQ_ST[dvOpt(t,'cicapos_status')] || '';
       const qtext = t.cicapos_question || t.cicapos_name || '';
       const parentId = t._cicapos_palapplicationid_value || t._cicapos_disbursementrequestid_value || t._cicapos_fundingapplicationid_value || null;
       const parentType = t._cicapos_palapplicationid_value ? 'PAL' : t._cicapos_disbursementrequestid_value ? 'Disbursement' : t._cicapos_fundingapplicationid_value ? 'Funding' : 'Unknown';
@@ -4973,21 +4963,23 @@ async function dvHydrate(opts) {
       const parentPal = parentType === 'PAL' ? palApps.find(r => r.id === parentId) : null;
       return {
         id: t.cicapos_casequeryid, ref: t.cicapos_name || '', subject: qtext,
-        status: st,
+        status: st, statusCode: dvOpt(t,'cicapos_status') ?? null, answer: t.cicapos_answer ?? null, answerKnown: Object.prototype.hasOwnProperty.call(t,'cicapos_answer'),
+        etag: t['@odata.etag'] || '',
+        modifiedById: t._modifiedby_value || null, modifiedOn: t.modifiedon || null,
         companyId: parentPal ? parentPal.companyId : parentType !== 'PAL' && parentApp ? parentApp.companyId : null,
         caseId: parentId, caseType: parentType,
-        parentLookups: {PAL:t._cicapos_palapplicationid_value || null, Disbursement:t._cicapos_disbursementrequestid_value || null, Funding:t._cicapos_fundingapplicationid_value || null},
+        parentLookups: {PAL:t._cicapos_palapplicationid_value,Disbursement:t._cicapos_disbursementrequestid_value,Funding:t._cicapos_fundingapplicationid_value},
         due: t.cicapos_duedate || null,
-        msgs: [{ on: t.cicapos_askedon || null, from:'applicant', by: 'Applicant', text: qtext }].concat(t.cicapos_answer ? [{ on: null, from:'cic', by: 'CIC', text: t.cicapos_answer }] : []),
+        msgs: [{ on: t.cicapos_askedon || null, from:'applicant', by: 'Question (author unavailable)', text: qtext }].concat(t.cicapos_answer ? [{ on: null, from:'cic', by: 'Answer (author unavailable)', text: t.cicapos_answer }] : []),
         _live: true
       };
     });
 
     const inspections = bag.insp.map(x => ({
-      id: x.cicapos_inspectionid, ref:x.cicapos_name || '', appId: x._cicapos_fundingapplicationid_value || null, status: dvFmt(x,'cicapos_status') || '',
+      id: x.cicapos_inspectionid, ref:x.cicapos_name || '', appId: x._cicapos_fundingapplicationid_value || null, status: ({542400000:'Scheduled',542400001:'Pending review',542400002:'Completed',542400003:'Cancelled'})[dvOpt(x,'cicapos_status')] || '',
       date: x.cicapos_scheduledon || null, officerId:x._cicapos_officerid_value || null,
       officer:x['_cicapos_officerid_value@OData.Community.Display.V1.FormattedValue'] || '',
-      result:x['cicapos_result@OData.Community.Display.V1.FormattedValue'] || '', method:x['cicapos_method@OData.Community.Display.V1.FormattedValue'] || '', notes:x.cicapos_notes || '',
+      result:({542400000:'Pending',542400001:'Satisfactory',542400002:'Unsatisfactory'})[dvOpt(x,'cicapos_result')] || '', method:({542400000:'Random sample',542400001:'Manual'})[dvOpt(x,'cicapos_method')] || '', notes:x.cicapos_notes || '',
       schemeId:x._cicapos_schemeid_value || null, scheme:schemes[x._cicapos_schemeid_value] || '', locked:null, actualOn:null, _live: true
     }));
 
@@ -5062,6 +5054,8 @@ async function dvHydrate(opts) {
 
 /* Company / PAL views: display only backed fields, preserving the existing API boundary. */
 function registrationRows() {
+  const read = (UI.dvReads || {}).cos;
+  if (inCrmShell() && (!read || read.state !== 'ready')) return [];
   return Object.values(S.companies).filter(c => !c._live || c._registration);
 }
 function opsReadNotice(page) {
@@ -5211,22 +5205,135 @@ function opsTicketCompany(t) {
   if (t.caseType === 'Disbursement' && (!k.d || opsRelated('apps'))) return opsRelated('apps') || '–';
   return esc(company(t.companyId || (a && a.companyId)).nameEn || '–');
 }
+// Ordinary scalar answer only. No portal token, demo persona, admin-name or elevation fallback.
+function opsQueryIdentity() {
+  try {
+    const x = dvClient(), context = x && x.Utility.getGlobalContext(), settings = context && context.userSettings;
+    const id = palUserId(settings && settings.userId), roles = [];
+    if (settings && settings.roles && settings.roles.forEach) settings.roles.forEach(r => roles.push(r.name));
+    const name = String(settings && settings.userName || '').trim();
+    if (!id || !name) return null;
+    const url = new URL(context.getClientUrl());
+    if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return null;
+    return {x,id,name,roles,origin:url.origin};
+  } catch (e) { return null; }
+}
+function opsQueryCaller() {
+  const caller = opsQueryIdentity();
+  return caller && caller.roles.includes('CIC APOS Case Handler') ? caller : null;
+}
+function opsQueryCoiAllowed(funding, caller) {
+  // No persistent authoritative COI loader or CRM-GUID-to-demo-officer mapping
+  // exists in this repository. A locally empty S.sec.coi is not an allow decision.
+  return false;
+}
+function opsQueryCoiState() { return {state:'not-loaded',confirmedEmpty:false}; }
+function opsQueryCoiNotice() { return 'Funding and disbursement enquiries are unavailable: authoritative COI policy and CRM officer mapping have not been loaded. An empty demonstration list is not a confirmed empty policy.'; }
+function opsQueryScope(t) {
+  const caller = opsQueryIdentity(), parent = t && opsQueryParent(t.parentLookups);
+  if (!caller || !t || !t._live || !parent || parent.type !== t.caseType || parent.id !== palUserId(t.caseId)) return null;
+  const key = {Funding:'apps',Disbursement:'drs',PAL:'palApps'}[parent.type];
+  if (!key || opsRelated(key)) return null;
+  const linked = (S[{Funding:'apps',Disbursement:'drs',PAL:'palApps'}[parent.type]] || []).find(row => palUserId(row.id) === parent.id && row._live);
+  if (!linked) return null;
+  if (parent.type === 'PAL') return {parent,funding:null};
+  if (opsRelated('apps')) return null;
+  const fundingId = parent.type === 'Funding' ? parent.id : palUserId(linked.appId);
+  const funding = (S.apps || []).find(row => palUserId(row.id) === fundingId && row._live);
+  return opsQueryCoiAllowed(funding,caller) ? {parent,funding} : null;
+}
+function opsQueryVisible(t) { return !!t && (!t._live || !!opsQueryScope(t)); }
+function tkPendingCic(t) {
+  return t._live ? t.statusCode === 542400000 && t.answerKnown === true && (t.answer === null || t.answer === '') : t.status === 'Awaiting CIC';
+}
+function opsPendingQueryCount() { return (S.tickets || []).filter(t => tkPendingCic(t) && opsQueryVisible(t)).length; }
+function opsQueryParents(row) {
+  const pairs = {PAL:'_cicapos_palapplicationid_value',Disbursement:'_cicapos_disbursementrequestid_value',Funding:'_cicapos_fundingapplicationid_value'};
+  return Object.fromEntries(Object.entries(pairs).map(([type,key]) => [type,Object.prototype.hasOwnProperty.call(row,key) ? row[key] == null ? null : palUserId(row[key]) || 'invalid' : undefined]));
+}
+function opsQueryParent(parents) {
+  if (!parents || Object.values(parents).length !== 3 || Object.values(parents).some(v => v === undefined || v !== null && !palUserId(v))) return null;
+  const known = Object.entries(parents).filter(([,id]) => id !== null);
+  return known.length === 1 ? {type:known[0][0],id:known[0][1]} : null;
+}
+function opsQueryMayAnswer(t) {
+  const parent = t && opsQueryParent(t.parentLookups);
+  return !!(opsQueryCaller() && !opsRelated('tickets') && t && t._live && opsQueryVisible(t) && palUserId(t.id) && parent && t.caseType === parent.type && palUserId(t.caseId) === parent.id && t.statusCode === 542400000 && t.answerKnown && !t.answer && /^W\/"\d+"$/.test(t.etag || '') && !t._saving && !t._answerUncertain);
+}
+async function opsAnswerQuery(t, answer, draft) {
+  const caller = opsQueryCaller(), scope = t && opsQueryScope(t), parent = scope && scope.parent;
+  const fail = message => { toast(message,true); return false; };
+  if (!opsQueryMayAnswer(t) || !caller || !draft || draft.id !== t.id || draft.caller !== caller.id || draft.etag !== t.etag || draft.parents !== JSON.stringify(t.parentLookups)) return fail('A current Open query, one verified parent and the CIC APOS Case Handler role are required. Refresh to retry.');
+  answer = String(answer || '').trim();
+  if (!answer || answer.length > 4000) return fail('Enter a single answer of at most 4,000 characters.');
+  const id = palUserId(t.id), query = '?$select=cicapos_casequeryid,cicapos_question,cicapos_answer,cicapos_status,_cicapos_palapplicationid_value,_cicapos_disbursementrequestid_value,_cicapos_fundingapplicationid_value,_modifiedby_value,modifiedon';
+  const sameParent = row => JSON.stringify(opsQueryParents(row)) === draft.parents;
+  const sameCaller = () => { const current = opsQueryCaller(); return current && current.id === caller.id && current.name === caller.name && current.x === caller.x && current.origin === caller.origin; };
+  let attempted = false, saved = false;
+  t._saving = true;
+  try {
+    const row = await caller.x.WebApi.retrieveRecord('cicapos_casequery',id,query);
+    if (palUserId(row.cicapos_casequeryid) !== id || !sameParent(row) || row['@odata.etag'] !== draft.etag || row.cicapos_status !== 542400000 || !Object.prototype.hasOwnProperty.call(row,'cicapos_answer') || row.cicapos_answer) throw Error('The query changed. Refresh before answering.');
+    const parentEntity = {PAL:'cicapos_palapplication',Disbursement:'cicapos_disbursementrequest',Funding:'cicapos_fundingapplication'}[parent.type];
+    const linked = await caller.x.WebApi.retrieveRecord(parentEntity,parent.id,'?$select=' + parentEntity + 'id' + (parent.type === 'Disbursement' ? ',_cicapos_fundingapplicationid_value' : parent.type === 'Funding' ? ',cicapos_name' : ''));
+    if (palUserId(linked[parentEntity + 'id']) !== parent.id || !sameCaller()) throw Error('The caller or linked case could not be verified.');
+    let funding = parent.type === 'Funding' ? {id:parent.id,ref:linked.cicapos_name} : null;
+    if (parent.type === 'Disbursement') {
+      const fundingId = palUserId(linked._cicapos_fundingapplicationid_value);
+      if (!fundingId || !scope.funding || fundingId !== scope.funding.id) throw Error('The disbursement Funding relationship changed or is unknown. Refresh to retry.');
+      const source = await caller.x.WebApi.retrieveRecord('cicapos_fundingapplication',fundingId,'?$select=cicapos_fundingapplicationid,cicapos_name');
+      if (palUserId(source.cicapos_fundingapplicationid) !== fundingId) throw Error('Funding identity could not be verified.');
+      funding = {id:fundingId,ref:source.cicapos_name};
+    }
+    if (!sameCaller() || !opsQueryVisible(t) || funding && (funding.ref !== scope.funding.ref || !opsQueryCoiAllowed(funding,opsQueryIdentity()))) throw Error('Funding COI access or caller context could not be verified.');
+    attempted = true;
+    const response = await fetch(caller.origin + '/api/data/v9.2/cicapos_casequeries(' + id + ')', {
+      method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json','OData-Version':'4.0','OData-MaxVersion':'4.0','If-Match':draft.etag},
+      body:JSON.stringify({cicapos_answer:answer,cicapos_status:542400001})
+    });
+    if (!response.ok) { attempted = response.status >= 500; throw Error(response.status === 412 ? 'The query changed. Refresh before answering.' : 'Dataverse refused the answer (' + response.status + ').'); }
+    saved = true;
+    const result = await caller.x.WebApi.retrieveRecord('cicapos_casequery',id,query);
+    if (!sameCaller() || palUserId(result.cicapos_casequeryid) !== id || !sameParent(result) || result.cicapos_status !== 542400001 || result.cicapos_answer !== answer || palUserId(result._modifiedby_value) !== caller.id || !/^W\/"\d+"$/.test(result['@odata.etag'] || '') || result['@odata.etag'] === draft.etag) throw Error('Saved answer could not be verified.');
+    Object.assign(t,{answer:result.cicapos_answer,statusCode:result.cicapos_status,status:DV_CQ_ST[result.cicapos_status],etag:result['@odata.etag'],modifiedById:result._modifiedby_value,modifiedOn:result.modifiedon || null});
+    t.msgs = [{on:(t.msgs[0] || {}).on || null,from:'applicant',by:'Question (author unavailable)',text:result.cicapos_question || t.subject}].concat([{on:null,from:'cic',by:'Answer (last editor ' + caller.id + ')',text:result.cicapos_answer}]);
+    UI.queryAnswerDraft = null;
+    closeModal(); render(); toast('Answer saved and read back from the same Query GUID.');
+    return true;
+  } catch (e) {
+    if (attempted || saved) t._answerUncertain = true;
+    return fail(attempted || saved ? 'The save outcome could not be verified. Refresh the Query GUID before retrying; no success is reported.' : String(e.message || 'The answer was not saved.'));
+  } finally { delete t._saving; }
+}
+A.queryAnswerOpen = function(el) {
+  const t = (S.tickets || []).find(t => t.id === el.dataset.id), caller = opsQueryCaller();
+  if (!opsQueryMayAnswer(t) || !caller) return toast('A verified Case Handler and a current single-parent Open query are required.',true);
+  UI.queryAnswerDraft = {id:t.id,caller:caller.id,etag:t.etag,parents:JSON.stringify(t.parentLookups)};
+  dlg('Answer ordinary enquiry',`<div data-form>${fld('Single answer','answer','',{type:'textarea',req:1})}<p class="hint">This updates the existing Query GUID once. It does not create a formal request, attachment, internal note or notification.</p></div>`,'queryAnswerSave','Save answer',{id:t.id});
+};
+A.queryAnswerSave = function(el) {
+  const t = (S.tickets || []).find(t => t.id === el.dataset.id);
+  const container = el.closest('.modal') || document.getElementById('modal');
+  const input = container && container.querySelector('[name="answer"]');
+  return opsAnswerQuery(t,input && input.value,UI.queryAnswerDraft);
+};
 function dTicketsLive() {
   const formal = UI.tkTab === 'fq';
-  const list = tks().slice().sort((x,y) => (x.status === 'Awaiting CIC' ? 0 : 1) - (y.status === 'Awaiting CIC' ? 0 : 1) || tkOldest(x,y));
-  const body = formal ? nb('info','Cloud formal funding requests have not been loaded: the connected case query table does not identify a separate formal request stream. This table retains accessible formal queries already present in the current session; general case enquiries remain in the first tab.') + grid('tk',[{h:'Application',txt:r => [r.a.ref,r.field,r.q].join(' '),v:r => `<a href="#/d/app/${esc(r.a.id)}/qa">${esc(r.a.ref)}</a>`},{h:'Subject',v:r => esc(r.field || '–') + '<br><small>' + esc(r.q || '') + '</small>'},{h:'Reply by',v:r => opsDate(r.due)},{h:'Status',v:r => dot(r.ans ? 'Completed' : 'Pending information')}],opsFormalQueries(),{noSel:1,empty:'No accessible formal queries in this session; cloud formal request data has not been loaded.'}) : grid('tkt',[
+  const list = tks().filter(opsQueryVisible).sort((x,y) => Number(!tkPendingCic(x)) - Number(!tkPendingCic(y)) || tkOldest(x,y));
+  const body = formal ? nb('info','Cloud formal funding requests have not been loaded: the connected case query table does not identify a separate formal request stream. This table retains accessible formal queries already present in the current session; general case enquiries remain in the first tab.') + grid('tk',[{h:'Application',txt:r => [r.a.ref,r.field,r.q].join(' '),v:r => `<a href="#/d/app/${esc(r.a.id)}/qa">${esc(r.a.ref)}</a>`},{h:'Subject',v:r => esc(r.field || '–') + '<br><small>' + esc(r.q || '') + '</small>'},{h:'Reply by',v:r => opsDate(r.due)},{h:'Status',v:r => dot(r.ans ? 'Completed' : 'Pending information')}],opsFormalQueries(),{noSel:1,empty:'No accessible formal queries in this session; cloud formal request data has not been loaded.'}) : nb('warn',opsQueryCoiNotice()) + grid('tkt',[
     {h:'Ticket',txt:t => [t.ref,t.subject,tkCase(t).ref,t.caseType,company(t.companyId).nameEn,t.status].join(' '),v:t => `<a href="#/d/ticket/${esc(t.id)}">${esc(t.ref || '–')}</a>`},
     {h:'Linked case',v:t => opsTicketParent(t) + `<br><small>${esc(t.caseType)}</small>`},
     {h:'Company',v:opsTicketCompany},{h:'Subject',wrap:1,v:t => esc(t.subject || '–')},
     {h:'Owner',v:() => '–'},
-    {h:'Waiting',v:t => t.status === 'Awaiting CIC' && tkAge(t) != null ? `<span style="color:${tkAge(t) >= TK_SLA_DAYS ? '#C50F1F' : 'inherit'}">${tkAge(t)} d</span>` : '–'},
+    {h:'Waiting',v:t => tkPendingCic(t) && tkAge(t) != null ? `<span style="color:${tkAge(t) >= TK_SLA_DAYS ? '#C50F1F' : 'inherit'}">${tkAge(t)} d</span>` : '–'},
     {h:'Status',v:t => dot(t.status || 'Unknown')}
   ],list,{noSel:1,empty:opsRelated('tickets') || 'No conversations.'});
-  return dShell('tickets',C('Refresh','refresh',{}, {i:'ref'}),`<div class="u-body">${viewHead('Case correspondence')}<nav class="u-tabs" style="margin-bottom:16px"><a href="#" data-act="tkTab" data-t="enq" class="${formal ? '' : 'on'}">Enquiries · Funding / Disbursement / PAL</a><a href="#" data-act="tkTab" data-t="fq" class="${formal ? 'on' : ''}">Formal funding requests</a></nav>${body}</div>`);
+  return dShell('tickets',C('Refresh','refresh',{}, {i:'ref'}),`<div class="u-body">${viewHead('Case correspondence')}<nav class="u-tabs" style="margin-bottom:16px"><a href="#" data-act="tkTab" data-t="enq" class="${formal ? '' : 'on'}">Enquiries · Funding / Disbursement / PAL (${opsPendingQueryCount()} awaiting CIC)</a><a href="#" data-act="tkTab" data-t="fq" class="${formal ? 'on' : ''}">Formal funding requests</a></nav>${body}</div>`);
 }
 function dTicketLive(t) {
-  const cmd = C('Back to tickets','goto',{h:'#/d/tickets'}, {i:'back'});
-  return dShell('tickets',cmd,`<div class="u-body"><div class="case-conversation"><h1>${esc(t.subject || '–')}</h1><div class="case-message-meta"><span>${esc(t.ref)}</span><span>${opsTicketParent(t)}</span><span>${opsTicketCompany(t)}</span><span>Owner: Unknown</span>${dot(t.status || 'Unknown')}</div><section class="conversation-window" aria-label="Applicant conversation"><header><h2>Applicant Conversation</h2><p>${opsTicketCompany(t)} · ${opsTicketParent(t)}</p></header><div class="chat-log" role="log" aria-label="Conversation history">${(t.msgs || []).map(m => `<article class="chat-bubble ${m.from === 'cic' ? 'chat-outgoing' : ''}"><div class="chat-message-meta"><b>${esc(m.by)}</b><time>${opsDate(m.on,true)}</time></div><p>${esc(m.text)}</p></article>`).join('')}</div><p class="hint">Reply by: ${opsDate(t.due)}. Conversation updates and assignment require a connected correspondence handler. Message authors and reply dates are unavailable when the source does not supply them.</p></section></div></div>`);
+  if (!opsQueryVisible(t)) return dShell('tickets',C('Back to tickets','goto',{h:'#/d/tickets'}, {i:'back'}),'<div class="u-body">Access restricted or caller / parent relationship is unknown. ' + esc(opsQueryCoiNotice()) + '</div>');
+  const cmd = C('Answer once','queryAnswerOpen',{id:t.id},{i:'chat',dis:!opsQueryMayAnswer(t),tip:'Requires the actual CIC APOS Case Handler role, Open status, a single known parent and current row version.'}) + C('Back to tickets','goto',{h:'#/d/tickets'}, {i:'back'});
+  return dShell('tickets',cmd,`<div class="u-body"><div class="case-conversation"><h1>${esc(t.subject || '–')}</h1><div class="case-message-meta"><span>${esc(t.ref)}</span><span>Query GUID: ${esc(t.id)}</span><span>Last editor: ${esc(t.modifiedById || 'Unknown')}</span><span>${opsTicketParent(t)}</span><span>${opsTicketCompany(t)}</span><span>Owner: Unknown</span>${dot(t.status || 'Unknown')}</div><section class="conversation-window" aria-label="Applicant conversation"><header><h2>Applicant Conversation</h2><p>${opsTicketCompany(t)} · ${opsTicketParent(t)}</p></header><div class="chat-log" role="log" aria-label="Conversation history">${(t.msgs || []).map(m => `<article class="chat-bubble ${m.from === 'cic' ? 'chat-outgoing' : ''}"><div class="chat-message-meta"><b>${esc(m.by)}</b><time>${opsDate(m.on,true)}</time></div><p>${esc(m.text)}</p></article>`).join('')}</div><p class="hint">Reply by: ${opsDate(t.due)}. This record holds one question and one answer. Answer once requires an actual Case Handler role, a known single parent and the current version; assignment, further rounds, formal requests, attachments and notifications are unavailable. Message authors and reply dates remain unknown when the source does not supply them.</p></section></div></div>`);
 }
 function dDrsLive() {
   const cols = [
@@ -5242,7 +5349,7 @@ function dDrLive(d) {
   if (['Submitted','Assigned','Vetting','Under review'].includes(d.status)) cmd += C('Recommend approval','drRec',{id:d.id},{i:'send',dis:true,tip:unavailable}) + C('Raise query','drQDlg',{id:d.id},{i:'chat',dis:true,tip:'A connected correspondence handler is unavailable.'});
   if (d.status === 'Pending approval') cmd += C('Approve DR','drApprove',{id:d.id},{i:'check',dis:true,tip:unavailable}) + C('Return to officer','drReturn',{id:d.id},{i:'back',dis:true,tip:unavailable});
   cmd += C(d.status === 'Paid' ? 'Payment letter' : 'Preview payment letter','payLetter',{id:d.id},{i:'doc',dis:true,tip:'A connected payment letter source is unavailable.'}) + SEP + C('Back','goto',{h:'#/d/drs'},{i:'back'});
-  const stage = {Submitted:0,Assigned:1,Vetting:1,'Under review':1,'Pending information':1,'Pending approval':2,Approved:3,'DR approved – pending transfer':3,'Finance signed off':3,Paid:4}[d.status] ?? -1;
+  const stage = {Submitted:0,Assigned:1,'Under review':1,Review:2,'Spot check':2,Approved:3,Rejected:3}[d.status] ?? -1;
   const rows = d.lines.map(l => ({l,it:a && a.items.find(it => it.id === l.itemId)}));
   const lineNotice = opsRelated('drLines');
   const lines = lineNotice ? nb('warn',lineNotice) : subgrid('Balance sheet – item by item',[
@@ -5251,10 +5358,10 @@ function dDrLive(d) {
     {h:'Instalment',v:() => esc(d.type || '–')}, {h:'Check',v:() => 'Unknown'}
   ],rows) + (!rows.length ? nb('info','No disbursement lines were returned. The request total above comes from the request; approved funding items are not claim lines.') : '');
   const ticketNotice = opsRelated('tickets');
-  const tickets = ticketNotice ? nb('warn',ticketNotice) : subgrid('Enquiry tickets on this request',[{h:'Ticket',v:t => `<a href="#/d/ticket/${esc(t.id)}">${esc(t.ref)}</a>`},{h:'Subject',v:t => esc(t.subject)},{h:'Last update',v:t => tkDate(tkLast(t).on)},{h:'Status',v:t => dot(t.status)}],tks().filter(t => t.caseType === 'Disbursement' && t.caseId === d.id));
+  const tickets = ticketNotice ? nb('warn',ticketNotice) : nb('warn',opsQueryCoiNotice()) + subgrid('Enquiry tickets on this request',[{h:'Ticket',v:t => `<a href="#/d/ticket/${esc(t.id)}">${esc(t.ref)}</a>`},{h:'Subject',v:t => esc(t.subject)},{h:'Last update',v:t => tkDate(tkLast(t).on)},{h:'Status',v:t => dot(t.status)}],tks().filter(t => t.caseType === 'Disbursement' && t.caseId === d.id && opsQueryVisible(t)));
   const payNotice = opsRelated('pays');
   const payments = payNotice ? nb('warn',payNotice) : (d.payments || []).length ? subgrid('Payment records',[{h:'Reference',v:p => esc(p.ref || '–')},{h:'Amount',v:p => opsAmount(p.amount)},{h:'Status',v:p => esc(p.status || 'Unknown')},{h:'Paid on',v:p => opsPaymentDate(p.on)}],d.payments) : nb('info','No payment records were returned for this request.');
-  return dShell('drs',cmd,formHead(esc(d.ref),'Disbursement Request · ' + esc(a ? a.ref : 'Funding application unavailable') + ' · ' + esc(c.nameEn || '–'),[['Type',esc(d.type || '–')],['Claimed',opsClaim(d)],['Officer',esc(d.officer || '–')],['Status',dot(d.status || 'Unknown')]],bpfBar(['Submitted','Vetting','Approval','Finance','Paid'],stage,'Disbursement',tkTime(d.submittedOn) == null ? 'unknown duration' : daysSince(d.submittedOn))) + `<div class="u-body">${nb('info',unavailable)}<div class="u-cols">${sec('Request context',kv([['Funding application',opsParent(d.appId)],['Submitted',opsDate(d.submittedOn,true)],['Review required',d.reviewRequired == null ? 'Unknown' : d.reviewRequired ? 'Yes' : 'No'],['Spot check selected',d.spotcheckSelected == null ? 'Unknown' : d.spotcheckSelected ? 'Yes' : 'No']]))}${lines}${tickets}${sec('AI evidence verification',nb('info','Evidence documents and automatic verification results are unavailable.'))}${sec('Payment instruction (compiled on approval)',payments + nb('info','Payment records retain their own status. Compiled does not confirm a transfer or payment; bank instructions and payment letters are unavailable here.'))}</div></div>`);
+  return dShell('drs',cmd,formHead(esc(d.ref),'Disbursement Request · ' + esc(a ? a.ref : 'Funding application unavailable') + ' · ' + esc(c.nameEn || '–'),[['Type',esc(d.type || '–')],['Claimed',opsClaim(d)],['Officer',esc(d.officer || '–')],['Status',dot(d.status || 'Unknown')]],bpfBar(['Submitted','Review','Assessment','Decision'],stage,'Disbursement',tkTime(d.submittedOn) == null ? 'unknown duration' : daysSince(d.submittedOn))) + `<div class="u-body">${nb('info',unavailable)}<div class="u-cols">${sec('Request context',kv([['Funding application',opsParent(d.appId)],['Submitted',opsDate(d.submittedOn,true)],['Review required',d.reviewRequired == null ? 'Unknown' : d.reviewRequired ? 'Yes' : 'No'],['Spot check selected',d.spotcheckSelected == null ? 'Unknown' : d.spotcheckSelected ? 'Yes' : 'No']]))}${lines}${tickets}${sec('AI evidence verification',nb('info','Evidence documents and automatic verification results are unavailable.'))}${sec('Payment records',payments + nb('info','The environment verified on 21 Dec 2026 has DisbursementRoutePlugin disabled, so eligibility, amount and route checks are not assured. Request approval and payment are separate. Compiled does not confirm a transfer or payment; bank instructions and payment letters are unavailable here.'))}</div></div>`);
 }
 function dInspectionsLive() {
   const cols = [{h:'Case',txt:i => [i.ref,(opsFunding(i.appId) || {}).ref,i.method,i.officer,i.status,i.result].join(' '),v:i => `<a href="#" data-act="inspOpen" data-id="${esc(i.id)}">${esc((opsFunding(i.appId) || {}).ref || i.ref || 'Open inspection')}</a>`},
@@ -5267,7 +5374,7 @@ function inspLiveOpen(i) {
   const samplingNotice = opsRelated('sampling');
   const rates = (S.inspectionSampling || []).filter(r => i.schemeId && r.schemeId === i.schemeId && r.active === true);
   const sampling = samplingNotice || (rates.length ? rates.map(r => r.percent == null ? 'Unknown rate' : r.percent + '%').join(', ') : 'No applicable sampling rate returned');
-  modal(`<h2>Inspection – ${esc(a ? a.ref : i.ref || 'Unknown case')} ${pill(i.status || 'Unknown')}</h2><div class="phone ops-inspection"><div class="top">D365 mobile · inspection form</div><div class="in"><small>${esc(c.nameEn || '–')}${a && a.project ? ' · ' + esc(a.project) : ''}</small>${nb('info','Site verification, photos, video and immutable evidence are unavailable.')}<label>Notes<textarea rows="3" readonly>${esc(i.notes || '')}</textarea></label><label>Result<select disabled aria-label="Result"><option>${esc(i.result || 'Unknown')}</option></select></label></div></div><details><summary>Funding, scheduling and sampling</summary>${kv([['Funding application',opsParent(i.appId)],['Method',esc(i.method || 'Unknown')],['Scheme',esc(i.scheme || 'Unknown')],['Sampling rate',esc(sampling)],['Officer',esc(i.officer || '–')],['Scheduled visit',opsDate(i.date)],['Actual visit','Unknown'],['Outcome lock','Unknown']])}</details><p class="hint">A connected inspection review and evidence handler is required.</p><div class="acts"><button class="btn" data-act="close">Close</button>${i.status === 'Scheduled' ? '<button class="btn pri" disabled title="A connected inspection review handler is unavailable.">Submit for M / SM review</button>' : i.status === 'Pending review' ? '<button class="btn pri" disabled title="A connected inspection review handler is unavailable.">Accept (M / SM)</button>' : ''}</div>`,true);
+  modal(`<h2>Inspection – ${esc(a ? a.ref : i.ref || 'Unknown case')} ${pill(i.status || 'Unknown')}</h2><div class="phone ops-inspection"><div class="top">D365 mobile · inspection form</div><div class="in"><small>${esc(c.nameEn || '–')}${a && a.project ? ' · ' + esc(a.project) : ''}</small>${nb('info','Site verification, photos, video and immutable evidence are unavailable.')}<label>Notes<textarea rows="3" readonly>${esc(i.notes || '')}</textarea></label><label>Result<select disabled aria-label="Result"><option>${esc(i.result || 'Unknown')}</option></select></label></div></div><details><summary>Funding, scheduling and sampling</summary>${kv([['Inspection GUID',esc(i.id)],['Funding GUID',esc(i.appId || 'Unknown')],['Funding application',opsParent(i.appId)],['Method',esc(i.method || 'Unknown')],['Scheme',esc(i.scheme || 'Unknown')],['Sampling rate',esc(sampling)],['Officer',esc(i.officer || '–')],['Scheduled visit',opsDate(i.date)],['Actual visit','Unknown'],['Outcome lock','Unknown']])}</details><p class="hint">A connected inspection review and evidence handler is required.</p><div class="acts"><button class="btn" data-act="close">Close</button>${i.status === 'Scheduled' ? '<button class="btn pri" disabled title="A connected inspection review handler is unavailable.">Submit for M / SM review</button>' : i.status === 'Pending review' ? '<button class="btn pri" disabled title="A connected inspection review handler is unavailable.">Accept (M / SM)</button>' : ''}</div>`,true);
 }
 function dCompanyLive(c) {
   const pending = ['Pending Vetting','RFI'].includes(c.status);
@@ -5279,7 +5386,8 @@ function dCompanyLive(c) {
   const text = value => value ? esc(value) : '–';
   const stage = c.status === 'Draft' ? 0 : pending ? 1 : ['Verified','Rejected','Withdrawn'].includes(c.status) ? 3 : -1;
   const bpf = bpfBar(['Submitted','Review','Decision'],stage,'Company review',tkTime(c.submittedOn) == null ? 'unknown duration' : daysSince(c.submittedOn));
-  return dShell('companies',cmd,formHead(esc(c.nameEn),'Company Registration · ' + esc(c.type),[['BR no.',text(c.br)],['Risk',unknown],['CIC CompanyID',unknown],['Status',dot(c.status)]],bpf) + `<div class="u-body"><div class="u-cols">
+  return dShell('companies',cmd,formHead(esc(c.nameEn),'Company Registration · ' + esc(c.type),[['BR no.',text(c.br)],['Risk',unknown],['CIC CompanyID',unknown],['Status',dot(c.cicStatus || 'Unknown')]],bpf) + `<div class="u-body"><div class="u-cols">
+    ${sec('CIC registration record',kv([['Registration GUID',text(c.id)],['Registration reference',text(c.registrationRef)],['Account GUID',text(c.accountId)],['CIC status',text(c.cicStatus || 'Unknown')],['Last modified by',text(c.modifiedBy || c.modifiedById || 'Unknown')],['Modified on',opsDate(c.modifiedOn,true)]]))}${nb('info','Last modified by identifies the last Dataverse editor, not a verified review decision actor. CompanyID issuance, account provisioning and notifications are unavailable.')}
     ${sec('Registration',kv([['Legal name (EN)',text(c.nameEn)],['Legal name (TC)',text(c.nameTc)],['Type',text(c.type)],['BR / branch',text([c.br,c.branch].filter(Boolean).join(' / '))],['BR expiry',opsDate(c.brExpiry)],['Address',text(c.address)],['Correspondence address',text(c.corr)],['Contact',text([c.contact.name,c.contact.email,c.contact.mobile].filter(Boolean).join(' · '))],['Verification',unknown]]))}
     ${sec(ico('spark') + ' AI cross-check of BR certificate',nb('info','BR extraction and verification results are unavailable for this record.'))}
     ${sec('Vetting checklist',nb('info','Saved checklist and document requests are unavailable. Company decisions require a connected registration handler.'))}
@@ -5288,9 +5396,10 @@ function dCompanyLive(c) {
   </div></div>`);
 }
 function palLiveRequestBody(r) {
-  const it = S.pal.find(p => p.id === r.palId);
+  const read = (UI.dvReads || {}).pal;
+  const it = read && read.state === 'ready' && S.pal.find(p => p.id === r.palId);
   const price = value => value == null ? '–' : money(value);
-  const details = kv([['Item',esc(r.name || '–')],['Scheme',esc(r.scheme || '–')],['Proposed price',price(r.price)],['Details',esc(r.note || '–')],['Linked approved item',it ? esc(it.code + ' · ' + it.name) : r.palId ? 'Linked item unavailable' : '–']]);
+  const details = kv([['Application GUID',esc(r.id)],['Item',esc(r.name || '–')],['Scheme',esc(r.scheme || '–')],['Proposed price',price(r.price)],['Details',esc(r.note || '–')],['Catalogue GUID',esc(r.palId || 'Unknown')],['Linked catalogue item',it ? esc(it.code + ' · ' + it.name) : r.palId ? 'Linked item unavailable' : 'No catalogue item linked'],['Catalogue status',it ? esc(it.status || 'Unknown') : 'Unknown'],['AEM publication','Unknown']]);
   if (r.kind !== 'Change request') return sec('Application details',details) + nb('info','Supporting item details and declarations are unavailable.');
   return `<h3>Approved vs proposed</h3><div class="scroll"><table class="tbl cmp"><thead><tr><th>Field</th><th>Approved (current list)</th><th>Proposed</th></tr></thead><tbody><tr><td>Unit price (HK$)</td><td>${it ? price(it.price) : '–'}</td><td>${price(r.price)}</td></tr><tr><td>Technical specification / functions</td><td>Unavailable</td><td>Unavailable</td></tr><tr><td>Distribution channel (authorised suppliers)</td><td>${it ? esc((it.vendors || []).join(', ') || '–') : '–'}</td><td>Unavailable</td></tr></tbody></table></div>${details}`;
 }
@@ -5299,7 +5408,7 @@ function dPalCorrespondence(id) {
   if (!r) return dShell('palreq',C('Back','goto',{h:'#/d/palreq'},{i:'back'}),'<div class="u-body">PAL request unavailable.</div>');
   const read = (UI.dvReads || {}).tickets;
   const notice = read && read.state !== 'ready' ? nb(read.state === 'loading' ? 'info' : 'warn',read.state === 'loading' ? 'Loading conversations…' : 'Conversations could not be loaded. Check your access and Refresh.') : '';
-  const list = (S.tickets || []).filter(t => t.caseType === 'PAL' && t.caseId === id);
+  const list = (S.tickets || []).filter(t => t.caseType === 'PAL' && t.caseId === id && opsQueryVisible(t));
   return dShell('palreq','',`<div class="u-body"><div class="case-conversation"><a href="#/d/palreq">← PAL requests</a><h1>${esc(r.ref)} · Correspondence</h1><p class="sub">${esc(r.kind || 'PAL request')} · ${esc(r.name || '')} · ${esc(company(r.companyId).nameEn)}</p><div class="row between">${pill(r.status)}<button class="btn" data-act="palReqOpen" data-id="${id}">View application</button></div><div class="card" style="margin-top:20px"><h2>Conversations</h2>${notice}${tkRows(list,'#/d/ticket/')}</div></div></div>`);
 }
 function dPalTicket(t) {
@@ -5310,12 +5419,16 @@ function dPalTicket(t) {
 function palLivePreview() {
   modal(`<h2>CITF website – Pre-approved List (public view)</h2>${nb('info','Publication status and the last website sync are unavailable. Listed records below are a catalogue preview, not confirmation of publication.')}<div class="scroll"><table class="tbl"><thead><tr><th>PA code</th><th>Item</th><th>Origin</th><th>Approved price / fee</th><th>Authorised suppliers</th></tr></thead><tbody>${S.pal.filter(p => p.status === 'Listed').map(p => `<tr><td>${esc(p.code)}</td><td>${esc(p.name)}</td><td>${esc(p.origin || '–')}</td><td>${p.price == null ? '–' : money(p.price)}</td><td>${esc((p.vendors || []).join(', ') || '–')}</td></tr>`).join('') || '<tr><td colspan="5">No listed records available.</td></tr>'}</tbody></table></div><div class="acts"><button class="btn" data-act="close">Close</button></div>`,true);
 }
-function palMaySetStatus(status) {
+function opsPalConnected(r) {
+  return !!dvClient() || !!(r && r._live) || !!(UI.dvLive && UI.dvLive.on);
+}
+function palMaySetStatus(status, r) {
+  if (opsPalConnected(r)) return false;
   return !['Approved','Listed','Rejected'].includes(status) || isApprover();
 }
 function palStatusSelect(r) {
   const options = PAL_STATUS.includes(r.status) ? PAL_STATUS : [r.status,...PAL_STATUS];
-  return `<select data-act="palStatus" data-id="${esc(r.id)}" aria-label="Status">${options.map(s => `<option ${s === r.status ? 'selected' : ''} ${palMaySetStatus(s) ? '' : 'disabled'}>${esc(s)}</option>`).join('')}</select>`;
+  return `<select data-act="palStatus" data-id="${esc(r.id)}" aria-label="Status" ${opsPalConnected(r) ? 'disabled title="PAL role and state transition contract is unverified."' : ''}>${options.map(s => `<option ${s === r.status ? 'selected' : ''} ${palMaySetStatus(s,r) ? '' : 'disabled'}>${esc(s)}</option>`).join('')}</select>`;
 }
 function palUserId(value) {
   const id = String(value || '').trim().replace(/^\{([^{}]+)\}$/, '$1').toLowerCase();
@@ -5330,8 +5443,8 @@ function palOfficerDirectory() {
 function palOfficerSelect(r) {
   const users = palOfficerDirectory(), current = palUserId(r.officerId);
   const matches = users.filter(u => u.id === current);
-  const unavailable = current && !matches.length ? `<option value="${esc(current)}" selected disabled>${esc(r.officer || 'Assigned officer')} (directory unavailable)</option>` : '';
-  return `<select data-act="palOfficer" data-id="${esc(r.id)}" aria-label="Officer"><option value="">Unassigned</option>${unavailable}${users.map(u => {
+  const unavailable = current && !matches.length ? `<option value="${esc(current)}" selected disabled>${esc(r.officer || 'Assigned officer')} (directory unavailable)</option>` : !current && r.officer ? `<option value="" selected disabled>${esc(r.officer)} (identifier unavailable)</option>` : '';
+  return `<select data-act="palOfficer" data-id="${esc(r.id)}" aria-label="Officer" ${opsPalConnected(r) ? 'disabled title="PAL assignment role and transition contract is unverified."' : ''}><option value="">Unassigned</option>${unavailable}${users.map(u => {
     const sameName = users.filter(other => other.name === u.name);
     const marker = sameName.length > 1 ? ' · Directory entry ' + (sameName.findIndex(other => other.id === u.id) + 1) : '';
     return `<option value="${esc(u.id)}" ${u.id === current ? 'selected' : ''}>${esc(u.name + marker)}</option>`;
@@ -5344,23 +5457,74 @@ function opsRestorePalControls(r) {
   });
 }
 async function opsPatchPal(r, changes, body) {
+  if (opsPalConnected(r)) { opsRestorePalControls(r); toast('PAL changes require a verified role and transition contract. No record was changed.',true); return false; }
   if (r._saving) { opsRestorePalControls(r); return false; }
+  const before = Object.fromEntries(Object.keys(changes).map(key => [key,r[key]]));
   r._saving = true;
   try {
-    await dvWrite('PATCH','cicapos_palapplications',dvRowId(r),body);
     Object.assign(r,changes);
+    // Offline demonstration only: no generic dvWrite or portal/Xrm fallback.
+    localStorage.setItem(KEY,JSON.stringify(S,(key,value) => key === '_saving' ? undefined : value));
+    await Promise.resolve();
     closeModal(); render();
-    toast('PAL record saved.');
+    toast('Demo PAL changes saved in this browser only.');
     return true;
   } catch (e) {
-    toast('Could not save PAL record. No local status change was applied.',true);
+    Object.assign(r,before);
+    toast('Could not save demo PAL changes. The previous local values were restored.',true);
     return false;
   } finally { delete r._saving; opsRestorePalControls(r); }
 }
+async function opsDemoPalDecide(el) {
+  const r = (S.palApps || []).find(row => row.id === el.dataset.id), result = el.dataset.r;
+  const fail = message => { if(r) opsRestorePalControls(r); toast(message,true); return false; };
+  if (!r || opsPalConnected(r)) return fail('PAL changes require a verified role and transition contract. No record was changed.');
+  if (r._saving || ['Listed','Approved','Rejected','Withdrawn'].includes(r.status)) return fail('This demo decision is already saved or in progress.');
+  if (!['Approved','Rejected'].includes(result) || !palMaySetStatus(result,r)) return fail('Only the Reviewer / Approver can decide.');
+  if (!['New listing','Change request','Delisting request'].includes(r.kind)) return fail('The demo request kind is unknown.');
+  const c = company(r.companyId), item = S.pal.find(row => row.id === r.palId);
+  if (item && item._live || result === 'Approved' && r.kind !== 'New listing' && !item) return fail('A matching offline catalogue item is required.');
+  let snapshot;
+  try { snapshot = JSON.parse(JSON.stringify(S)); } catch (e) { return fail('The demo state could not be saved.'); }
+  r._saving = true;
+  try {
+    r.status = result === 'Approved' && r.kind !== 'Delisting request' ? 'Listed' : result;
+    if (result === 'Approved') {
+      const changed = [];
+      if (item && r.kind === 'Change request' && r.proposed) { Object.assign(item,{spec:r.proposed.spec,price:r.proposed.price,channel:r.proposed.channel}); changed.push(item); }
+      else if (item && r.kind === 'Delisting request') { item.status = 'Delisted'; changed.push(item); }
+      else if (item) changed.push(item);
+      else {
+        (r.items && r.items.length ? r.items : [{name:r.name,price:r.price,origin:'Hong Kong'}]).forEach(source => {
+          const product = Object.assign(pal('PA-' + (r.scheme === 'BIMT' ? 'BIM' : r.scheme) + '-0' + (500 + S.pal.length),source.name,r.scheme === 'BIMT' ? 'BIM' : r.scheme,r.companyId,+source.price,source.origin || 'Hong Kong',0),{vendors:[c.nameEn],listedOn:now().toISOString().slice(0,10),spec:source.spec});
+          S.pal.push(product); changed.push(product);
+        });
+        palInit();
+      }
+      S.webLog = S.webLog || [];
+      webPush(changed,r.kind + ' ' + r.ref + ' approved');
+    }
+    corr(r,result === 'Approved' ? 'Approval notification' : 'Rejection notification',result === 'Approved' ? 'AP' : 'RJ');
+    email('palDecision',c.contact.email,{Name:c.contact.name,Ref:r.ref,Result:result.toLowerCase()});
+    localStorage.setItem(KEY,JSON.stringify(S,(key,value) => key === '_saving' ? undefined : value));
+    await Promise.resolve();
+  } catch (e) {
+    const restored = snapshot.palApps.find(row => row.id === r.id);
+    Object.keys(r).forEach(key => delete r[key]); Object.assign(r,restored);
+    snapshot.palApps[snapshot.palApps.findIndex(row => row.id === r.id)] = r;
+    Object.keys(S).forEach(key => delete S[key]); Object.assign(S,snapshot);
+    return fail('Could not save the demo decision. Catalogue, correspondence and previous local values were restored.');
+  } finally { delete r._saving; opsRestorePalControls(r); }
+  try { closeModal(); render(); } catch (e) { toast('Demo decision saved in this browser. Refresh the view.',true); return true; }
+  toast('Demo PAL decision, catalogue and correspondence saved in this browser only.');
+  return true;
+}
 function opsPalChange(key, el) {
+  if (key === 'palDecide') return opsDemoPalDecide(el);
   const r = S.palApps.find(x => x.id === el.dataset.id);
   if (!r) return;
   const fail = message => { opsRestorePalControls(r); toast(message,true); return false; };
+  if (opsPalConnected(r)) return fail('PAL changes require a verified role and transition contract. No record was changed.');
   const changes = {}, body = {};
   if (key === 'palOfficer') {
     const id = palUserId(el.value), current = palUserId(r.officerId);
@@ -5375,7 +5539,7 @@ function opsPalChange(key, el) {
     if (id && ['Draft','Submitted',''].includes(r.status)) changes.status = 'Assigned';
   } else {
     changes.status = key === 'palStatus' ? el.value : el.dataset.r === 'Approved' ? 'Listed' : el.dataset.r;
-    if (!palMaySetStatus(changes.status)) return fail('Only the Reviewer / Approver can decide.');
+    if (!palMaySetStatus(changes.status,r)) return fail('Only the Reviewer / Approver can decide.');
   }
   if (changes.status || key !== 'palOfficer') {
     const code = dvStatusCode(DV_PAL_ST,changes.status);
@@ -5384,12 +5548,13 @@ function opsPalChange(key, el) {
   }
   return opsPatchPal(r,changes,body);
 }
-// Preserve the existing status/assignment writes, with success reported only after the API.
+// Keep standalone demonstration behavior; connected writes await the verified PAL contract.
 ['palStatus','palOfficer','palDecide'].forEach(key => {
   const original = A[key];
   A[key] = function(el) {
     const r = S.palApps.find(x => x.id === el.dataset.id);
-    if (!r || !r._live) return original.call(this,el);
+    if (opsPalConnected(r)) return toast('PAL changes require a verified role and transition contract. No record was changed.',true);
+    if (!r) return false;
     return opsPalChange(key,el);
   };
 });

@@ -1,3 +1,4 @@
+{% if user and user.parentcustomerid.logical_name == 'account' and settings['CICAPOS/NativeCaseAccessReady'] == 'true' %}
 {% assign preparer = false %}
 <main class="p-main">
 {% if request.params.id %}
@@ -16,7 +17,8 @@
       <attribute name="cicapos_submittedon" />
       <attribute name="createdon" />
       <filter>
-        <condition attribute="cicapos_fundingapplicationid" operator="eq" value="{{ aid }}" />
+        <condition attribute="cicapos_fundingapplicationid" operator="eq" value="{{ aid | escape }}" />
+        <condition attribute="cicapos_applicantid" operator="eq" value="{{ user.parentcustomerid.id | escape }}" />
       </filter>
     </entity>
   </fetch>
@@ -158,6 +160,7 @@
           <attribute name="cicapos_duedate" />
           <attribute name="cicapos_fundingapplicationid" />
           <attribute name="cicapos_disbursementrequestid" />
+          <filter><condition attribute="cicapos_fundingapplicationid" operator="eq" value="{{ aid | escape }}" /><condition attribute="cicapos_disbursementrequestid" operator="null" /><condition attribute="cicapos_palapplicationid" operator="null" /></filter>
           <order attribute="createdon" descending="false" />
         </entity>
       </fetch>
@@ -214,6 +217,7 @@
         </entity>
       </fetch>
       {% endfetchxml %}
+      {% if settings["CICAPOS/PublicPaymentReadReady"] == "true" %}
       {% fetchxml payments %}
       <fetch>
         <entity name="cicapos_payment">
@@ -229,6 +233,7 @@
         </entity>
       </fetch>
       {% endfetchxml %}
+      {% endif %}
       {% fetchxml usage %}
       <fetch>
         <entity name="cicapos_usagereport">
@@ -282,20 +287,6 @@
         </entity>
       </fetch>
       {% endfetchxml %}
-      {% assign open = 0 %}
-      {% for q in queries.results.entities %}
-        {% assign qapp = q.cicapos_fundingapplicationid.id | remove: "{" | remove: "}" | downcase %}
-        {% assign onapp = false %}
-        {% if qapp == aid %}{% assign onapp = true %}{% endif %}
-        {% if onapp == false and q.cicapos_disbursementrequestid.id %}
-          {% assign qdr = q.cicapos_disbursementrequestid.id | remove: "{" | remove: "}" | downcase %}
-          {% for d in drs.results.entities %}
-            {% assign drid = d.id | remove: "{" | remove: "}" | downcase %}
-            {% if drid == qdr %}{% assign onapp = true %}{% endif %}
-          {% endfor %}
-        {% endif %}
-        {% if onapp and q.cicapos_answer == blank and q.cicapos_status.label != "Closed" %}{% assign open = open | plus: 1 %}{% endif %}
-      {% endfor %}
       {% assign step = 0 %}
       {% if st == "Vetting" or st == "Under review" or st == "Pending information" or st == "Assigned" or st == "ID Team assessment" or st == "Review" or st == "VSC assessment" or st == "Pending endorsement" %}{% assign step = 1 %}{% endif %}
       {% if st == "Final review" %}{% assign step = 2 %}{% endif %}
@@ -354,11 +345,11 @@
         <div class="note info">AI review has checked this application. A CIC officer reviews those findings. AI review does not approve the application.</div>
       {% endif %}
       {% if st == "Pending information" %}
-        <div class="note warn">CIC needs more information. <a href="/funding-application/?id={{ app.id }}&amp;tab=qa">Answer the queries</a>. Email replies are not accepted.</div>
+        <div class="note warn">Saved application status: Pending information. Ordinary questions show CIC answers; any formal supplementation follows a separately confirmed workflow.</div>
       {% endif %}
       <nav class="tabs">
         <a href="/funding-application/?id={{ app.id }}&amp;tab=overview" class="{% if tab == 'overview' %}on{% endif %}">Overview</a>
-        <a href="/funding-application/?id={{ app.id }}&amp;tab=qa" class="{% if tab == 'qa' %}on{% endif %}">Q&amp;A{% if open > 0 %} ({{ open }}){% endif %}</a>
+        <a href="/funding-application/?id={{ app.id }}&amp;tab=qa" class="{% if tab == 'qa' %}on{% endif %}">Q&amp;A</a>
         <a href="/funding-application/?id={{ app.id }}&amp;tab=dr" class="{% if tab == 'dr' %}on{% endif %}">Disbursement</a>
         <a href="/funding-application/?id={{ app.id }}&amp;tab=change" class="{% if tab == 'change' %}on{% endif %}">Changes &amp; withdrawal</a>
         {% if st == "Approved" %}<a href="/funding-application/?id={{ app.id }}&amp;tab=compliance" class="{% if tab == 'compliance' %}on{% endif %}">Compliance</a>{% endif %}
@@ -437,7 +428,7 @@
             {% endfor %}
             {% for p in payments.results.entities %}
               {% if p.cicapos_status.label == "Paid" %}
-                <div class="row"><span class="hint" style="width:130px">{% if p.cicapos_paidon %}{{ p.cicapos_paidon | date: "%d %b %Y" }}{% endif %}</span><span>Payment {{ p.cicapos_name | escape }} released</span></div>
+                <div class="row"><span class="hint" style="width:130px">{% if p.cicapos_paidon %}{{ p.cicapos_paidon | date: "%d %b %Y" }}{% endif %}</span><span>Payment {{ p.cicapos_name | escape }} · recorded status {{ p.cicapos_status.label | escape }}</span></div>
               {% endif %}
             {% endfor %}
             <div class="row"><span class="hint" style="width:130px">Now</span><span>Status: {{ st | escape }}</span></div>
@@ -446,8 +437,8 @@
       {% endif %}
       {% if tab == "qa" %}
         <div class="card">
-          <h2>Queries from CIC</h2>
-          <p class="sub">Answer each query here. Email replies are not accepted. If no reply is received in time, processing is suspended.</p>
+          <h2>Questions to CIC</h2>
+          <p class="sub">CIC answers ordinary questions. Saved answers are read back on the same question record.</p>
           {% assign qn = 0 %}
           {% for q in queries.results.entities %}
             {% assign qapp = q.cicapos_fundingapplicationid.id | remove: "{" | remove: "}" | downcase %}
@@ -458,114 +449,29 @@
               {% assign unanswered = false %}
               {% if q.cicapos_answer == blank and q.cicapos_status.label != "Closed" %}{% assign unanswered = true %}{% endif %}
               <div class="card" style="padding:14px;gap:8px{% if unanswered %};border-color:var(--gold){% endif %}">
-                <div class="row between"><b>Q{{ qn }} · {{ q.cicapos_name | escape }}</b><span class="hint">Asked {% if q.cicapos_askedon %}{{ q.cicapos_askedon | date: "%d %b %Y" }}{% endif %}{% if q.cicapos_duedate %} · reply by {{ q.cicapos_duedate | date: "%d %b %Y" }}{% endif %}</span></div>
+                <div class="row between"><b>Q{{ qn }} · {{ q.cicapos_name | escape }}</b><span class="hint">Asked {% if q.cicapos_askedon %}{{ q.cicapos_askedon | date: "%d %b %Y" }}{% endif %}{% if q.cicapos_duedate %} · recorded due date {{ q.cicapos_duedate | date: "%d %b %Y" }}{% endif %}</span></div>
                 <span>{{ q.cicapos_question | escape }}</span>
                 {% if q.cicapos_answer %}
-                  <div class="note info"><b>Your answer:</b> {{ q.cicapos_answer | escape }}</div>
+                  <div class="note info"><b>CIC answer:</b> {{ q.cicapos_answer | escape }}</div>
                 {% else %}
-                  <p><a class="btn sm pri" href="/funding-application/?id={{ app.id }}&amp;tab=qa&amp;qid={{ q.id }}">Answer</a></p>
+                  <p>Awaiting CIC answer.</p>
                 {% endif %}
               </div>
             {% endif %}
           {% endfor %}
           {% if qn == 0 %}<span>No queries.</span>{% endif %}
-          {% if request.params.qid %}
-            <h3>Your answer</h3>
-            {% entityform id:a5100001-e2e1-4111-8111-6045bd5911f2 %}
-            <p><a href="/funding-application/?id={{ app.id }}&amp;tab=qa">Back to questions</a></p>
-          {% endif %}
+          {% if request.params.qid %}<p>Applicant answer editing is unavailable for ordinary queries. CIC answers are read back on the saved question.</p>{% endif %}
         </div>
         {% unless request.params.qid %}
         <div class="card">
           <h2>Ask CIC about this application</h2>
           <p class="sub">Questions about rules, documents or this case. The officer handling the application sees it.</p>
-          {% entityform id:a5100001-e2e1-4111-8111-6045bd5910a2 %}
+          {% if settings['CICAPOS/OrdinaryQueryCreateReady'] == 'true' %}{% entityform id:a5100001-e2e1-4111-8111-6045bd5910a2 %}{% else %}<p>New questions await the server-side unique-parent contract.</p>{% endif %}
         </div>
         {% endunless %}
       {% endif %}
       {% if tab == "dr" %}
-        {% if st != "Approved" %}
-          <div class="card"><span>Disbursement requests open once the application is approved.</span></div>
-        {% else %}
-          <div class="card">
-            <div class="row between"><h2>Grant position</h2><span class="hint">Approved grant and claims on this application</span></div>
-            <div class="kpis">
-              <div class="kpi"><small>Approved grant</small><b data-hk="{{ grant | round: 0 }}">HK${{ grant | round: 0 }}</b></div>
-              <div class="kpi"><small>Paid to date</small><b style="color:var(--ok)" data-hk="{{ paid | round: 0 }}">HK${{ paid | round: 0 }}</b></div>
-              <div class="kpi"><small>In process</small><b data-hk="{{ proc | round: 0 }}">HK${{ proc | round: 0 }}</b></div>
-              <div class="kpi"><small>Remaining to be disbursed</small><b data-hk="{{ left | round: 0 }}">HK${{ left | round: 0 }}</b></div>
-            </div>
-            <div class="grantbar" aria-label="Grant disbursed {{ paid_pct }}%"><i class="paid" style="width:{{ paid_pct }}%"></i><i class="proc" style="width:{{ proc_pct }}%"></i></div>
-            <small class="hint"><span style="color:var(--ok)">■</span> paid {{ paid_pct }}% · <span style="color:var(--gold)">■</span> in process {{ proc_pct }}%</small>
-          </div>
-          {% for d in drs.results.entities %}
-            {% assign dst = d.cicapos_status.label %}
-            {% unless dst == "Draft" %}
-              {% assign drid = d.id | remove: "{" | remove: "}" | downcase %}
-              {% assign stage = 1 %}
-              {% if dst == "Assigned" or dst == "Vetting" or dst == "Under review" or dst == "Review" or dst == "Spot check" %}{% assign stage = 2 %}{% endif %}
-              {% if dst == "Approved" %}{% assign stage = 4 %}{% endif %}
-              {% assign paid_on = "" %}
-              {% for p in payments.results.entities %}
-                {% assign pd = p.cicapos_disbursementrequestid.id | remove: "{" | remove: "}" | downcase %}
-                {% if pd == drid and p.cicapos_status.label == "Paid" %}
-                  {% assign stage = 5 %}
-                  {% if p.cicapos_paidon %}{% assign paid_on = p.cicapos_paidon | date: "%d %b %Y" %}{% endif %}
-                {% endif %}
-                {% if pd == drid and stage < 5 %}
-                  {% if p.cicapos_status.label == "Finance signed off" or p.cicapos_status.label == "Sent to bank" %}{% assign stage = 4 %}{% endif %}
-                {% endif %}
-              {% endfor %}
-              <div class="card">
-                <div class="row between">
-                  <h2>Payment status · {{ d.cicapos_name | escape }}</h2>
-                  <span>{{ d.cicapos_instalmenttype.label | escape }} · <span data-hk="{{ d.cicapos_claimedamount | round: 0 }}">HK${{ d.cicapos_claimedamount | round: 0 }}</span> · <span class="pill {% if stage == 5 %}ok{% elsif dst == 'Rejected' %}err{% else %}info{% endif %}">{{ dst | escape }}</span></span>
-                </div>
-                <div class="trk">
-                  {% assign names = "Submitted|Review|Approval|Finance processing|Payment released" | split: "|" %}
-                  {% for name in names %}
-                    {% assign n = forloop.index %}
-                    <div class="trk-s {% if stage == 5 or n < stage %}done{% elsif n == stage and dst != 'Rejected' %}cur{% endif %}"><i>{% if stage == 5 or n < stage %}✓{% else %}{{ n }}{% endif %}</i><b>{{ name }}</b>{% if n == 5 and paid_on != blank %}<small>{{ paid_on }}</small>{% endif %}</div>
-                  {% endfor %}
-                </div>
-                {% if stage == 2 %}<small class="hint">AI review checks this claim automatically. A CIC officer confirms the findings.</small>{% endif %}
-                {% if dst == "Rejected" %}<small class="hint">Returned or rejected. See the note from CIC and submit a corrected request if you can still claim.</small>{% endif %}
-                {% assign lined = false %}
-                <div class="scroll">
-                  <table class="tbl">
-                    <thead><tr><th>Approved budget line</th><th>Actual spend mapped</th><th>Claim</th></tr></thead>
-                    <tbody>
-                    {% for line in lines.results.entities %}
-                      {% assign ld = line.cicapos_disbursementrequestid.id | remove: "{" | remove: "}" | downcase %}
-                      {% if ld == drid %}
-                        {% assign lined = true %}
-                        <tr>
-                          <td>{{ line.cicapos_fundingitemid.name | default: line.cicapos_name | escape }}</td>
-                          <td>{% if line.cicapos_spentamount %}<span data-hk="{{ line.cicapos_spentamount | round: 0 }}">HK${{ line.cicapos_spentamount | round: 0 }}</span>{% else %}–{% endif %}</td>
-                          <td>{% if line.cicapos_claimamount %}<span data-hk="{{ line.cicapos_claimamount | round: 0 }}">HK${{ line.cicapos_claimamount | round: 0 }}</span>{% else %}–{% endif %}</td>
-                        </tr>
-                      {% endif %}
-                    {% endfor %}
-                    {% unless lined %}<tr><td colspan="3">No invoice lines yet. The claimed amount is HK${{ d.cicapos_claimedamount | round: 0 }}.</td></tr>{% endunless %}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            {% endunless %}
-          {% endfor %}
-          <div class="card">
-            <h2>New disbursement request</h2>
-            <div class="note info">The first instalment cannot exceed 80 percent of the approved grant. Deposit and progress payments together stay within that share. The final instalment waits 12 months after an approved first instalment. Attach the invoice, payment receipt, bank transfer record, purchase order and delivery note.</div>
-            <div class="grid g2">
-              <label class="chk">Invoice</label>
-              <label class="chk">Payment receipt, with signature and company chop</label>
-              <label class="chk">Bank transfer record</label>
-              <label class="chk">Purchase order</label>
-              <label class="chk">Delivery note</label>
-            </div>
-            {% entityform id:a5100001-e2e1-4111-8111-6045bd591014 %}
-          </div>
-        {% endif %}
+        <section class="card"><h2>Disbursement requests</h2><p>View saved request headers and permitted finance results. New requests require the active server route and access checks.</p><a class="btn pri" href="/disbursement-request/?id={{ app.id | url_encode }}">Open requests for this application</a></section>
       {% endif %}
       {% if tab == "change" %}
         {% if st != "Approved" and st != "Withdrawn" %}
@@ -741,3 +647,4 @@
   </div>
 {% endif %}
 </main>
+{% else %}<main class="p-main"><p>Use your existing invited company contact. Case access is awaiting the portal permission check.</p></main>{% endif %}

@@ -37,7 +37,18 @@ async function prepare(html) {
   let output = '', offset = 0;
   for (const match of scripts) {
     new vm.Script(match[1]);
-    const result = await minify(match[1], {
+    // Script declaration instantiation binds duplicate top-level functions to the
+    // last declaration before any statement runs. Drop only shadowed declarations
+    // within this block; retain cross-block and nested/block-scoped declarations.
+    const body = acorn.parse(match[1], { ecmaVersion: 'latest' }).body;
+    const last = new Map();
+    body.forEach(node => { if (node.type === 'FunctionDeclaration') last.set(node.id.name, node); });
+    let code = match[1];
+    body.slice().reverse().forEach(node => {
+      if (node.type === 'FunctionDeclaration' && last.get(node.id.name) !== node)
+        code = code.slice(0, node.start) + code.slice(node.end);
+    });
+    const result = await minify(code, {
       compress: { passes: 3 }, mangle: { toplevel: true, reserved }, nameCache,
       // Single quotes avoid doubling JavaScript quotes in the Dataverse JSON field.
       format: { comments: false, inline_script: true, quote_style: 1 }

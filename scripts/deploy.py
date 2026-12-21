@@ -110,8 +110,9 @@ def dotnet_path(env):
 
 def ensure_node_tools(node, env):
     tools = ROOT / '.local/deploy-tools'
-    # Pin Acorn explicitly: both portal tests and packaging load it directly.
-    expected = {'acorn': '8.19.2', 'terser': '5.51.4'}
+    # One pinned tool tree for packaging, Liquid/native-contract tests and bundles.
+    expected = {'acorn': '8.19.2', 'terser': '5.51.4',
+                'liquidjs': '10.21.1', 'fast-xml-parser': '4.5.3', 'yaml': '2.7.1'}
     probe = '''const path = require('node:path');
 const tools = process.argv[1], expected = JSON.parse(process.argv[2]);
 for (const [name, version] of Object.entries(expected)) {
@@ -129,9 +130,12 @@ for (const [name, version] of Object.entries(expected)) {
             raise ValueError('需要 npm 安装部署用的 JavaScript 工具')
         # npm can consider a damaged package already installed. Rebuild this
         # disposable tool tree, while retaining npm's download cache.
-        if (tools / 'node_modules').exists():
-            shutil.rmtree(tools / 'node_modules')
-        run([npm, 'install', '--prefix', str(tools), '--no-save', '--package-lock=false',
+        modules = tools / 'node_modules'
+        if modules.is_symlink():
+            modules.unlink()  # Never traverse a shared or dangling link target.
+        elif modules.exists():
+            shutil.rmtree(modules)
+        run([npm, 'install', '--prefix', str(tools), '--no-save', '--package-lock=false', '--ignore-scripts',
              '--no-audit', '--no-fund', *[f'{name}@{version}' for name, version in expected.items()]], env)
     run(command, env)
 

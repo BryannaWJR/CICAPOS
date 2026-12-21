@@ -86,5 +86,10 @@ function browser(html) {
   scripts(privateGlobals).forEach(s => vm.runInContext(s, globals));
   assert.equal(globals.readFirst(), 3);
   assert.equal(globals.readSecond(), 7);
+  const duplicateSource = '<script>window.before=version();function version(){return 1}window.middle=version();function version(){return 2}window.after=version()</script><script>window.previous=version();function version(){return 3}window.latest=version()</script>';
+  const run = html => { const c = {}; c.window = c; vm.createContext(c); scripts(html).forEach(s => vm.runInContext(s,c)); return [c.before,c.middle,c.after,c.previous,c.latest]; };
+  const duplicateOutput = await prepare(duplicateSource);
+  assert.deepEqual(run(duplicateOutput), run(duplicateSource), 'Keep last-declaration hoisting and separate-script execution semantics');
+  assert.deepEqual(run(duplicateOutput), [2,2,2,3,3]);
   console.log(`PASS prepared Flow: ${JSON.stringify({copy:output}).length} JSON UTF-16 units; unchanged HTML/CSS/Liquid, all script startup, seven login/sign-out routes, invalid login, state/render/action parity and cross-script APIs`);
 })().catch(error => { console.error(error); process.exitCode = 1; });

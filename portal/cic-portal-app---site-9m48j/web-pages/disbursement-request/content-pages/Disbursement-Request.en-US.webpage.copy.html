@@ -1,12 +1,14 @@
-<main class="p-main narrow">
-  <div>
-    <a class="back" href="/my-applications/">← CITF Applications</a>
-    <h1>Disbursement request</h1>
-    <p class="sub">Claim against an approved funding application.</p>
-  </div>
-  <div class="note info">The first instalment cannot exceed 80 percent of the approved grant. MiC and MPD are sent to review. The final instalment waits 12 months after an approved first instalment.</div>
-  <div class="card">
-    <h2>New disbursement request</h2>
-    {% entityform id:a5100001-e2e1-4111-8111-6045bd591014 %}
-  </div>
-</main>
+<main class="p-main narrow"><h1>Disbursement request</h1>
+{% if user == nil %}<p>Sign in with your existing invitation.</p>
+{% elsif settings['CICAPOS/NativeCaseAccessReady'] != 'true' %}<p>Case access is awaiting the portal permission check.</p>
+{% elsif user.parentcustomerid.logical_name != 'account' or request.params.id == blank %}<p>A saved company application is required.</p>
+{% else %}
+{% fetchxml parent %}<fetch><entity name="cicapos_fundingapplication"><attribute name="cicapos_fundingapplicationid" /><attribute name="cicapos_name" /><attribute name="cicapos_status" /><filter type="and"><condition attribute="cicapos_fundingapplicationid" operator="eq" value="{{ request.params.id | escape }}" /><condition attribute="cicapos_applicantid" operator="eq" value="{{ user.parentcustomerid.id | escape }}" /></filter></entity></fetch>{% endfetchxml %}
+{% if parent.results.entities.size == 1 %}{% assign application = parent.results.entities.first %}
+<h2>{{ application.cicapos_name | escape }}</h2>
+{% fetchxml requests %}<fetch><entity name="cicapos_disbursementrequest"><attribute name="cicapos_disbursementrequestid" /><attribute name="cicapos_name" /><attribute name="cicapos_status" /><filter><condition attribute="cicapos_fundingapplicationid" operator="eq" value="{{ application.id | escape }}" /></filter></entity></fetch>{% endfetchxml %}
+<section class="card"><h3>Saved requests</h3>{% for d in requests.results.entities %}<p><a href="/disbursement-status/?id={{ d.id | url_encode }}">{{ d.cicapos_name | escape }}</a> · {{ d.cicapos_status.label | escape }}</p>{% else %}<p>No requests returned.</p>{% endfor %}</section>
+{% if application.cicapos_status.label != 'Approved' %}<p>Requests can be submitted only for an approved application.</p>
+{% elsif settings['CICAPOS/DisbursementCreateReady'] != 'true' %}<p class="note warn">New requests await validation of the active server routing and amount rules. No request has been submitted.</p>
+{% else %}<section class="card"><h3>New request</h3><p>This form creates the request header. It does not submit invoice lines or confirm a payment. Attachments await their access check.</p>{% entityform id:a5100001-e2e1-4111-8111-6045bd591014 %}</section>{% endif %}
+{% else %}<p>This application is unavailable on your company records.</p>{% endif %}{% endif %}</main>

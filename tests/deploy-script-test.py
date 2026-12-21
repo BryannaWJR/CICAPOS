@@ -2,6 +2,9 @@
 import contextlib
 import importlib.util
 import io
+import json
+import os
+import shutil
 from pathlib import Path
 import tempfile
 import unittest
@@ -92,7 +95,69 @@ class DeploymentTests(unittest.TestCase):
             if code:
                 self.assertIn("acorn@8.19.2", calls[0])
                 self.assertIn("terser@5.51.4", calls[0])
+                for dependency in ("liquidjs@10.21.1", "fast-xml-parser@4.5.3", "yaml@2.7.1"):
+                    self.assertIn(dependency, calls[0])
+                self.assertIn("--ignore-scripts", calls[0])
             self.assertEqual(calls[-1][1], "-e")
+            self.assertEqual(json.loads(calls[-1][-1]), {
+                "acorn": "8.19.2", "terser": "5.51.4", "liquidjs": "10.21.1",
+                "fast-xml-parser": "4.5.3", "yaml": "2.7.1"})
+
+    def test_real_node_tools_upgrade_preserves_link_targets(self):
+        # Real ensure/probe/process/filesystem; the installer is an offline fixture,
+        # so running these unit tests never requires npm cache or registry access.
+        node = shutil.which("node")
+        self.assertIsNotNone(node)
+        which = shutil.which
+        def old_packages(folder):
+            for name, version in (("acorn", "8.19.2"), ("terser", "5.51.4")):
+                package = folder / name
+                package.mkdir(parents=True)
+                (package / "package.json").write_text(json.dumps({"version": version}))
+                (package / "index.js").write_text("module.exports = {};\n")
+            (folder / "preserve-marker").write_text("old target must not be written")
+        def snapshot(folder):
+            return {str(p.relative_to(folder)): (p.read_bytes(), p.stat().st_mtime_ns)
+                    for p in folder.rglob("*") if p.is_file()}
+        for kind in ("valid-link", "dangling-link", "directory"):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as folder:
+                base = Path(folder)
+                root = base / "repo"
+                tools = root / ".local/deploy-tools"
+                tools.mkdir(parents=True)
+                modules, target = tools / "node_modules", base / "old-target"
+                if kind == "directory":
+                    old_packages(modules)
+                else:
+                    if kind == "valid-link":
+                        old_packages(target)
+                    modules.symlink_to(target, target_is_directory=True)
+                before = snapshot(target)
+                installer = base / "offline-npm"
+                installer.write_text("#!" + sys.executable + "\n" +
+                    "import json,sys\nfrom pathlib import Path\n" +
+                    "tools=Path(sys.argv[sys.argv.index('--prefix')+1])\n" +
+                    "modules=tools/'node_modules'\nassert not modules.is_symlink()\n" +
+                    "modules.mkdir(parents=True,exist_ok=True)\n" +
+                    "for spec in sys.argv[1:]:\n" +
+                    " if '@' in spec and not spec.startswith('--'):\n" +
+                    "  name,version=spec.rsplit('@',1);p=modules/name;p.mkdir()\n" +
+                    "  (p/'package.json').write_text(json.dumps({'version':version}))\n" +
+                    "  (p/'index.js').write_text('module.exports = {};')\n" +
+                    "(tools/'fixture-install.json').write_text(json.dumps(sys.argv[1:]))\n")
+                installer.chmod(0o700)
+                with patch.object(deploy, "ROOT", root), patch.object(deploy.shutil, "which",
+                        side_effect=lambda name: str(installer) if name == "npm" else which(name)):
+                    deploy.ensure_node_tools(node, deploy.test_environment(os.environ))
+                self.assertFalse(modules.is_symlink())
+                self.assertTrue(modules.is_dir())
+                self.assertFalse((modules / "preserve-marker").exists())
+                self.assertEqual(snapshot(target), before, "No link target file or mtime changed")
+                if kind == "dangling-link":
+                    self.assertFalse(target.exists(), "Do not create the dangling link target")
+                installed = json.loads((tools / "fixture-install.json").read_text())
+                self.assertIn("liquidjs@10.21.1", installed)
+                self.assertIn("--ignore-scripts", installed)
 
     def test_normal_entry_keeps_exact_deployment_arguments_after_checks(self):
         calls, network = self.pipeline(check=False)

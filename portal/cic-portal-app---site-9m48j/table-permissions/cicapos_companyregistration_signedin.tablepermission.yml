@@ -9,5 +9,6 @@ adx_entitypermission_webrole:
 - ccc02cfa-5698-4d2e-a0dd-c213f9847d93
 adx_entitypermissionid: a5100001-e2e1-4111-8111-6045bd591089
 adx_read: true
-adx_scope: 756150000
-adx_write: true
+adx_scope: 756150001
+adx_contactrelationship: cicapos_registration_contact
+adx_write: false

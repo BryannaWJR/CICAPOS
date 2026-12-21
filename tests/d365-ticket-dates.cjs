@@ -15,7 +15,7 @@ for (const [, script] of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))
     }
   }
 }
-const names = ['esc', 'pad', 'fmtD', 'fmtDT', 'TK_SLA_DAYS', 'tkLast', 'tkTime', 'tkDate', 'tkUpdated', 'tkNewest', 'tkOldest', 'tkAge', 'tks', 'tkCase', 'tkStaffCaseLink', 'tkRows', 'tkBlock', 'grid', 'dTickets', 'dTicket', 'vMessages'];
+const names = ['esc', 'pad', 'fmtD', 'fmtDT', 'TK_SLA_DAYS', 'tkLast', 'tkTime', 'tkDate', 'tkUpdated', 'tkNewest', 'tkOldest', 'tkAge', 'tks', 'tkCase', 'tkStaffCaseLink', 'tkRows', 'tkBlock', 'grid', 'dTickets', 'dTicket', 'vMessages','opsQueryVisible','opsQueryScope','opsQueryIdentity','opsQueryParent','opsQueryCoiAllowed','opsRelated','palUserId'];
 const company = {id: 'co', nameEn: 'Fixture Company', contact: {name: 'Applicant', email: 'fixture@example.com'}};
 const application = {id: 'app', ref: 'APP-FIXTURE', status: 'Submitted'};
 const ctx = vm.createContext({

@@ -32,6 +32,7 @@
   </entity>
 </fetch>
 {% endfetchxml %}
+{% if settings['CICAPOS/PublicPaymentReadReady'] == 'true' %}
 {% fetchxml payments %}
 <fetch>
   <entity name="cicapos_payment">
@@ -41,15 +42,8 @@
   </entity>
 </fetch>
 {% endfetchxml %}
-{% fetchxml queries %}
-<fetch>
-  <entity name="cicapos_casequery">
-    <attribute name="cicapos_fundingapplicationid" />
-    <attribute name="cicapos_status" />
-    <attribute name="cicapos_answer" />
-  </entity>
-</fetch>
-{% endfetchxml %}
+{% endif %}
+
 {% assign live = 0 %}
 {% assign claims = 0 %}
 {% assign actions = 0 %}
@@ -57,7 +51,7 @@
 {% for app in apps.results.entities %}
   {% assign st = app.cicapos_status.label %}
   {% unless st == "Draft" or st == "Rejected" or st == "Withdrawn" %}{% assign live = live | plus: 1 %}{% endunless %}
-  {% if st == "Draft" or st == "Pending endorsement" or st == "Pending information" %}{% assign actions = actions | plus: 1 %}{% endif %}
+  {% if st == "Draft" or st == "Pending endorsement" %}{% assign actions = actions | plus: 1 %}{% endif %}
   {% if st == "Approved" %}
     {% assign approved_sum = approved_sum | plus: app.cicapos_approvedgrant %}
     {% assign aid = app.id | remove: "{" | remove: "}" | downcase %}
@@ -73,9 +67,7 @@
   {% assign dst = d.cicapos_status.label %}
   {% unless dst == "Approved" or dst == "Rejected" or dst == "Draft" %}{% assign claims = claims | plus: 1 %}{% endunless %}
 {% endfor %}
-{% for q in queries.results.entities %}
-  {% if q.cicapos_answer == blank and q.cicapos_status.label != "Closed" and q.cicapos_fundingapplicationid.id %}{% assign actions = actions | plus: 1 %}{% endif %}
-{% endfor %}
+
 {% assign remaining = 7500000 | minus: approved_sum %}
 {% if remaining < 0 %}{% assign remaining = 0 %}{% endif %}
 {% assign apct = approved_sum | times: 100.0 | divided_by: 7500000 | round: 0 %}
@@ -151,10 +143,7 @@
           {% assign shown = shown | plus: 1 %}
           <a class="todo" href="/funding-application/?id={{ app.id }}"><span>Endorse {{ app.cicapos_name | escape }}</span><small class="hint">A company user sent this for endorsement</small></a>
         {% endif %}
-        {% if st == "Pending information" %}
-          {% assign shown = shown | plus: 1 %}
-          <a class="todo" href="/funding-application/?id={{ app.id }}&amp;tab=qa"><span>Answer CIC’s query on {{ app.cicapos_name | escape }}</span><small class="hint">Reply on the application</small></a>
-        {% endif %}
+
         {% if st == "Approved" %}
           {% assign aid = app.id | remove: "{" | remove: "}" | downcase %}
           {% assign hasdr = false %}

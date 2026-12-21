@@ -1,4 +1,4 @@
-adx_attachfile: true
+adx_attachfile: false
 adx_attachfileaccept: .pdf,.jpg,.jpeg,.png
 adx_attachfileallowmultiple: false
 adx_attachfilerequired: false
