@@ -39,11 +39,7 @@ public static class ChineseScript
         foreach (var issue in issues)
             issue.Message = ToTraditional(issue.Message);
         response.IssuesJson = AiJson.ToArrayJson(issues);
-        var fields = AiJson.ParseObject(response.FieldsJson);
-        foreach (var key in new[] { "summary", "note", "risksJson" })
-        {
-            if (fields.ContainsKey(key)) fields[key] = ToTraditional(fields[key]);
-        }
-        response.FieldsJson = AiJson.ToObjectJson(fields);
+        response.FieldsJson = AiJson.TransformStringFields(response.FieldsJson,
+            new HashSet<string>(new[] { "summary", "note", "risksJson" }, StringComparer.OrdinalIgnoreCase), ToTraditional);
     }
 }

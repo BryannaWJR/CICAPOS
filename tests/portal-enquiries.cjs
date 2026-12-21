@@ -14,7 +14,8 @@ for (const [, script] of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))
     }
   }
 }
-const names = ['KEY', 'uid', 'now', 'addDays', 'esc', 'company', 'preSubmit', 'formData', 'save', 'internalSeesAll', 'PORTAL_OFFICER_ACCOUNTS', 'portalOfficerRoute', 'internalIsPalOfficer', 'internalOfficerName', 'internalOfficerMatch', 'internalAssigned', 'internalOwned', 'isCommitteeRequest', 'chatHistory', 'activeChat', 'internalShell', 'internalSignIn', 'CUR', 'DEFAULT_ROUTE', 'route', 'pill', 'pad', 'fmtD', 'fmtDT', 'fld', 'bad', 'err'];
+// Load save's production privacy dependencies; keep exercising its real storage write.
+const names = ['KEY', 'uid', 'now', 'addDays', 'esc', 'company', 'preSubmit', 'formData', 'sanitizeRegistrationDraft', 'sanitizeRegistrationState', 'save', 'internalSeesAll', 'PORTAL_OFFICER_ACCOUNTS', 'portalOfficerRoute', 'internalIsPalOfficer', 'internalOfficerName', 'internalOfficerMatch', 'internalAssigned', 'internalOwned', 'isCommitteeRequest', 'chatHistory', 'activeChat', 'internalShell', 'internalSignIn', 'CUR', 'DEFAULT_ROUTE', 'route', 'pill', 'pad', 'fmtD', 'fmtDT', 'fld', 'bad', 'err'];
 const base = names.map(name => { assert.ok(declarations.has(name), name); return declarations.get(name); }).join('\n');
 const start = html.indexOf('/* Enquiries use the existing internal correspondence/browser storage contract. */');
 const source = html.slice(start, html.indexOf('var INTERNAL_PORTAL_RENDER', start));

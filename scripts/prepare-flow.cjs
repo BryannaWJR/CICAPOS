@@ -10,7 +10,7 @@ async function prepare(html) {
   const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
   // Each script has its own minifier scope. Reserve every identifier used by another
   // block, and every window property: the fallback login and bootstrap call globals.
-  const owners = new Map(), windowNames = new Set();
+  const owners = new Map(), windowNames = new Set(), globals = new Set();
   function visit(node, names) {
     if (!node || typeof node !== 'object') return;
     if (node.type === 'Identifier') names.add(node.name);
@@ -23,15 +23,45 @@ async function prepare(html) {
       else if (value && typeof value === 'object') visit(value, names);
     }
   }
-  scripts.forEach((match, index) => {
+  // The small same-origin field checker runs after the main script. Include its
+  // references in the cross-script binding analysis without inlining its bytes.
+  const external = fs.readFileSync(path.join(root, 'portal/cic-portal-app---site-9m48j/web-files/citf-field-checks.js'), 'utf8');
+  const analysis = [...scripts, ...(html.includes('/citf-field-checks.js?') ? [[null, external]] : [])];
+  analysis.forEach((match, index) => {
     const names = new Set();
-    visit(acorn.parse(match[1], { ecmaVersion: 'latest' }), names);
+    const ast = acorn.parse(match[1], { ecmaVersion: 'latest' });
+    // Only script bindings can be shared across blocks. Reserving every local
+    // parameter/property spelling unnecessarily prevents safe local mangling.
+    function binding(node) {
+      if (!node) return;
+      if (node.type === 'Identifier') globals.add(node.name);
+      else if (node.type === 'RestElement') binding(node.argument);
+      else if (node.type === 'AssignmentPattern') binding(node.left);
+      else if (node.type === 'ArrayPattern') node.elements.forEach(binding);
+      else if (node.type === 'ObjectPattern') node.properties.forEach(p => binding(p.value || p.argument));
+    }
+    ast.body.forEach(node => {
+      if (node.type === 'FunctionDeclaration' || node.type === 'ClassDeclaration') binding(node.id);
+      if (node.type === 'VariableDeclaration') node.declarations.forEach(d => binding(d.id));
+    });
+    function hoisted(node) {
+      if (!node || typeof node !== 'object') return;
+      if (node.type === 'FunctionDeclaration') { binding(node.id); return; }
+      if (['FunctionExpression','ArrowFunctionExpression','ClassDeclaration','ClassExpression'].includes(node.type)) return;
+      if (node.type === 'VariableDeclaration' && node.kind === 'var') node.declarations.forEach(d => binding(d.id));
+      for (const value of Object.values(node)) {
+        if (Array.isArray(value)) value.forEach(hoisted);
+        else if (value && typeof value === 'object') hoisted(value);
+      }
+    }
+    hoisted(ast);
+    visit(ast, names);
     names.forEach(name => {
       if (!owners.has(name)) owners.set(name, new Set());
       owners.get(name).add(index);
     });
   });
-  const reserved = [...windowNames, ...[...owners].filter(([, blocks]) => blocks.size > 1).map(([name]) => name)];
+  const reserved = [...windowNames, ...[...owners].filter(([name, blocks]) => globals.has(name) && blocks.size > 1).map(([name]) => name)];
   // Shared cache prevents separately minified blocks declaring the same global name.
   const nameCache = {};
   let output = '', offset = 0;
@@ -49,7 +79,7 @@ async function prepare(html) {
         code = code.slice(0, node.start) + code.slice(node.end);
     });
     const result = await minify(code, {
-      compress: { passes: 3 }, mangle: { toplevel: true, reserved }, nameCache,
+      compress: { passes: 3, toplevel: true, top_retain: reserved }, mangle: { toplevel: true, reserved }, nameCache,
       // Single quotes avoid doubling JavaScript quotes in the Dataverse JSON field.
       format: { comments: false, inline_script: true, quote_style: 1 }
     });

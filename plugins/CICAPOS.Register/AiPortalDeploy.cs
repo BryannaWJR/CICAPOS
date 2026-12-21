@@ -20,7 +20,8 @@ static class AiPortalDeploy
         _ = userId;
         // Validate the final serialized payload, including live bootstrap and stored metadata,
         // before writing plugins or settings. The local formatter's estimate is not sufficient.
-        PrepareFlowPage(service, FlowContent.InjectNovaBootstrap(File.ReadAllText(FindFlowHtml())));
+        var flowHtml = FlowContent.InjectNovaBootstrap(File.ReadAllText(FindFlowHtml()));
+        var publication = PreparePublication(service, flowHtml);
         if (service.ConnectedOrgUriActual?.Host != "org1f690222.crm5.dynamics.com")
             throw new InvalidOperationException("D365 deployment organization mismatch.");
         var ops = D365OpsDeployment.Prepare(service, File.ReadAllBytes(FindD365OpsHtml()));
@@ -35,7 +36,8 @@ static class AiPortalDeploy
         AiAssistSetup.Ensure(service, assemblyId, userId, (_, __, ___) => { });
 
         // 2) The deployment script prepares compact inline HTML before the single page upload.
-        PublishLanguage(service);
+        // Verify the versioned companion asset before publishing its Flow reference.
+        PublishLanguage(service, publication);
         UploadPortalLogo(service);
 
         // 2b) CIC Operation Platform web resource + sitemap cache-bust
@@ -98,47 +100,8 @@ static class AiPortalDeploy
     static void UploadAndVerifyFile(ServiceClient service, EntityReference target, string path, string mime)
     {
         var bytes = File.ReadAllBytes(path);
-        var name = Path.GetFileName(path);
-        var upload = (InitializeFileBlocksUploadResponse)service.Execute(new InitializeFileBlocksUploadRequest
-        {
-            Target = target, FileAttributeName = "filecontent", FileName = name
-        });
-        var blocks = new List<string>();
-        const int blockSize = 4 * 1024 * 1024;
-        for (var offset = 0; offset < bytes.Length; offset += blockSize)
-        {
-            var id = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(Guid.NewGuid().ToString()));
-            blocks.Add(id);
-            service.Execute(new UploadBlockRequest
-            {
-                BlockId = id, BlockData = bytes.Skip(offset).Take(blockSize).ToArray(),
-                FileContinuationToken = upload.FileContinuationToken
-            });
-        }
-        service.Execute(new CommitFileBlocksUploadRequest
-        {
-            FileContinuationToken = upload.FileContinuationToken, FileName = name,
-            MimeType = mime, BlockList = blocks.ToArray()
-        });
-        var download = (InitializeFileBlocksDownloadResponse)service.Execute(new InitializeFileBlocksDownloadRequest
-        {
-            Target = target, FileAttributeName = "filecontent"
-        });
-        if (download.FileSizeInBytes != bytes.Length)
-            throw new InvalidOperationException(name + " upload verification failed: size mismatch.");
-        using var stored = new MemoryStream();
-        for (long offset = 0; offset < download.FileSizeInBytes; offset += blockSize)
-        {
-            var block = (DownloadBlockResponse)service.Execute(new DownloadBlockRequest
-            {
-                FileContinuationToken = download.FileContinuationToken,
-                Offset = offset, BlockLength = Math.Min(blockSize, download.FileSizeInBytes - offset)
-            });
-            stored.Write(block.Data, 0, block.Data.Length);
-        }
-        if (!stored.ToArray().SequenceEqual(bytes))
-            throw new InvalidOperationException(name + " upload verification failed: content mismatch.");
-        Console.WriteLine("Uploaded and verified " + name + " (" + bytes.Length + " bytes).");
+        var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)).ToLowerInvariant();
+        PortalWebFileDeployment.UploadAndVerify(service, target, Path.GetFileName(path), bytes, mime, hash);
     }
 
     static string FindD365OpsHtml()
@@ -174,9 +137,21 @@ static class AiPortalDeploy
 
     public static void PublishLanguage(ServiceClient service)
     {
-        var htmlPath = FindFlowHtml();
-        var html = FlowContent.InjectNovaBootstrap(File.ReadAllText(htmlPath));
-        UpdateFlowPage(service, html);
+        var html = FlowContent.InjectNovaBootstrap(File.ReadAllText(FindFlowHtml()));
+        PublishLanguage(service, PreparePublication(service, html));
+    }
+
+    static PortalPagePublication.Plan PreparePublication(ServiceClient service, string html)
+    {
+        if (PortalPagePublication.HasCompanion(html) && service.ConnectedOrgUriActual?.Host != "org1f690222.crm5.dynamics.com")
+            throw new InvalidOperationException("Portal deployment organization mismatch.");
+        PrepareFlowPage(service, html);
+        return PortalPagePublication.Prepare(service, html, () => File.ReadAllBytes(Path.GetFullPath("portal/cic-portal-app---site-9m48j/web-files/citf-field-checks.js")));
+    }
+
+    static void PublishLanguage(ServiceClient service, PortalPagePublication.Plan publication)
+    {
+        PortalPagePublication.Apply(service, publication, html => UpdateFlowPage(service, html));
         UpdateHeader(service);
         UpdateHome(service);
         UpdateRegister(service);

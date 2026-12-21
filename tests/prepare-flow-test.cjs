@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { prepare } = require('../scripts/prepare-flow.cjs');
 const source = fs.readFileSync(path.join(__dirname, '../portal/cic-portal-app---site-9m48j/web-pages/flow/content-pages/Flow.en-US.webpage.copy.html'), 'utf8');
-const scripts = html => [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
+const scripts = html => [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[0].includes('src="/citf-field-checks.js?') ? fs.readFileSync(path.join(__dirname,'../portal/cic-portal-app---site-9m48j/web-files/citf-field-checks.js'),'utf8') : m[1]);
 const outsideScripts = html => html.replace(/(<script\b[^>]*>)[\s\S]*?(<\/script>)/gi, '$1$2');
 
 function browser(html) {
@@ -91,5 +91,8 @@ function browser(html) {
   const duplicateOutput = await prepare(duplicateSource);
   assert.deepEqual(run(duplicateOutput), run(duplicateSource), 'Keep last-declaration hoisting and separate-script execution semantics');
   assert.deepEqual(run(duplicateOutput), [2,2,2,3,3]);
+  const hoistedSource='<script>if(window.enabled){var nestedGlobal=8}const {value:sharedBinding}={value:5}</script><script>window.result=nestedGlobal+sharedBinding</script>';
+  const hoistedOutput=await prepare(hoistedSource), hoisted={enabled:true};hoisted.window=hoisted;vm.createContext(hoisted);
+  scripts(hoistedOutput).forEach(s=>vm.runInContext(s,hoisted));assert.equal(hoisted.result,13,'Preserve block-hoisted var and destructured cross-script bindings');
   console.log(`PASS prepared Flow: ${JSON.stringify({copy:output}).length} JSON UTF-16 units; unchanged HTML/CSS/Liquid, all script startup, seven login/sign-out routes, invalid login, state/render/action parity and cross-script APIs`);
 })().catch(error => { console.error(error); process.exitCode = 1; });

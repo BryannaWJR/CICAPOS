@@ -7,6 +7,33 @@ public class AiAssistTests
     static AiAssistService DemoService() => new(AiProviderConfig.FromSecureConfig("AI_ALLOW_DEMO=true"));
 
     [Fact]
+    public void FieldCheck_RequiresLiveProviderEvenWhenDemoIsAllowed()
+    {
+        Assert.Throws<InvalidOperationException>(() => DemoService().Execute(new AiAssistRequest { Action=AiActions.ValidateForm, SchemaKey="field_check", CurrentValuesJson="{\"value\":\"Business text\"}" }));
+    }
+
+    [Theory]
+    [InlineData("{\"pass\":true,\"issues\":[]}", true)]
+    [InlineData("{\"pass\":false,\"issues\":[{\"field\":\"value\",\"code\":\"weak\",\"severity\":\"error\",\"message\":\"Explain the benefit\"}]}", false)]
+    public void FieldCheck_UsesCompletedLiveResult(string json, bool pass)
+    {
+        var svc = new AiAssistService(new AiProviderConfig { CompatibleApiKey="ak-test", CompatibleBaseUrl="https://synthetic.invalid/v1" }, new FakeLlm(json));
+        var result = svc.Execute(new AiAssistRequest { Action=AiActions.ValidateForm, SchemaKey="field_check", CurrentValuesJson="{\"value\":\"Business text\"}" });
+        Assert.Equal(pass, result.Pass); Assert.Equal("nova-compatible", result.Source);
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("{\"pass\":false,\"issues\":[]}")]
+    [InlineData("{\"pass\":true}")]
+    [InlineData("{\"pass\":true,\"issues\":[{\"severity\":\"unknown\",\"message\":\"test\"}]}")]
+    public void FieldCheck_RejectsIncompleteResults(string json)
+    {
+        var svc = new AiAssistService(new AiProviderConfig { CompatibleApiKey="ak-test", CompatibleBaseUrl="https://synthetic.invalid/v1" }, new FakeLlm(json));
+        Assert.Throws<InvalidOperationException>(() => svc.Execute(new AiAssistRequest { Action=AiActions.ValidateForm, SchemaKey="field_check", CurrentValuesJson="{\"value\":\"Business text\"}" }));
+    }
+
+    [Fact]
     public void Prefill_CompanyRegistration_ReturnsBrAndBankFields()
     {
         var res = DemoService().Execute(new AiAssistRequest
@@ -610,7 +637,8 @@ public class AiAssistTests
         Assert.Contains(AiFormSchemas.List(), s => s.Key == AiSchemaKeys.FundingApplication);
         Assert.Contains(AiFormSchemas.List(), s => s.Key == AiSchemaKeys.DisbursementRequest);
         Assert.Contains(AiFormSchemas.List(), s => s.Key == AiSchemaKeys.AnnualConfirmation);
-        Assert.Equal(11, AiFormSchemas.List().Count());
+        Assert.Contains(AiFormSchemas.List(), s => s.Key == "field_check");
+        Assert.Equal(12, AiFormSchemas.List().Count());
     }
 
     [Fact]

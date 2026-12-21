@@ -10,6 +10,7 @@ public static class AiFormSchemas
             Title = "Company registration (BR + NAR1 + bank statement)",
             Fields =
             [
+                F("documentKind", "Actual document kind: br, nar1, bank or other; identify from document contents"),
                 F("br", "BR number", required: true),
                 F("branch", "Branch code", required: true),
                 F("brExpiry", "BR expiry date", "date", true),
@@ -25,6 +26,11 @@ public static class AiFormSchemas
                 F("mgName", "Management representative name"),
                 F("mgTitle", "Management representative title")
             ]
+        },
+        ["field_check"] = new()
+        {
+            Key = "field_check", Title = "One business text field quality check",
+            Fields = [F("value", "Entered business text", required: true), F("label", "Field purpose"), F("context", "Related non-sensitive business context")]
         },
         [AiSchemaKeys.CitfSite] = new()
         {

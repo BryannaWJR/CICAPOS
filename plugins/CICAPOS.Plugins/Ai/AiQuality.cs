@@ -873,6 +873,12 @@ Never copy JSON, square brackets or curly braces into the summary.
     public static string BuildPrefillPrompt(string documentText, AiFormSchema schema)
     {
         var extra = "";
+        if (string.Equals(schema.Key, AiSchemaKeys.CompanyRegistration, StringComparison.OrdinalIgnoreCase))
+        {
+            extra = " Classify documentKind from document CONTENT only, never the filename or claimed upload slot: br = Hong Kong Business Registration Certificate; nar1 = Companies Registry Annual Return NAR1 with directors/shareholders; bank = bank account statement showing bank, holder, account and statement date; other = none of these or unclear. Use exactly br/nar1/bank/other. "
+                + "Extract only facts present; unrelated fields stay empty. Return BR number, branch code and bank account as JSON strings, preserving every leading zero; branch is three digits. shareholdersJson must be a JSON-encoded string containing an array of {name,kind:Company|Individual,br,pct}, not a nested array. "
+                + "bankName must be a three-digit Hong Kong bank code only when the document unambiguously identifies: 004 HSBC/The Hongkong and Shanghai Banking Corporation; 012 Bank of China (Hong Kong)/BOCHK; 024 Hang Seng Bank; 003 Standard Chartered Bank (Hong Kong); 009 China Construction Bank (Asia); 015 The Bank of East Asia; 072 Industrial and Commercial Bank of China (Asia); 018 China CITIC Bank International. Otherwise leave bankName empty; do not guess from an account number or an ambiguous bank name. ";
+        }
         if (string.Equals(schema.Key, AiSchemaKeys.PalProduct, StringComparison.OrdinalIgnoreCase)
             || string.Equals(schema.Key, AiSchemaKeys.PalCourse, StringComparison.OrdinalIgnoreCase))
         {

@@ -41,14 +41,14 @@ public static class AiJson
         return map;
     }
 
-    public static string ToObjectJson(IDictionary<string, string> fields)
+    public static string ToObjectJson(IDictionary<string, string> fields, ISet<string>? stringFields = null)
     {
         var parts = new List<string>();
         foreach (var pair in fields)
         {
             var key = Escape(pair.Key);
             var raw = pair.Value ?? "";
-            if (raw is "true" or "false" || LooksNumber(raw))
+            if (stringFields?.Contains(pair.Key) != true && (raw is "true" or "false" || LooksNumber(raw)))
                 parts.Add("\"" + key + "\":" + raw);
             else
                 parts.Add("\"" + key + "\":\"" + Escape(raw) + "\"");
@@ -60,6 +60,32 @@ public static class AiJson
         => "[" + string.Join(",", issues.Select(issue =>
             "{\"field\":\"" + Escape(issue.Field) + "\",\"code\":\"" + Escape(issue.Code)
             + "\",\"message\":\"" + Escape(issue.Message) + "\",\"severity\":\"" + Escape(issue.Severity) + "\"}")) + "]";
+
+    // Replace only selected JSON string values. Keep every other token verbatim,
+    // including quoted identifiers, numbers, booleans and nested JSON values.
+    public static string TransformStringFields(string json, ISet<string> keys, Func<string, string> transform)
+    {
+        var output = new StringBuilder();
+        Match? previous = null;
+        var copied = 0;
+        foreach (Match token in Regex.Matches(json, "\"(?:\\\\.|[^\"\\\\])*\""))
+        {
+            if (previous != null && keys.Contains(Deserialize<string>(previous.Value) ?? "")
+                && Regex.IsMatch(json.Substring(previous.Index + previous.Length, token.Index - previous.Index - previous.Length), @"\A\s*:\s*\z"))
+            {
+                var value = Deserialize<string>(token.Value) ?? "";
+                var translated = transform(value);
+                if (translated != value)
+                {
+                    output.Append(json, copied, token.Index - copied);
+                    output.Append(Serialize(translated));
+                    copied = token.Index + token.Length;
+                }
+            }
+            previous = token;
+        }
+        return copied == 0 ? json : output.Append(json, copied, json.Length - copied).ToString();
+    }
 
     public static List<AiIssue> ParseIssues(string? json)
     {
@@ -90,7 +116,10 @@ public static class AiJson
     }
 
     static bool LooksNumber(string raw)
-        => decimal.TryParse(raw, NumberStyles.Number, CultureInfo.InvariantCulture, out _);
+        // Keep numeric inference, but never emit non-JSON tokens such as 000,
+        // +1, .5 or 1,234. Identifiers with leading zeroes must remain strings.
+        => Regex.IsMatch(raw, @"\A-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?\z")
+           && decimal.TryParse(raw, NumberStyles.Number, CultureInfo.InvariantCulture, out _);
 
     static string Escape(string value)
         => (value ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "\\r").Replace("\n", "\\n");

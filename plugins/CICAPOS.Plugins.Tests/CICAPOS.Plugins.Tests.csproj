@@ -15,6 +15,7 @@
     <ProjectReference Include="../CICAPOS.Plugins/CICAPOS.Plugins.csproj" />
     <Compile Include="../CICAPOS.Register/FlowContent.cs" Link="FlowContent.cs" />
     <Compile Include="../CICAPOS.Register/D365OpsDeployment.cs" Link="D365OpsDeployment.cs" />
+    <Compile Include="../CICAPOS.Register/PortalWebFileDeployment.cs" Link="PortalWebFileDeployment.cs" />
     <None Include="../../tests/fixtures/d365-sitemap.xml" Link="fixtures/d365-sitemap.xml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
