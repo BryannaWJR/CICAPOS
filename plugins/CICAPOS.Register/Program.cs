@@ -12,6 +12,9 @@ const string Solution = "CICAPOS";
 const string Marker = "CICAPOS plugin test";
 const string Url = "https://org1f690222.crm5.dynamics.com";
 
+if (args.FirstOrDefault() == "--scoped")
+    return await CICAPOS.Register.ScopedDeployment.Run(args);
+
 var dll = args.FirstOrDefault(arg => arg.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
     ?? Path.GetFullPath("plugins/CICAPOS.Plugins/bin/Release/net462/CICAPOS.Plugins.dll");
 if (!args.Contains("--lang") && !File.Exists(dll))

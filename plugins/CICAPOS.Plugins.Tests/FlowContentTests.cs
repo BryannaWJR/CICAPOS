@@ -46,7 +46,7 @@ public class FlowContentTests
             var injected = FlowContent.InjectNovaBootstrap(html);
             var metadata = new JsonObject { ["preserved"] = new string('m', 16_384) }.ToJsonString();
             var content = FlowContent.Serialize(metadata, injected);
-            Assert.True(content.Length <= 1_048_576);
+            Assert.True(content.Length <= 1_048_576 - 1024, "Prepared artifact must retain at least 1 Ki UTF-16 units after the real bootstrap and metadata.");
             Assert.Contains("window.CITF_NOVA", injected);
             Assert.Contains("saveNovaConfig", injected);
             Assert.True(injected.LastIndexOf("window.CITF_NOVA", StringComparison.Ordinal) < injected.LastIndexOf("{% endraw %}", StringComparison.Ordinal));

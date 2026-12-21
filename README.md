@@ -121,25 +121,47 @@ Deploy with one command:
 ./deploy.sh
 ```
 
-The script detects or installs .NET 8, runs the tests, prepares compact inline JavaScript without changing source files, builds the plugins and deployment tool, signs in using a Microsoft device code, and publishes the changes. Follow the terminal instructions to complete sign-in and MFA on the first run or when the cached session expires. Use a Microsoft work account with deployment permissions in the target environment, not an in-app demo account. Authentication is cached under `.local/auth/`.
+The script builds and tests locally, compares a frozen source snapshot with the last verified release for this target, then authenticates and deploys only the changed supported components. Staged, unstaged and untracked source changes are included. A push does not advance the deployment baseline. Ordinary deployments need no component flags and do not call the legacy `--ai-deploy` or `PublishAll` path.
 
-Requirements: macOS/Linux, Python 3, Node.js with npm, Git, and network access. curl is required for HTTPS preflight and automatic SDK installation. The JavaScript formatter is installed automatically under `.local/deploy-tools/`.
+On the first migration, explicitly identify the commit that was **actually verified as deployed**, rather than a commit that was only pushed:
 
-Target: `https://org1f690222.crm5.dynamics.com`. The deployer updates the existing site; it does not provision a new environment or import every solution/table/YAML file.
+```bash
+./deploy.sh --deployed-baseline <last-verified-deployed-commit>
+```
 
-Before cloud writes, the deployer checks Dataverse HTTPS connectivity and validates the final serialized Flow content (including existing metadata and the AI bootstrap) against the 1,048,576-character field limit. This is a text limit, not a UTF-8 byte limit. If the normal route fails, it resolves the public Dataverse address over HTTPS and verifies a temporary, process-local route through your HTTP/HTTPS proxy (or a direct connection). TLS certificate validation remains enabled; system DNS and proxy settings are unchanged. If neither route works, it stops before deployment. Cloud writes are never automatically replayed.
+This option declares the source baseline; it does not claim that a Git ref proves cloud state. Live three-way comparisons still reject conflicts. For the first backend change, also provide `--deployed-backend-sha256 <SHA256-of-verified-cloud-assembly-bytes>`; subsequent successful releases retain that hash. If the previously deployed source or assembly hash is unknown, stop and establish those inputs from deployment records/readback. The tool never guesses HEAD or origin/main. Once a verified target receipt exists, ordinary --deployed-baseline overrides are rejected; a pushed revision cannot replace deployment history. A successful scoped release records the declared baseline plus verified changes in private, ignored `.local/releases/verified.json`. Keep that target-bound receipt with the checkout. Failed or partial releases never advance it.
 
-Published content includes the plugin assembly, AI Custom API and related permissions, Flow / Header / Home / Register HTML, portal CSS, the logo when present, and `cicapos_d365ops.html`, followed by Dataverse customization publishing. Local uncommitted changes are included. A failed deployment may leave partial updates; check the logs before retrying.
+Inspect source selection without authentication, network calls or deployment:
 
-The D365 resource and sitemap are required existing Sandbox targets. Before writes, the deployer verifies the organization, app ID/unique name, and the recorded sitemap/resource IDs and names; missing or ambiguous targets stop deployment. Only `v` parameters on the exact `$webresource:cicapos_d365ops.html` routes change, using the SHA-256 of the uploaded HTML bytes. Identical HTML keeps the same revision. A resource or sitemap update failure stops deployment and reports possible partial updates.
+```bash
+./deploy.sh --plan --deployed-baseline <last-verified-deployed-commit>
+```
 
-Before any writes, the deployer also reads each verified sitemap/resource ID with both published and editable-definition requests. Their stored XML/content must match exactly, including when the HTML revision already matches. Saved unpublished changes, missing or ambiguous responses, or an unsuccessful editable read stop deployment; resolve those changes explicitly before retrying. No-draft responses containing the published definition are accepted.
+This is a source plan, not a cloud preflight or a deployment. Normal deployment additionally performs all live preflights before its first write.
 
-Unit tests run without live AI credentials. CSS and logo files use the enhanced Power Pages file column and are downloaded again to verify their contents. Concurrent runs are rejected, and interrupted authentication cache writes cannot truncate the previous cache.
+Requirements: macOS/Linux, Python 3, Git, Node.js/npm and .NET 8 (installed locally if needed). Native portal changes and Flow identity checks also require Microsoft's Power Platform CLI (`pac`). On first use, authenticate PAC to the same environment with `pac auth create --environment https://org1f690222.crm5.dynamics.com --deviceCode`. The SDK uses Microsoft device sign-in/MFA on its first run and caches credentials privately under `.local/auth/`. Routine runs use cached sessions. Use an authorized Microsoft work account, not a demo persona.
 
-The current AI integration stores the keys in Dataverse and also injects them into the portal HTML, where browser users can read them. Do not commit credentials or authentication caches.
+Supported scopes and boundaries:
 
-After deployment, open `/flow/` and **Cmd+Shift+R** to refresh. Verify the updated pages, logo, application submission, officer queue, and AI features.
+| Source change | Actual deployment |
+|---|---|
+| PAC model 2 portal forms/metadata, permissions, settings, pages, templates, snippets, lists, links and identified web files | Fresh same-environment PAC export, typed GUID and route validation, three-way merge, delta upload, fresh full-tree readback |
+| Flow copy HTML | PAC identity proof plus SDK serialization preserving live metadata, conditional content update and SDK readback |
+| Existing Apps HTML Web Resource | All writable business fields checked for unrelated drafts, conditional update and targeted Web Resource PublishXml in one transaction, published/editable readback |
+| Existing plugin implementation, including AI API implementation | Existing signed assembly only; stable version/token and registered plugin type/API binding checks; conditional assembly update and readback |
+| Existing target AppModuleSiteMap XML | Blocked before authentication: a supported binding between published member business-field versions and parent App CAS has not been established; use the separately reviewed single-App Designer path |
+
+The target app/sitemap tables support optimistic concurrency in the independently observed environment, but the member table has no componentstate column and the official published member response does not expose its other business-field versions. Matching typed/physical member IDs and empty app definition columns do not prove those versions are bound to the App CAS token. Automated sitemap publication is therefore explicitly blocked by filename before authentication. The prototype transaction is fenced even for an old serialized plan. Changing AppModule wrapper properties, API schemas/registrations, table schemas, deleting components, adding backend objects, or changing unrecognized deployment files is unsupported and reported by file. Portal stubs without typed identities or payload owners are also blocked. Flow copy and Flow metadata/payload migrations cannot be combined in one release. These boundaries never trigger a whole solution import or full rewrite.
+
+Before writes, the tool checks Dataverse HTTPS connectivity and uses the existing process-local DNS/proxy fallback with certificate validation. It changes no OS proxy/DNS settings. PAC staging comes from one immutable export snapshot, retains both manifests with complete typed component tracking coverage, and is checked across every file; permission filenames may change between exports, so comparisons use typed GUIDs. A single hash-sealed native snapshot contains the original and proposed bytes plus the plan. After SDK preflight, immediately before upload and after upload, the actual staging tree and plan must still match it. Readback expectations come from this frozen snapshot, never from the upload directory. A second fresh export and SDK row versions detect prewrite drift. PAC has no atomic conditional upload primitive: the final export closes the detectable drift window, but an external edit racing the PAC upload remains a provider limitation.
+
+Flow publication requires its referenced JS dependency to already exist at the verified site/file identity with the exact versioned SHA-256 bytes; native changes to that dependency are rejected before any release writes.
+
+Every selected SDK object is preflighted before any selected domain is written. Web Resource updates use SDK row-version concurrency and a targeted publish in the same transaction. The app publication prototype remains blocked until the missing member version binding is proven; it does not use a sitemap GUID as a PublishXml scope. Apps HTML updates do not alter sitemap cache parameters.
+
+A stage failure stops later work, performs read-only recovery where possible, records completed scopes and ambiguous outcomes under `.local/releases/run-*/`, and retains `.local/releases/pending.json`. Writes are never automatically retried; the SDK client also explicitly sets MaxRetryCount=0. Inspect the report and readback; when the cloud state has been reconciled, explicitly start a new run with `./deploy.sh --resume-report <pending-report-SHA256>` using the hash printed by the next attempted run. The entire preflight runs again. This is not a promise that a failed transaction succeeded, and no success marker is advanced on failure.
+
+Unit tests use synthetic fixtures and fake transports without live AI keys. The current AI integration embeds keys into Flow HTML, where browser users can read them; private deployment payloads and credentials must remain untracked. After a verified release, refresh the relevant UI to check its business behavior.
 
 ## Local checks
 

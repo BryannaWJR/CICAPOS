@@ -14,7 +14,7 @@ public interface INovaOcrClient
 
 /// <summary>
 /// D.Nova OCR: upload PDF/image → poll status → return plain text.
-/// Docs: https://nova.deloitte.com.cn → OCR接口文档
+/// Docs: https://nova.deloitte.com.cn → OCR API documentation
 /// POST {base}/callOcrFileParse  (multipart file + fileInfo.apiKey)
 /// </summary>
 public sealed class NovaOcrClient : INovaOcrClient

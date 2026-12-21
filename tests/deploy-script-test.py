@@ -19,7 +19,7 @@ spec.loader.exec_module(deploy)
 
 
 class DeploymentTests(unittest.TestCase):
-    def pipeline(self, check, fail_packaging=False, fail_dates=False):
+    def pipeline(self, check, fail_packaging=False, fail_dates=False, domains=('apps',)):
         """All process/network boundaries mocked: this cannot authenticate or upload."""
         calls = []
         with tempfile.TemporaryDirectory() as folder:
@@ -42,6 +42,9 @@ class DeploymentTests(unittest.TestCase):
                  patch.object(deploy.shutil, 'which', return_value='/offline/node'), \
                  patch.object(deploy, 'run', side_effect=record), \
                  patch.object(deploy.subprocess, 'run', return_value=SimpleNamespace(returncode=0)), \
+                 patch.object(deploy.deploy_release, 'source_plan', return_value=({}, {}, {'domains': list(domains), 'rows': [{'domain': 'apps', 'path': 'solution/CICAPOS/src/WebResources/cicapos_d365ops.html'}]})), \
+                 patch.object(deploy.deploy_release, 'deploy', side_effect=lambda root, before, candidate, plan, transport, **kwargs:
+                     calls.append((['scoped-deploy', *plan['domains']], transport.env, kwargs))), \
                  patch.object(deploy, 'deployment_network') as network, \
                  contextlib.redirect_stdout(io.StringIO()):
                 network.return_value.__enter__.return_value = {'OFFLINE_NETWORK_CONTEXT': 'mock'}
@@ -159,14 +162,18 @@ class DeploymentTests(unittest.TestCase):
                 self.assertIn("liquidjs@10.21.1", installed)
                 self.assertIn("--ignore-scripts", installed)
 
-    def test_normal_entry_keeps_exact_deployment_arguments_after_checks(self):
+    def test_normal_entry_selects_scoped_coordinator_after_checks(self):
         calls, network = self.pipeline(check=False)
         self.assertTrue(network)
         command, env, kwargs = calls[-1]
-        self.assertEqual(command, ['/offline/dotnet', 'run', '--no-build', '--project',
-                                  'plugins/CICAPOS.Register', '-c', 'Release', '--', '--ai-deploy'])
+        self.assertEqual(command, ['scoped-deploy', 'apps'])
         self.assertEqual(env, {'OFFLINE_NETWORK_CONTEXT': 'mock'})
-        self.assertEqual(kwargs, {'check_warnings': True})
+        self.assertEqual(kwargs, {'resume': None})
+
+    def test_default_no_changes_never_builds_authenticates_or_enters_network(self):
+        calls, network = self.pipeline(check=False, domains=())
+        self.assertFalse(network)
+        self.assertEqual([command for command, _, _ in calls], [['scoped-deploy']])
 
     def test_first_run_creates_private_template_and_stops_before_deployment(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -97,6 +97,104 @@ public class PortalWebFileDeploymentTests
         Assert.Empty(service.Writes); Assert.Empty(service.Uploaded);
     }
 
+    [Theory]
+    [InlineData("text")][InlineData("attribute")][InlineData("comment")][InlineData("script-string")]
+    public void OldRealSrcCannotBeAuthorizedByANewHashElsewhere(string location)
+    {
+        var bytes="new asset"u8.ToArray(); var good=Html(bytes);
+        var old=Html("old asset"u8.ToArray());
+        var decoy=location switch
+        {
+            "text" => good[8..^10],
+            "attribute" => "<div data-example='"+good+"'></div>",
+            "comment" => "<!--"+good+"-->",
+            _ => "<script>const example='"+good.Replace("</script>", "")+"';</script>"
+        };
+        var service=new OfflineService(true){Uploaded=bytes};
+        Assert.Throws<InvalidOperationException>(()=>PortalWebFileDeployment.VerifyExisting(service,old+decoy));
+        Assert.Empty(service.Writes); Assert.Equal(0,service.UploadStarts);
+    }
+
+    [Theory]
+    [InlineData("<script src='URL'></script>")]
+    [InlineData("<SCRIPT data-src='ignored' SRC = \"URL\" data-text='>'></SCRIPT>")]
+    [InlineData("<script src=URL></script>")]
+    [InlineData("<script src='&#47;citf-field-checks.js?v=HASH'></script>")]
+    public void RealAttributeParsingAcceptsEquivalentSrcForms(string template)
+    {
+        var bytes="existing asset"u8.ToArray();var hash=ScopedDeployment.Hash(bytes);
+        var html=template.Replace("URL","/citf-field-checks.js?v="+hash).Replace("HASH",hash);
+        var service=new OfflineService(true){Uploaded=bytes};
+        Assert.Equal(hash,PortalWebFileDeployment.VerifyExisting(service,html));
+        Assert.Equal(hash,PortalWebFileDeployment.Prepare(service,html,bytes).Hash);
+        Assert.Empty(service.Writes);
+    }
+
+    [Theory]
+    [InlineData("<!--SCRIPT-->")]
+    [InlineData("<div data-html='SCRIPT'></div>")]
+    [InlineData("<script data-src='URL'>const example='<script src=\"URL\">';</script>")]
+    [InlineData("<style>/* SCRIPT */</style>")]
+    [InlineData("<textarea>SCRIPT</textarea>")]
+    [InlineData("<title>SCRIPT</title>")]
+    [InlineData("<template><template>SCRIPT</template></template>")]
+    [InlineData("<noscript>SCRIPT</noscript>")]
+    [InlineData("&lt;script src='URL'&gt;&lt;/script&gt;")]
+    public void InertOrNonSrcTextDoesNotCreateAReference(string template)
+    {
+        var bytes="asset"u8.ToArray();var html=template.Replace("SCRIPT",Html(bytes)).Replace("URL","/citf-field-checks.js?v="+ScopedDeployment.Hash(bytes));
+        var service=new OfflineService(true);
+        Assert.Null(PortalWebFileDeployment.VerifyExisting(service,html));
+        Assert.Equal(0,service.Reads);Assert.Empty(service.Writes);
+    }
+
+    [Theory]
+    [InlineData("<script src='URL' src='URL'></script>")]
+    [InlineData("<script src='URL'></script><script src='URL'></script>")]
+    [InlineData("<script src='URL&other=1'></script>")]
+    [InlineData("<script src='URL'")]
+    [InlineData("<script src='URL></script>")]
+    [InlineData("<!-- unclosed SCRIPT")]
+    public void AmbiguousOrMalformedReferencesFailClosed(string template)
+    {
+        var bytes="asset"u8.ToArray();var html=template.Replace("SCRIPT",Html(bytes)).Replace("URL","/citf-field-checks.js?v="+ScopedDeployment.Hash(bytes));
+        var service=new OfflineService(true){Uploaded=bytes};
+        Assert.Throws<InvalidOperationException>(()=>PortalWebFileDeployment.VerifyExisting(service,html));
+        Assert.Empty(service.Writes);Assert.Equal(0,service.UploadStarts);
+    }
+
+    [Fact]
+    public void ActualFlowSourceAndPreparedArtifactHaveTheSameReference()
+    {
+        var root=Path.GetFullPath(Path.Combine(System.AppContext.BaseDirectory,"../../../../.."));
+        var html=File.ReadAllText(Path.Combine(root,"portal/cic-portal-app---site-9m48j/web-pages/flow/content-pages/Flow.en-US.webpage.copy.html"));
+        var bytes=File.ReadAllBytes(Path.Combine(root,"portal/cic-portal-app---site-9m48j/web-files/citf-field-checks.js"));
+        Assert.Equal(ScopedDeployment.Hash(bytes),PortalWebFileDeployment.ReferenceHash(html));
+        var prepared=Path.Combine(root,".local/deploy/Flow.html");
+        Assert.Equal(ScopedDeployment.Hash(bytes),PortalWebFileDeployment.ReferenceHash(File.ReadAllText(prepared)));
+        var deployed=Environment.GetEnvironmentVariable("CICAPOS_FLOW_HTML");
+        if(deployed!=null)Assert.Equal(File.ReadAllText(prepared),File.ReadAllText(deployed));
+    }
+
+    [Fact]
+    public void ScopedDependencyRequiresExistingTargetAndActualDownloadedBytes()
+    {
+        var bytes = "existing asset"u8.ToArray();
+        var service = new OfflineService(true) { Uploaded = bytes };
+        Assert.Equal(Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant(), PortalWebFileDeployment.VerifyExisting(service, Html(bytes)));
+        Assert.Empty(service.Writes); Assert.Equal(0, service.UploadStarts);
+        foreach (var failure in new[] { "site-id", "component-site", "component-type", "component-id", "metadata-url", "hash", "size", "duplicate", "more", "mime" })
+        {
+            service = new OfflineService(true) { Uploaded = bytes, Failure = failure };
+            Assert.ThrowsAny<Exception>(() => PortalWebFileDeployment.VerifyExisting(service, Html(bytes)));
+            Assert.Empty(service.Writes); Assert.Equal(0, service.UploadStarts);
+        }
+        service = new OfflineService(false) { Uploaded = bytes };
+        Assert.Throws<InvalidOperationException>(() => PortalWebFileDeployment.VerifyExisting(service, Html(bytes)));
+        foreach (var html in new[] { "<script src=\"/citf-field-checks.js\"></script>", Html(bytes).Replace("?v=", "?wrong="), Html(bytes) + Html(bytes), Html(new byte[] { 9 }) })
+            Assert.Throws<InvalidOperationException>(() => PortalWebFileDeployment.VerifyExisting(new OfflineService(true) { Uploaded = bytes }, html));
+    }
+
     [Fact]
     public void HashMismatchStopsBeforeAnyServiceOperation()
     {
@@ -117,7 +215,7 @@ public class PortalWebFileDeploymentTests
         Assert.Equal(bytes, service.Uploaded);
     }
 
-    sealed class OfflineService : IOrganizationService
+    internal sealed class OfflineService : IOrganizationService
     {
         readonly bool existing;
         public string Failure = "";
@@ -141,7 +239,7 @@ public class PortalWebFileDeploymentTests
                 ["name"] = Failure == "component-name" ? "wrong" : name,
                 ["powerpagecomponenttype"] = new OptionSetValue(Failure == "component-type" ? 2 : 3),
                 ["powerpagesiteid"] = new EntityReference("powerpagesite", Failure == "component-site" ? Guid.NewGuid() : PortalWebFileDeployment.SiteId),
-                ["content"] = new JsonObject { ["partialurl"] = Failure == "metadata-url" ? "other.js" : name, ["parentpageid"] = "keep-parent", ["note"] = "keep citf-portal.css in this unrelated note", ["custom"] = new JsonObject { ["longNote"] = new string('z', 3000) } }.ToJsonString()
+                ["content"] = new JsonObject { ["mimetype"] = Failure == "mime" ? "text/plain" : "application/javascript", ["partialurl"] = Failure == "metadata-url" ? "other.js" : name, ["parentpageid"] = "keep-parent", ["note"] = "keep citf-portal.css in this unrelated note", ["custom"] = new JsonObject { ["longNote"] = new string('z', 3000) } }.ToJsonString()
             };
         }
         public EntityCollection RetrieveMultiple(QueryBase query)

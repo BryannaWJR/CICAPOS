@@ -12,6 +12,8 @@ import signal
 import subprocess
 import sys
 from deploy_network import deployment_network
+import deploy_release
+import deploy_scope
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / '.env.local'
@@ -39,10 +41,10 @@ def read_config(path):
     return values
 
 
-def validate(env):
+def validate(env, *, require_ai=True):
     if not env.get('CICAPOS_USERNAME', '').strip():
         raise ValueError('请填写 CICAPOS_USERNAME（具有部署权限的 Microsoft 工作账号）')
-    if env.get('CICAPOS_ALLOW_NO_AI', 'false').lower() != 'true':
+    if require_ai and env.get('CICAPOS_ALLOW_NO_AI', 'false').lower() != 'true':
         if not env.get('NOVA_API_KEY') or not env.get('NOVA_OCR_API_KEY'):
             raise ValueError('请填写两个 NOVA Key；有意不配置 AI 时设置 CICAPOS_ALLOW_NO_AI=true')
 
@@ -160,6 +162,10 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--check', action='store_true', help='仅构建及测试，不登录、不写入云端')
     mode.add_argument('--network-check', action='store_true', help='仅检查网络及自动绕行，不登录、不发布')
+    mode.add_argument('--plan', action='store_true', help='只读源码作用域计划；不认证、不验证云端状态、不部署')
+    parser.add_argument('--deployed-baseline', metavar='REV', help='首次迁移：明确声明前次已验证部署的提交，不可使用仅已推送的提交')
+    parser.add_argument('--resume-report', metavar='SHA256', help='失败后明确接受报告并重新完整预检；不会自动重放写操作')
+    parser.add_argument('--deployed-backend-sha256', metavar='SHA256', help='首次后端迁移：明确提供前次已验证云端程序集字节 SHA256')
     args = parser.parse_args()
     os.umask(0o077)
     with deployment_lock():
@@ -169,6 +175,11 @@ def main():
 def execute(args):
     os.chdir(ROOT)
     os.umask(0o077)
+    if getattr(args, 'plan', False):
+        _, _, plan = deploy_release.source_plan(ROOT, getattr(args, 'deployed_baseline', None))
+        print(json.dumps(plan, indent=2))
+        print('Source plan only; live preflight and deployment have not run.')
+        return
     if not CONFIG.exists() and not (args.check or args.network_check):
         with open(CONFIG, 'x', opener=lambda path, flags: os.open(path, flags, 0o600)) as target:
             target.write(EXAMPLE.read_text())
@@ -183,7 +194,14 @@ def execute(args):
         return
     # --check intentionally works with blank credentials and makes no auth calls.
     if not args.check:
-        validate(env)
+        before, candidate, plan = deploy_release.source_plan(ROOT, getattr(args, 'deployed_baseline', None))
+        plan['baselineBackendSha256'] = getattr(args, 'deployed_backend_sha256', None) or plan.get('baselineBackendSha256')
+        if not plan['domains']:
+            deploy_release.deploy(ROOT, before, candidate, plan,
+                                  deploy_release.Transport(ROOT, '', '', env, run),
+                                  resume=getattr(args, 'resume_report', None))
+            return
+        validate(env, require_ai='flow' in plan['domains'])
         print('目标：org1f690222.crm5.dynamics.com；认证方式：设备码登录（MFA）', flush=True)
     dotnet = dotnet_path(env)
     env['DOTNET_ROOT'] = str(Path(dotnet).resolve().parent)
@@ -196,11 +214,13 @@ def execute(args):
     run([sys.executable, 'tests/deploy-script-test.py'], test_env)
     run([sys.executable, 'tests/deploy-network-test.py'], test_env)
     ensure_node_tools(node, test_env)
+    run([sys.executable, 'tests/deploy-scope-test.py'], test_env)
     for test in sorted((ROOT / 'tests').glob('portal-*.cjs')):
         run([node, str(test)], test_env)
     run([node, 'tests/d365-ticket-dates.cjs'], test_env)
     run([node, 'scripts/prepare-flow.cjs'], test_env)
     run([node, 'tests/prepare-flow-test.cjs'], test_env)
+    run([node, 'tests/native-deploy-test.cjs'], test_env)
     env['CICAPOS_FLOW_HTML'] = str(ROOT / '.local/deploy/Flow.html')
     test_env['CICAPOS_FLOW_HTML'] = env['CICAPOS_FLOW_HTML']
     run([dotnet, 'build', 'plugins/CICAPOS.Plugins', '-c', 'Release'], env)
@@ -209,10 +229,13 @@ def execute(args):
     if args.check:
         print('检查完成；未登录或部署云端。')
         return
+    print('Selected deployment scopes: ' + ', '.join(plan['domains']), flush=True)
+    for row in plan['rows']:
+        print('  ' + row['domain'] + ': ' + row['path'], flush=True)
     with deployment_network(env) as deploy_env:
-        run([dotnet, 'run', '--no-build', '--project', 'plugins/CICAPOS.Register',
-             '-c', 'Release', '--', '--ai-deploy'], deploy_env, check_warnings=True)
-    print('部署命令执行完成。请打开 https://site-9m48j.powerappsportals.com/flow/ 并强制刷新验收。')
+        transport = deploy_release.Transport(ROOT, dotnet, node, deploy_env, run)
+        deploy_release.deploy(ROOT, before, candidate, plan, transport,
+                              resume=getattr(args, 'resume_report', None))
 
 
 if __name__ == '__main__':

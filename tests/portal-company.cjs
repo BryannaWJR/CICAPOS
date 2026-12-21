@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),acorn=require('../.local/deploy-tools/node_modules/acorn');
 const html=fs.readFileSync('portal/cic-portal-app---site-9m48j/web-pages/flow/content-pages/Flow.en-US.webpage.copy.html','utf8'),decl=new Map(),blocks=[];
 for(const [,s] of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) { new vm.Script(s);for(const n of acorn.parse(s,{ecmaVersion:'latest'}).body){if(n.type==='FunctionDeclaration')decl.set(n.id.name,s.slice(n.start,n.end));if(n.type==='VariableDeclaration')for(const d of n.declarations)if(d.id.type==='Identifier'&&d.init)decl.set(d.id.name,n.kind+' '+s.slice(d.start,d.end)+';');if(n.type==='BlockStatement')blocks.push(s.slice(n.start,n.end));}}
-const names=['GOV','GOV_REASONS','ROLE','meD','RFI_DOCS','KEY','uid','now','addDays','esc','pad','fmtD','fmtDT','UI','company','me','myCo','isAdmin','ensureDemoPortalAccounts','ensureStore','load','save','ensureDemoPal','demoPalCatalog','pal','seed','CUR','route','go','formData','fld','bad','err','pill','TYPES','APP_CATS','HK_BANKS','catKey','RULES','rule','TPL','email','closeModal','regRefOf','related','inCompanyRegistration','registrationOwner','registrationDraft','storeRegistrationDraft','clearRegistrationDraft','regKeep','needLogin','companyInitials','PORTAL_OFFICER_ACCOUNTS','portalOfficerRoute','SCHEMES','LETTER_TPL','PAL_TECH','PAL_SAFETY','PAL_CATS','A'];
+const names=['DV_CO_ST','GOV','GOV_REASONS','ROLE','meD','RFI_DOCS','KEY','uid','now','addDays','esc','pad','fmtD','fmtDT','UI','company','me','myCo','isAdmin','ensureDemoPortalAccounts','ensureStore','load','save','ensureDemoPal','demoPalCatalog','pal','seed','CUR','route','go','formData','fld','bad','err','pill','TYPES','APP_CATS','HK_BANKS','catKey','RULES','rule','TPL','email','closeModal','regRefOf','related','inCompanyRegistration','registrationOwner','registrationDraft','storeRegistrationDraft','clearRegistrationDraft','regKeep','needLogin','companyInitials','PORTAL_OFFICER_ACCOUNTS','portalOfficerRoute','SCHEMES','LETTER_TPL','PAL_TECH','PAL_SAFETY','PAL_CATS','A'];
 const extraFunctions=[...decl].filter(([n,s])=>s.startsWith('function ')&&!names.includes(n)&&!['render','pHeader','vHome','paintToast','paintModal','modal','pPage','toast'].includes(n)).map(([,s])=>s).join('\n');
 const source=extraFunctions+'\n'+names.map(n=>{assert.ok(decl.has(n),n);return decl.get(n)}).join('\n');
 const actions=html.slice(html.indexOf('Object.assign(A, {\n  regCat('),html.indexOf('function citfParticulars('));
@@ -137,3 +137,47 @@ c.run('Date=NativeDate');
 assert.match(c.run('companyPortalShell("queue","")'),/data-act="signOut">Log out<\/button>/);
 c.A.signOut();assert.equal(c.S.sessions.portal,null);assert.ok(!c.S.sessions.companyPortalOfficer);c.run('load()');assert.equal(c.run('companyPortalOfficer()'),false);assert.equal(c.run('me()'),undefined);
 console.log('PASS coordinated review: Officer legal-action denial/Internal preservation, original governance state/validation/audit, repeated RFI document retention/one submission, Hong Kong calendar thresholds and real sign-out cleanup');
+
+(async()=>{
+ const row=id=>({cicapos_companyregistrationid:id,cicapos_legalname:'Officer-only registration',cicapos_contactname:'OFFICER-ONLY-CONTACT',cicapos_contactemail:'officer-private@example.invalid',cicapos_contactmobile:'PRIVATE-MOBILE'});
+ const assertPrivate=()=>{
+   c.run('save()');
+   assert.doesNotMatch(JSON.stringify(c.S),/OFFICER-ONLY-CONTACT|officer-private@example.invalid|PRIVATE-MOBILE/);
+   assert.doesNotMatch(c.storage.get('cic-apos-proto-v3'),/OFFICER-ONLY-CONTACT|officer-private@example.invalid|PRIVATE-MOBILE/);
+ };
+ at(c,local.id,'queue');c.A.hubRole({dataset:{role:'officer'}});
+ c.portalRows=async()=>[row('private-registration')];await c.run('companyPortalLoadRegistrations()');
+ assert.match(c.run('companyPortalVet("private-registration")'),/officer-private@example.invalid/);assertPrivate();
+ assert.ok(!c.S.companies['private-registration']);
+ c.A.hubRole({dataset:{role:'admin'}});assert.equal(c.run('companyRegistrationSession.r'),null);assertPrivate();
+ let deniedReads=0;c.portalRows=async()=>{deniedReads++;return [row('denied')];};await c.run('companyPortalLoadRegistrations()');assert.equal(deniedReads,0,'request start rechecks Officer identity');
+ assert.doesNotMatch(c.run('companyPortalView("vet","private-registration")'),/officer-private@example.invalid/);
+ // Late response after switching back to Admin is discarded before state publication.
+ c.A.hubRole({dataset:{role:'officer'}});let release;c.portalRows=()=>new Promise(resolve=>{release=resolve;});
+ let pending=c.run('companyPortalLoadRegistrations()');c.A.hubRole({dataset:{role:'admin'}});release([row('late-admin')]);await pending;
+ assert.equal(c.run('companyRegistrationSession.r'),null);assertPrivate();
+ // Same-owner refresh generations do not allow the older request to replace the newest snapshot.
+ c.A.hubRole({dataset:{role:'officer'}});const releases=[];c.portalRows=()=>new Promise(resolve=>releases.push(resolve));
+ const older=c.run('companyPortalLoadRegistrations()'),newer=c.run('companyPortalLoadRegistrations()');
+ releases[1]([row('newest')]);await newer;releases[0]([row('older')]);await older;
+ assert.equal(c.run('companyPortalOfficerRows()[0].id'),'newest');assertPrivate();
+ // A distinct authorized synthetic login has a distinct private snapshot owner.
+ c.S.users.push({...local,id:'officer-two',companyPortalEntry:true});
+ let releaseOne;c.portalRows=()=>new Promise(resolve=>{releaseOne=resolve;});pending=c.run('companyPortalLoadRegistrations()');
+ at(c,'officer-two','queue');c.A.hubRole({dataset:{role:'officer'}});
+ c.portalRows=async()=>[row('officer-two-record')];await c.run('companyPortalLoadRegistrations()');
+ releaseOne([row('officer-one-late')]);await pending;
+ assert.equal(c.run('companyPortalOfficerRows()[0].id'),'officer-two-record');assertPrivate();
+ at(c,'admin-a','vet');assert.equal(c.run('companyPortalVet("officer-two-record")'),'');assert.equal(c.run('companyRegistrationSession.r'),null);
+ // 403 and successful empty both clear previously readable contact snapshots.
+ at(c,local.id,'queue');c.A.hubRole({dataset:{role:'officer'}});c.portalRows=async()=>[row('before-denied')];await c.run('companyPortalLoadRegistrations()');
+ const subset=[row('subset')];subset.incomplete=true;c.portalRows=async()=>subset;await c.run('companyPortalLoadRegistrations()');assert.match(c.run('companyPortalRegistrationNotice()'),/Only the returned registration subset/);
+ c.portalRows=async()=>null;await c.run('companyPortalLoadRegistrations()');assert.equal(c.run('companyPortalOfficerRows().length'),0);assert.equal(c.run('companyPortalRegistrationRead().state'),'error');
+ c.portalRows=async()=>[];await c.run('companyPortalLoadRegistrations()');assert.equal(c.run('companyPortalOfficerRows().length'),0);assert.equal(c.run('companyPortalRegistrationRead().state'),'ready');assertPrivate();
+ // Sign-out invalidates the pending request even when it later succeeds.
+ c.portalRows=()=>new Promise(resolve=>{release=resolve;});pending=c.run('companyPortalLoadRegistrations()');c.A.signOut();release([row('late-signout')]);await pending;
+ assert.equal(c.run('companyRegistrationSession.r'),null);assert.equal(c.run('companyPortalOfficerRows().length'),0);assertPrivate();
+ fs.mkdirSync('.local/reviewer-four-fixes',{recursive:true});
+ fs.writeFileSync('.local/reviewer-four-fixes/portal-evidence.json',JSON.stringify({privateSnapshotAfterSignout:c.run('companyRegistrationSession.r'),unauthorizedReadCalls:deniedReads,sharedRegistrationWritten:!!c.S.companies['private-registration'],sharedContainsOfficerContacts:/OFFICER-ONLY-CONTACT|officer-private@example.invalid|PRIVATE-MOBILE/.test(JSON.stringify(c.S)),persistedContainsOfficerContacts:/OFFICER-ONLY-CONTACT|officer-private@example.invalid|PRIVATE-MOBILE/.test(c.storage.get('cic-apos-proto-v3')),cases:['actual hydrate reduced/same-record/null/reference-only/unknown-account','actual correspondence missing-company renderer','Admin transition','late Admin response','same-owner generation','distinct Officers and late response','direct non-Officer detail','403','successful empty','late signout response']},null,2));
+ console.log('PASS: private registration snapshot never enters S/localStorage; actual role switch, direct detail denial, distinct Officers, latest-request wins, late Admin/signout responses, 403 and successful empty clear private reads.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

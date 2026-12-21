@@ -77,6 +77,7 @@ internal static class DeployAuthentication
             return result.AccessToken;
         }
         await UserToken("");
-        return new ServiceClient(org, UserToken, true);
+        // Writes are never transparently replayed after an ambiguous SDK failure.
+        return new ServiceClient(org, UserToken, true) { MaxRetryCount = 0 };
     }
 }
