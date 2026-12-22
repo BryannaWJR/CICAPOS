@@ -46,6 +46,12 @@ body:has(.ops-scope) #modalRoot .ops-inspection textarea,body:has(.ops-scope) #m
 .ops-scope .conversation-window>header{padding:18px 24px;border-bottom:1px solid var(--u-line)}
 .ops-scope .conversation-window h2{margin:0 0 6px;font-size:18px}
 .ops-scope .conversation-window>p{padding:0 24px 16px}
+.case-conversation .case-answer-composer{display:flex;flex-direction:column;gap:12px;padding:20px 24px;border-top:1px solid var(--u-line);background:#f5f8f6}
+.case-conversation .case-answer-composer>label{font-weight:600}
+.case-conversation .case-answer-composer textarea{display:block;width:100%;min-height:96px;padding:12px;resize:vertical;font:inherit;color:inherit;background:white;border:1px solid #9aa5b1;border-radius:6px;box-sizing:border-box}
+.case-conversation .case-answer-composer .row>.u-btn{padding:0 16px!important;min-height:36px}
+.case-conversation h1{overflow-wrap:anywhere}
+@media(max-width:600px){.case-conversation .case-answer-composer{padding:16px}}
 .ops-scope .chat-log{display:flex;flex-direction:column;gap:12px;padding:24px;min-height:180px;max-height:540px;overflow:auto;background:#faf9f8}
 .ops-scope .chat-bubble{padding:16px 18px;border-radius:12px;max-width:88%;overflow-wrap:anywhere;background:white;border:1px solid var(--u-line)}
 .ops-scope .chat-outgoing{align-self:flex-end;background:#eef6f5}
@@ -2059,7 +2065,7 @@ function dShell(on, cmdbar, body) {
   const map = `<nav class="u-map" aria-label="Site map"><div class="hb">☰</div>${Lk('#/d/dash', 'Dashboards', 'dash', 'chart')}
     <div class="grp">Operations</div>${Lk('#/d/team', 'Team and Workload', 'team', 'users')}${Lk('#/d/calc', 'Calculation Engine (optional)', 'calc', 'money')}${Lk('#/d/reports', 'Reports', 'reports', 'chart')}${Lk('#/d/search', 'Search Records', 'search', 'doc')}
     <div class="grp">Company Portal</div>${Lk('#/d/companies', 'Company Registrations', 'companies', 'users', nPend)}
-    <div class="grp">Funding</div>${Lk('#/d/apps', 'Funding Applications', 'apps', 'doc')}${Lk('#/d/tickets', 'Q&A Tickets', 'tickets', 'chat', (S.tickets || []).filter(t => t.status === 'Awaiting CIC').length)}${Lk('#/d/batches', 'Committee Batches', 'batches', 'users')}${Lk('#/d/drs', 'Disbursement Requests', 'drs', 'money', nDr)}${Lk('#/d/payments', 'Payments (Finance)', 'payments', 'money')}
+    <div class="grp">Funding</div>${Lk('#/d/apps', 'Funding Applications', 'apps', 'doc')}${Lk('#/d/tickets', 'Q&A Tickets', 'tickets', 'chat', (S.tickets || []).filter(t => ['Awaiting CIC','Open'].includes(t.status)).length)}${Lk('#/d/batches', 'Committee Batches', 'batches', 'users')}${Lk('#/d/drs', 'Disbursement Requests', 'drs', 'money', nDr)}${Lk('#/d/payments', 'Payments (Finance)', 'payments', 'money')}
     <div class="grp">Pre-approved List</div>${Lk('#/d/pal', 'PAL Items', 'pal', 'star')}${Lk('#/d/palreq', 'PAL Requests', 'palreq', 'doc')}${Lk('#/d/review', 'Annual Review', 'review', 'cal')}
     <div class="grp">Compliance</div>${Lk('#/d/inspections', 'Inspections', 'inspections', 'check')}${Lk('#/d/compliance', 'Post-award Compliance', 'compliance', 'flag', (S.comp ? S.comp.nc.filter(n => n.status === 'Under review').length : 0))}${Lk('#/d/emails', 'Email Log', 'emails', 'mail')}${Lk('#/d/audit', 'System Audit Trail', 'audit', 'lock')}
     <div class="grp">CITF Setup</div>${Object.entries(MASTER_DEF).map(([k, v]) => Lk('#/d/master/' + k, v.title, 'm_' + k, v.icon)).join('')}
@@ -2117,7 +2123,7 @@ const vStatus = c => c.pendingChange ? 'Profile change to review' : c.status ===
 const ageBand = c => { if (tkTime(c.submittedOn) == null) return ''; const d = (now() - new Date(c.submittedOn)) / 864e5; return d < 1 ? '1 · Last 24 hours' : d <= 7 ? '2 · Last 7 days' : d <= 14 ? '3 · 8–14 days' : '4 · Over 14 days'; };
 function dCompanies() { if (!UI.sel.coAll) return dVetQueue();
   const all = UI.sel.coAll; const rows = registrationRows().filter(c => all || c.status === 'Pending Vetting' || c.status === 'RFI' || c.pendingChange).sort((a, b) => (b.submittedOn || '').localeCompare(a.submittedOn || ''));
-  const cols = [{h:'Company', txt:c => c.nameEn, v:c => `<a href="#/d/company/${c.id}">${esc(c.nameEn)}</a>`}, {h:'BR no.', v:c => esc(c.br)}, {h:'Type', v:c => esc(c.type)}, {h:'Submitted', v:c => opsDate(c.submittedOn, true)},
+  const cols = [{h:'Company', txt:c => c.nameEn + ' ' + (c.registrationRef || ''), v:c => `<a href="#/d/company/${c.id}">${esc(c.nameEn)}</a>${c.registrationRef ? `<br><small>${esc(c.registrationRef)}</small>` : ''}`}, {h:'BR no.', v:c => esc(c.br)}, {h:'Type', v:c => esc(c.type)}, {h:'Submitted', v:c => opsDate(c.submittedOn, true)},
     {h:'Risk', v:c => dot(c.risk || "–")}, {h:'AI flags', v:c => c.ai.flags.filter(f => !/valid/.test(f)).length ? `<span style="color:#C50F1F">${c.ai.flags.filter(f => !/valid/.test(f)).length} flag(s)</span>` : '–'}, {h:'Status', v:c => dot(c.pendingChange ? 'Pending review' : c.status)}, {h:'CompanyID', v:c => esc(c._live ? '–' : c.companyId || '–')}];
   return dShell('companies', C('Refresh', 'refresh', {}, {i:'ref'}) + C('Export to Excel', 'exportViewXlsx', {}, {i:'excel'}),
     `<div class="u-body">${viewHead('', {select:`<select class="vsel" data-act="coView" aria-label="View"><option ${all ? '' : 'selected'}>Vetting queue</option><option ${all ? 'selected' : ''}>All companies</option></select>`})}${grid('co', cols, rows, {empty:'Nothing waiting for review.'})}
@@ -2131,7 +2137,7 @@ function dVetQueue() { const F = UI.cq = UI.cq || {type:'', risk:'', vs:'', age:
   const flags = c => (c.ai.flags || []).filter(f => !/valid/.test(f)).length;
   const sel = UI.sel.vq || [];
   const H = (k, l) => `<th><button class="u-sort" data-act="vqSort" data-k="${k}">${l} <span class="s">${F.sk === k ? (F.sd ? '↓' : '↑') : '↕'}</span></button></th>`;
-  const tr = c => `<tr class="${sel.includes(c.id) ? 'sel' : ''}"><td class="ck"><input type="checkbox" data-act="gSel" data-k="vq" data-id="${c.id}" ${sel.includes(c.id) ? 'checked' : ''} aria-label="Select row"></td><td><a href="#/d/company/${c.id}">${esc(c.nameEn)}</a><br><small style="color:var(--u-muted)">BR ${esc(c.br)}</small></td><td>${esc(c.type)}</td><td>${opsDate(c.submittedOn, true)}</td><td>${age(c)}</td><td>${dot(c.risk || "–")}</td><td>${flags(c) ? `<span style="color:#C50F1F">${flags(c)} flag(s)</span>` : '–'}</td><td>${dot(vStatus(c))}${c.vetter ? `<br><small style="color:var(--u-muted);padding-left:14px">${esc(c.vetter)}</small>` : ''}</td></tr>`;
+  const tr = c => `<tr class="${sel.includes(c.id) ? 'sel' : ''}"><td class="ck"><input type="checkbox" data-act="gSel" data-k="vq" data-id="${c.id}" ${sel.includes(c.id) ? 'checked' : ''} aria-label="Select row"></td><td><a href="#/d/company/${c.id}">${esc(c.nameEn)}</a><br><small style="color:var(--u-muted)">BR ${esc(c.br)}${c.registrationRef ? ' · '+esc(c.registrationRef) : ''}</small></td><td>${esc(c.type)}</td><td>${opsDate(c.submittedOn, true)}</td><td>${age(c)}</td><td>${dot(c.risk || "–")}</td><td>${flags(c) ? `<span style="color:#C50F1F">${flags(c)} flag(s)</span>` : '–'}</td><td>${dot(vStatus(c))}${c.vetter ? `<br><small style="color:var(--u-muted);padding-left:14px">${esc(c.vetter)}</small>` : ''}</td></tr>`;
   const gk = {type:c => c.type || 'Unavailable', risk:c => c.risk ? c.risk + ' risk' : 'Unavailable', vs:vStatus, age:c => ageBand(c) ? ageBand(c).slice(4) : 'Unavailable'}[F.group];
   let bodyRows;
   if (gk) { const groups = {}; rows.forEach(c => (groups[gk(c)] = groups[gk(c)] || []).push(c)); const order = F.group === 'risk' ? ['High risk', 'Medium risk', 'Low risk', 'Unavailable'] : F.group === 'age' ? ['Last 24 hours', 'Last 7 days', '8–14 days', 'Over 14 days', 'Unavailable'] : Object.keys(groups).sort();
@@ -2981,7 +2987,7 @@ function qaSeed(S0, app, item) { const keep = S; S = S0; S.tickets = []; S.seq.t
 /* ---------- portal ---------- */
 function myCases(c) { const apps = S.apps.filter(a => a.companyId === c.id && !preSubmit(a));
   return apps.flatMap(a => [{v:'app:' + a.id, l:a.ref + ' · ' + (a.project || 'application')}].concat(S.drs.filter(d => d.appId === a.id).map(d => ({v:'dr:' + d.id, l:d.ref + ' · ' + drLabel(d.type) + ' for ' + a.ref})))); }
-function tkRows(list, base) { return `<div class="scroll"><table class="tbl"><thead><tr><th>Ticket</th><th>Linked to</th><th>Subject</th><th>Last update</th><th>Status</th></tr></thead><tbody>${list.slice().sort(tkNewest).map(t => `<tr><td><a href="${base}${t.id}">${t.ref}</a></td><td>${tkCase(t).ref}<br><small class="hint">${t.caseType}</small></td><td>${esc(t.subject)}<br><small class="hint">${esc(t.cat)}</small></td><td>${tkDate(tkLast(t).on)}<br><small class="hint">${tkLast(t).by ? (tkLast(t).from === 'cic' ? 'CIC replied' : 'You wrote') : '—'}</small></td><td>${pill(t.status === 'Awaiting applicant' ? 'Reply needed' : t.status)}</td></tr>`).join('') || '<tr><td colspan="5">No messages yet.</td></tr>'}</tbody></table></div>`; }
+function tkRows(list, base) { return `<div class="scroll"><table class="tbl"><thead><tr><th>Ticket</th><th>Linked to</th><th>Subject</th><th>Last update</th><th>Status</th></tr></thead><tbody>${list.slice().sort(tkNewest).map(t => `<tr><td><a href="${base}${t.id}">${t.ref}</a></td><td>${tkCase(t).ref}<br><small class="hint">${t.caseType}</small></td><td>${esc(t.subject)}<br><small class="hint">${esc(t._live ? (t.msgs?.[0]?.text || '') : t.cat)}</small></td><td>${tkDate(tkLast(t).on)}<br><small class="hint">${tkLast(t).by ? (tkLast(t).from === 'cic' ? 'CIC replied' : 'You wrote') : '—'}</small></td><td>${pill(t.status === 'Awaiting applicant' ? 'Reply needed' : t.status)}</td></tr>`).join('') || '<tr><td colspan="5">No messages yet.</td></tr>'}</tbody></table></div>`; }
 function vMessages(x) { if (needLogin()) return ''; const c = myCo(); const mine = tks().filter(t => t.companyId === c.id);
   if (x === 'new') { const F = UI.tkForm || {}; const cases = myCases(c);
     return pPage('msg', `<a href="#/p/messages">← Messages</a><h1>Ask CIC a question</h1><p class="sub">Every message is linked to an application or disbursement request, so the officer handling it sees the full history.</p>
@@ -3001,10 +3007,10 @@ function tkBlock(a, drId) { const list = tks().filter(t => drId ? t.caseType ===
 
 /* ---------- D365 ---------- */
 function dTickets() { if (typeof inCrmShell === "function" && inCrmShell()) return dTicketsLive(); const tab = UI.tkTab || 'enq';
-  const tabs = [['enq', 'Enquiry tickets (' + tks().filter(t => t.status === 'Awaiting CIC').length + ' awaiting CIC)'], ['fq', 'Formal queries on applications']].map(t => `<a href="#" data-act="tkTab" data-t="${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</a>`).join('');
+  const tabs = [['enq', 'Enquiry tickets (' + tks().filter(t => ['Awaiting CIC','Open'].includes(t.status)).length + ' awaiting CIC)'], ['fq', 'Formal queries on applications']].map(t => `<a href="#" data-act="tkTab" data-t="${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</a>`).join('');
   let body;
-  if (tab === 'enq') body = grid('tkt', [{h:'Ticket', txt:t => t.ref + t.subject, v:t => `<a href="#/d/ticket/${t.id}">${t.ref}</a>`}, {h:'Linked case', v:t => tkStaffCaseLink(t) + `<br><small style="color:var(--u-muted)">${esc(t.caseType)}</small>`}, {h:'Company', v:t => esc(company(t.companyId).nameEn)}, {h:'Subject', wrap:1, v:t => esc(t.subject) + '<br><small style="color:var(--u-muted)">' + esc(t.cat) + '</small>'}, {h:'Owner', v:t => esc(t.owner || '–')}, {h:'Waiting', v:t => t.status === 'Awaiting CIC' && tkAge(t) !== null ? `<span style="color:${tkAge(t) >= TK_SLA_DAYS ? '#C50F1F' : 'inherit'};font-weight:${tkAge(t) >= TK_SLA_DAYS ? 600 : 400}">${tkAge(t)} d</span>` : '–'}, {h:'Status', v:t => dot(t.status)}],
-      tks().slice().sort((x, y) => (x.status === 'Awaiting CIC' ? 0 : 1) - (y.status === 'Awaiting CIC' ? 0 : 1) || tkOldest(x, y)), {noSel:1, empty:'No tickets.'})
+  if (tab === 'enq') body = grid('tkt', [{h:'Ticket', txt:t => t.ref + t.subject, v:t => `<a href="#/d/ticket/${t.id}">${t.ref}</a>`}, {h:'Linked case', v:t => tkStaffCaseLink(t) + `<br><small style="color:var(--u-muted)">${esc(t.caseType)}</small>`}, {h:'Company', v:t => esc(company(t.companyId).nameEn)}, {h:'Subject', wrap:1, v:t => esc(t.subject) + '<br><small style="color:var(--u-muted)">' + esc(t.cat) + '</small>'}, {h:'Owner', v:t => esc(t.owner || '–')}, {h:'Waiting', v:t => ['Awaiting CIC','Open'].includes(t.status) && tkAge(t) !== null ? `<span style="color:${tkAge(t) >= TK_SLA_DAYS ? '#C50F1F' : 'inherit'};font-weight:${tkAge(t) >= TK_SLA_DAYS ? 600 : 400}">${tkAge(t)} d</span>` : '–'}, {h:'Status', v:t => dot(t.status)}],
+      tks().slice().sort((x, y) => (['Awaiting CIC','Open'].includes(x.status) ? 0 : 1) - (['Awaiting CIC','Open'].includes(y.status) ? 0 : 1) || tkOldest(x, y)), {noSel:1, empty:'No tickets.'})
     + nb('info', `Applicants open tickets from the portal; officers can also start one from a case. Every message is logged against the Application ID or Disbursement ID. Target: reply within ${TK_SLA_DAYS} working days (red when overdue).`);
   else { const rows = S.apps.flatMap(a => a.queries.map(q => Object.assign({}, q, {a})));
     body = grid('tk', [{h:'Application', txt:q => q.a.ref, v:q => `<a href="#/d/app/${q.a.id}/qa">${q.a.ref}</a>`}, {h:'Applicant', v:q => esc(company(q.a.companyId).nameEn)}, {h:'Field', v:q => esc(q.field)}, {h:'Asked', v:q => fmtD(q.on)}, {h:'Reply due', v:q => fmtD(q.due)}, {h:'Read', v:q => q.read ? '✓' : '–'}, {h:'Status', v:q => dot(q.ans ? 'Completed' : 'Pending information')}], rows, {noSel:1, empty:'No formal queries.'})
@@ -4460,7 +4466,7 @@ function initPaneMode() {
 UI.dvLive = UI.dvLive || { on: false, asof: null, err: null, counts: {} };
 const DV_APP_ST = {542400000:'Draft',542400001:'Submitted',542400002:'Assigned',542400003:'Under review',542400004:'Pending information',542400005:'ID Team assessment',542400006:'Review',542400007:'Final review',542400008:'VSC assessment',542400009:'Approved',542400010:'Rejected',542400011:'Withdrawn',542400012:'Pending endorsement'};
 const DV_CO_ST = {542400000:'Draft',542400001:'Pending Vetting',542400002:'Pending Vetting',542400003:'RFI',542400004:'Verified',542400005:'Rejected',542400006:'Withdrawn'};
-const DV_DR_ST = {542400000:'Draft',542400001:'Submitted',542400002:'Vetting',542400003:'Vetting',542400004:'Pending approval',542400005:'Vetting',542400006:'Paid',542400007:'Returned'};
+const DV_DR_ST = {542400000:'Draft',542400001:'Submitted',542400002:'Assigned',542400003:'Under review',542400004:'Review',542400005:'Spot check',542400006:'Approved',542400007:'Rejected'};
 const DV_PAL_ST = {542400000:'Draft',542400001:'Submitted',542400002:'Assigned',542400003:'Under review',542400004:'ID Team assessment',542400005:'Final review',542400006:'VSC assessment',542400007:'MC-CITF assessment',542400008:'Listed',542400009:'Rejected',542400010:'Withdrawn'};
 function dvStatusCode(map, label) {
   const keys = Object.keys(map);
@@ -4505,7 +4511,7 @@ function persistPalStatus(r, opts) {
   if (!Object.keys(body).length) return Promise.resolve();
   return dvWrite('PATCH', 'cicapos_palapplications', id, body).catch(function (e) { toast('Could not save PAL status: ' + (e && e.message || e), true); });
 }
-const DV_CQ_ST = {542400000:'Open',542400001:'Awaiting CIC',542400002:'Closed'};
+const DV_CQ_ST = {542400000:'Open',542400001:'Answered',542400002:'Closed'};
 function dvXrm() {
   try {
     if (window.Xrm && Xrm.WebApi) return Xrm;
@@ -4928,11 +4934,11 @@ async function dvHydrate(opts) {
         sourceStatus: dvFmt(c,'cicapos_status'), _registration: true, accountId: c._cicapos_accountid_value || null,
         submittedOn: c.cicapos_submittedon || null, risk: null,
         vetter: c['_cicapos_casehandlerid_value@OData.Community.Display.V1.FormattedValue'] || '',
-        pendingChange: null, companyId: c.cicapos_name || '',
+        pendingChange: null, registrationRef: c.cicapos_name || '', companyId: '',
         contact: { name: c.cicapos_contactname || '', email: c.cicapos_contactemail || '', mobile: c.cicapos_contactmobile || '', phone: c.cicapos_contactphone || '', title: c.cicapos_contacttitle || '' },
         corr: c.cicapos_correspondenceaddress || '', domain: c.cicapos_emaildomain || '', checklist: {},
         ents: {}, docs: [], shareholders: [], sites: [], bank: null, history: [],
-        ai: { flags: [] }, type: dvFmt(c,'cicapos_companytype') || '', levy: '', _live: true
+        ai: { flags: [] }, type: dvFmt(c,'cicapos_companytype') || ({542400000:'Main Contractor',542400001:'Specialist Subcontractor',542400002:'Materials / Product Supplier',542400003:'Client / Employer',542400004:'Consultant'})[dvOpt(c,'cicapos_companytype')] || '', levy: '', _live: true
       };
     });
 
@@ -5016,7 +5022,7 @@ async function dvHydrate(opts) {
       const parentApp = apps.find(a => a.id === (parentDr ? parentDr.appId : parentId));
       const parentPal = parentType === 'PAL' ? palApps.find(r => r.id === parentId) : null;
       return {
-        id: t.cicapos_casequeryid, ref: t.cicapos_name || '', subject: qtext,
+        id: t.cicapos_casequeryid, ref: t.cicapos_casequeryid, subject: t.cicapos_name || qtext,
         status: st,
         companyId: parentPal ? parentPal.companyId : parentType !== 'PAL' && parentApp ? parentApp.companyId : null,
         caseId: parentId, caseType: parentType,
@@ -5257,21 +5263,54 @@ function opsTicketCompany(t) {
 }
 function dTicketsLive() {
   const formal = UI.tkTab === 'fq';
-  const list = tks().slice().sort((x,y) => (x.status === 'Awaiting CIC' ? 0 : 1) - (y.status === 'Awaiting CIC' ? 0 : 1) || tkOldest(x,y));
+  const list = tks().slice().sort((x,y) => (['Awaiting CIC','Open'].includes(x.status) ? 0 : 1) - (['Awaiting CIC','Open'].includes(y.status) ? 0 : 1) || tkOldest(x,y));
   const body = formal ? nb('info','Cloud formal funding requests have not been loaded: the connected case query table does not identify a separate formal request stream. This table retains accessible formal queries already present in the current session; general case enquiries remain in the first tab.') + grid('tk',[{h:'Application',txt:r => [r.a.ref,r.field,r.q].join(' '),v:r => `<a href="#/d/app/${esc(r.a.id)}/qa">${esc(r.a.ref)}</a>`},{h:'Subject',v:r => esc(r.field || '–') + '<br><small>' + esc(r.q || '') + '</small>'},{h:'Reply by',v:r => opsDate(r.due)},{h:'Status',v:r => dot(r.ans ? 'Completed' : 'Pending information')}],opsFormalQueries(),{noSel:1,empty:'No accessible formal queries in this session; cloud formal request data has not been loaded.'}) : grid('tkt',[
     {h:'Ticket',txt:t => [t.ref,t.subject,tkCase(t).ref,t.caseType,company(t.companyId).nameEn,t.status].join(' '),v:t => `<a href="#/d/ticket/${esc(t.id)}">${esc(t.ref || '–')}</a>`},
     {h:'Linked case',v:t => opsTicketParent(t) + `<br><small>${esc(t.caseType)}</small>`},
     {h:'Company',v:opsTicketCompany},{h:'Subject',wrap:1,v:t => esc(t.subject || '–')},
     {h:'Owner',v:() => '–'},
-    {h:'Waiting',v:t => t.status === 'Awaiting CIC' && tkAge(t) != null ? `<span style="color:${tkAge(t) >= TK_SLA_DAYS ? '#C50F1F' : 'inherit'}">${tkAge(t)} d</span>` : '–'},
+    {h:'Waiting',v:t => ['Awaiting CIC','Open'].includes(t.status) && tkAge(t) != null ? `<span style="color:${tkAge(t) >= TK_SLA_DAYS ? '#C50F1F' : 'inherit'}">${tkAge(t)} d</span>` : '–'},
     {h:'Status',v:t => dot(t.status || 'Unknown')}
   ],list,{noSel:1,empty:opsRelated('tickets') || 'No conversations.'});
   return dShell('tickets',C('Refresh','refresh',{}, {i:'ref'}),`<div class="u-body">${viewHead('Case correspondence')}<nav class="u-tabs" style="margin-bottom:16px"><a href="#" data-act="tkTab" data-t="enq" class="${formal ? '' : 'on'}">Enquiries · Funding / Disbursement / PAL</a><a href="#" data-act="tkTab" data-t="fq" class="${formal ? 'on' : ''}">Formal funding requests</a></nav>${body}</div>`);
 }
 function dTicketLive(t) {
   const cmd = C('Back to tickets','goto',{h:'#/d/tickets'}, {i:'back'});
-  return dShell('tickets',cmd,`<div class="u-body"><div class="case-conversation"><h1>${esc(t.subject || '–')}</h1><div class="case-message-meta"><span>${esc(t.ref)}</span><span>${opsTicketParent(t)}</span><span>${opsTicketCompany(t)}</span><span>Owner: Unknown</span>${dot(t.status || 'Unknown')}</div><section class="conversation-window" aria-label="Applicant conversation"><header><h2>Applicant Conversation</h2><p>${opsTicketCompany(t)} · ${opsTicketParent(t)}</p></header><div class="chat-log" role="log" aria-label="Conversation history">${(t.msgs || []).map(m => `<article class="chat-bubble ${m.from === 'cic' ? 'chat-outgoing' : ''}"><div class="chat-message-meta"><b>${esc(m.by)}</b><time>${opsDate(m.on,true)}</time></div><p>${esc(m.text)}</p></article>`).join('')}</div><p class="hint">Reply by: ${opsDate(t.due)}. Conversation updates and assignment require a connected correspondence handler. Message authors and reply dates are unavailable when the source does not supply them.</p></section></div></div>`);
+  return dShell('tickets',cmd,`<div class="u-body"><div class="case-conversation"><h1>${esc(t.subject || '–')}</h1><div class="case-message-meta"><span>${esc(t.ref)}</span><span>${opsTicketParent(t)}</span><span>${opsTicketCompany(t)}</span><span>Owner: Unknown</span>${dot(t.status || 'Unknown')}</div><section class="conversation-window" aria-label="Applicant conversation"><header><h2>Applicant Conversation</h2><p>${opsTicketCompany(t)} · ${opsTicketParent(t)}</p></header><div class="chat-log" role="log" aria-label="Conversation history">${(t.msgs || []).map(m => `<article class="chat-bubble ${m.from === 'cic' ? 'chat-outgoing' : ''}"><div class="chat-message-meta"><b>${esc(m.by)}</b><time>${opsDate(m.on,true)}</time></div><p>${esc(m.text)}</p></article>`).join('')}</div>${opsQuestionComposer(t)}<p class="hint">Reply by: ${opsDate(t.due)}. Author and answer date are unavailable when the source does not supply them.</p></section></div></div>`);
 }
+// Basic Case Correspondence: one persisted question and one persisted answer.
+function opsQuestionComposer(t) {
+  if (t.status === 'Closed') return '<p class="hint">This question is closed.</p>';
+  if ((t.msgs || []).some(m => m.from === 'cic' && m.text)) return '<p class="hint">The CIC answer is saved. Further questions are separate enquiries on this case.</p>';
+  const draft = (UI.caseAnswerDrafts || {})[t.id] || '';
+  return `<form class="chat-composer case-answer-composer" data-form onsubmit="return false"><label for="case-answer">Message</label><textarea id="case-answer" name="answer" rows="3" maxlength="4000" placeholder="Write to the applicant…">${esc(draft)}</textarea><div class="row"><button type="button" class="u-btn pri" data-act="recordAnswer" data-id="${esc(t.id)}">Send answer</button></div></form>`;
+}
+async function opsAnswerQuestion(el) {
+  const t=tks().find(t => t.id === el.dataset.id), id=dvRowId(t), x=dvClient();
+  if (!t || !x || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return false;
+  if (t._answerSaving) return false;
+  const text=String(formData(el).answer || '').trim();
+  UI.caseAnswerDrafts=UI.caseAnswerDrafts || {}; UI.caseAnswerDrafts[t.id]=text;
+  if (!text || text.length > 4000) { toast('Enter an answer of up to 4000 characters.',true); return false; }
+  t._answerSaving=true;
+  try {
+    const current=await x.WebApi.retrieveRecord('cicapos_casequery',id);
+    if (current.cicapos_status !== 542400000 || current.cicapos_answer) throw Error('This question already changed. Refresh before answering.');
+    if (current.cicapos_question !== (t.msgs || []).find(m => m.from === 'applicant')?.text || current.cicapos_name !== t.subject) throw Error('The question changed. Refresh before answering.');
+    const etag=current['@odata.etag'];
+    if (!etag) throw Error('The question version could not be confirmed. Refresh before answering.');
+    const base=x.Utility.getGlobalContext().getClientUrl().replace(/\/$/,'');
+    const response=await fetch(base+'/api/data/v9.2/cicapos_casequeries('+id+')', {method:'PATCH',credentials:'same-origin',headers:{Accept:'application/json','Content-Type':'application/json','OData-Version':'4.0','If-Match':etag},body:JSON.stringify({cicapos_answer:text,cicapos_status:542400001})});
+    if (!response.ok) throw Error(response.status === 412 ? 'Another user changed the question. Refresh before answering.' : 'Could not save the answer ('+response.status+').');
+    const saved=await x.WebApi.retrieveRecord('cicapos_casequery',id);
+    if (saved.cicapos_casequeryid !== id || saved.cicapos_answer !== text || saved.cicapos_status !== 542400001) throw Error('The answer could not be confirmed. Refresh before retrying.');
+    t.msgs=[{from:'applicant',by:'Applicant',on:saved.cicapos_askedon || null,text:saved.cicapos_question || ''},{from:'cic',by:'CIC',on:null,text:saved.cicapos_answer}];
+    t.status='Answered'; delete UI.caseAnswerDrafts[t.id]; render(); toast('Answer saved to this case enquiry.'); return true;
+  } catch(error) { toast(error.message || 'Could not save the answer. Your draft is retained.',true); return false; }
+  finally { delete t._answerSaving; }
+}
+A.recordAnswer=opsAnswerQuestion;
+
 function dDrsLive() {
   const cols = [
     {h:'DR',txt:d => [d.ref,(opsFunding(d.appId) || {}).ref,company((opsFunding(d.appId) || {}).companyId).nameEn,d.type,d.status].join(' '),v:d => `<a href="#/d/dr/${esc(d.id)}">${esc(d.ref || '–')}</a>`},
@@ -5291,7 +5330,7 @@ function dDrLive(d) {
   const lineNotice = opsRelated('drLines');
   const lines = lineNotice ? nb('warn',lineNotice) : subgrid('Balance sheet – item by item',[
     {h:'Item',v:x => opsRelated('items') || esc(x.it ? x.it.product : x.l.itemId ? 'Linked funding item was not returned' : 'No funding item linked')},
-    {h:'Approved grant',v:x => opsRelated('items') ? '–' : opsAmount(x.it && x.it.approved)}, {h:'This claim',v:x => opsAmount(x.l.claim)},
+    {h:'Approved grant',v:x => opsRelated('items') ? '–' : opsAmount(x.it && x.it.approved)}, {h:'Spent',v:x => opsAmount(x.l.spent)}, {h:'This claim',v:x => opsAmount(x.l.claim)},
     {h:'Instalment',v:() => esc(d.type || '–')}, {h:'Check',v:() => 'Unknown'}
   ],rows) + (!rows.length ? nb('info','No disbursement lines were returned. The request total above comes from the request; approved funding items are not claim lines.') : '');
   const ticketNotice = opsRelated('tickets');
@@ -5324,7 +5363,7 @@ function dCompanyLive(c) {
   const stage = c.status === 'Draft' ? 0 : pending ? 1 : ['Verified','Rejected','Withdrawn'].includes(c.status) ? 3 : -1;
   const bpf = bpfBar(['Submitted','Review','Decision'],stage,'Company review',tkTime(c.submittedOn) == null ? 'unknown duration' : daysSince(c.submittedOn));
   return dShell('companies',cmd,formHead(esc(c.nameEn),'Company Registration · ' + esc(c.type),[['BR no.',text(c.br)],['Risk',unknown],['CIC CompanyID',unknown],['Status',dot(c.status)]],bpf) + `<div class="u-body"><div class="u-cols">
-    ${sec('Registration',kv([['Legal name (EN)',text(c.nameEn)],['Legal name (TC)',text(c.nameTc)],['Type',text(c.type)],['BR / branch',text([c.br,c.branch].filter(Boolean).join(' / '))],['BR expiry',opsDate(c.brExpiry)],['Address',text(c.address)],['Correspondence address',text(c.corr)],['Contact',text([c.contact.name,c.contact.email,c.contact.mobile].filter(Boolean).join(' · '))],['Verification',unknown]]))}
+    ${sec('Registration',kv([['Registration reference',text(c.registrationRef)],['Legal name (EN)',text(c.nameEn)],['Legal name (TC)',text(c.nameTc)],['Type',text(c.type)],['BR / branch',text([c.br,c.branch].filter(Boolean).join(' / '))],['BR expiry',opsDate(c.brExpiry)],['Address',text(c.address)],['Correspondence address',text(c.corr)],['Contact',text(c.contact.name)],['Title',text(c.contact.title)],['Email',text(c.contact.email)],['Mobile',text(c.contact.mobile)],['Telephone',text(c.contact.phone)],['Website',text(c.website)],['Email domain',text(c.domain)],['Verification',unknown]]))}
     ${sec(ico('spark') + ' AI cross-check of BR certificate',nb('info','BR extraction and verification results are unavailable for this record.'))}
     ${sec('Vetting checklist',nb('info','Saved checklist and document requests are unavailable. Company decisions require a connected registration handler.'))}
     ${sec('Documents',nb('info','Document records have not been loaded.'))}
@@ -5348,7 +5387,7 @@ function dPalCorrespondence(id) {
 }
 function dPalTicket(t) {
   const r = S.palApps.find(p => p.id === t.caseId);
-  return dShell(r ? 'palreq' : 'tickets',C('Back','goto',{h:r ? '#/d/palcase/' + t.caseId : '#/d/tickets'},{i:'back'}),`<div class="u-body"><div class="case-conversation"><h1>${esc(t.subject)}</h1><p class="sub">${esc(t.ref)} · ${r ? tkStaffCaseLink(t) : 'PAL request unavailable'} · ${esc(company(t.companyId).nameEn)}</p>${pill(t.status)}${sec('Conversation',`<div class="thread">${(t.msgs || []).map(m => `<div class="tm"><b>${esc(m.by || '–')}</b> <small>${opsDate(m.on,true)}</small><p>${esc(m.text)}</p></div>`).join('')}</div>`)}${nb('info','Conversation updates require a connected PAL correspondence handler.')}</div></div>`);
+  return dShell(r ? 'palreq' : 'tickets',C('Back','goto',{h:r ? '#/d/palcase/' + t.caseId : '#/d/tickets'},{i:'back'}),`<div class="u-body"><div class="case-conversation"><h1>${esc(t.subject)}</h1><p class="sub">${esc(t.ref)} · ${r ? tkStaffCaseLink(t) : 'PAL request unavailable'} · ${esc(company(t.companyId).nameEn)}</p>${pill(t.status)}${sec('Conversation',`<div class="thread">${(t.msgs || []).map(m => `<div class="tm"><b>${esc(m.by || '–')}</b> <small>${opsDate(m.on,true)}</small><p>${esc(m.text)}</p></div>`).join('')}</div>`)}${t._live ? opsQuestionComposer(t) : nb('info','Conversation updates require a connected PAL correspondence handler.')}</div></div>`);
 }
 // The reference public preview is a modal. Publication is not inferred from a listing.
 function palLivePreview() {

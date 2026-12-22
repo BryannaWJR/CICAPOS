@@ -241,7 +241,7 @@
   adx_value: true
 - adx_name: Webapi/cicapos_companyregistration/fields
   adx_sitesettingid: a5100001-e2e1-4111-8111-6045bd5911d2
-  adx_value: cicapos_companyregistrationid,cicapos_name,cicapos_legalname,cicapos_legalnamezh,cicapos_brnumber,cicapos_contactname,cicapos_contactemail,cicapos_contactmobile,cicapos_accountid
+  adx_value: cicapos_companyregistrationid,cicapos_name,cicapos_legalname,cicapos_legalnamezh,cicapos_brnumber,cicapos_branchcode,cicapos_brexpiry,cicapos_companytype,cicapos_status,cicapos_submittedon,cicapos_registeredaddress,cicapos_correspondenceaddress,cicapos_website,cicapos_emaildomain,cicapos_contactname,cicapos_contacttitle,cicapos_contactemail,cicapos_contactmobile,cicapos_contactphone,cicapos_accountid
 - adx_name: CICAPOS/NativeIntakeReady
   adx_sitesettingid: c2030001-0000-4000-8000-000000000001
   adx_value: 'false'
@@ -257,3 +257,21 @@
 - adx_name: CICAPOS/OrdinaryQueryCreateReady
   adx_sitesettingid: c2030001-0000-4000-8000-000000000005
   adx_value: 'false'
+- adx_name: Webapi/cicapos_casequery/enabled
+  adx_sitesettingid: 73080ce6-b12f-490a-8a47-f3335fe8a7d8
+  adx_value: true
+- adx_name: Webapi/cicapos_casequery/fields
+  adx_sitesettingid: d30ab22c-b09e-4037-990b-3717bee564de
+  adx_value: cicapos_casequeryid,cicapos_name,cicapos_question,cicapos_answer,cicapos_status,cicapos_askedon,cicapos_duedate,cicapos_fundingapplicationid,cicapos_disbursementrequestid,cicapos_palapplicationid
+- adx_name: Webapi/cicapos_disbursementrequest/enabled
+  adx_sitesettingid: 4bfabfe5-c90a-40ff-a578-49baf61fdb46
+  adx_value: true
+- adx_name: Webapi/cicapos_disbursementrequest/fields
+  adx_sitesettingid: 7a4d6e4e-7532-4441-a387-2ee63e203225
+  adx_value: cicapos_disbursementrequestid,cicapos_name,cicapos_fundingapplicationid,cicapos_instalmenttype,cicapos_status,cicapos_claimedamount,cicapos_submittedon
+- adx_name: Webapi/cicapos_disbursementline/enabled
+  adx_sitesettingid: 2ac84e0b-032e-4f33-bfc3-22925ec69172
+  adx_value: true
+- adx_name: Webapi/cicapos_disbursementline/fields
+  adx_sitesettingid: 56b1fa48-7682-4d53-9d23-f19e501383d8
+  adx_value: cicapos_disbursementlineid,cicapos_disbursementrequestid,cicapos_fundingitemid,cicapos_spentamount,cicapos_claimamount
