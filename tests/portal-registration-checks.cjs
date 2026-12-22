@@ -10,7 +10,7 @@ function setup(publicDraft=false){
  c.UI=c.run('UI');c.window=c;c.workflowConnected=()=>false;c.workflowUnavailable=()=>{};
  c.CitfAi={assist:()=>{throw new Error('Registration contact/OTP checks must not call AI')}};
  const originalGet=c.document.getElementById;
- c.document.getElementById=id=>id.startsWith('check-')?nodes.get(id):originalGet(id);
+ c.document.getElementById=id=>id==='registration-reading'?null:id.startsWith('check-')?nodes.get(id):originalGet(id);
  c.document.querySelectorAll=selector=>selector==='input,textarea,select'?fields:[];
  c.document.createElement=()=>({dataset:{},setAttribute(){}});
  c.document.addEventListener=(name,fn)=>(listeners[name] ||= []).push(fn);
@@ -24,6 +24,16 @@ function setup(publicDraft=false){
 }
 const valid={staff:'12',sizeDecl:true,mgName:'Manager',mgTitle:'Director',bankName:'004 The Hongkong and Shanghai Banking Corporation',bankAcct:'123456',bankHolder:'New company',declTrue:true,sh0_name:'Owner',sh0_kind:'Individual',sh0_pct:'100',nameEn:'New company',type:'Main Contractor',address:'Office',cName:'Contact',cEmail:'new-checker@example.com',cMobile:'91234567',br:'99887766',branch:'000',brExpiry:'2027-12-01',consent1:true};
 (async()=>{
+ for(const publicDraft of [true,false]){
+  const {c,formFor}=setup(publicDraft),d=c.run('registrationDraft()');
+  const minimal=Object.fromEntries(['nameEn','type','address','cName','cEmail','cMobile','br','branch','brExpiry','consent1'].map(k=>[k,valid[k]]));
+  Object.assign(d,minimal,{otpE:true,otpM:true,brFile:'BR.pdf',sh:[{name:'Parsed shareholder',pct:'70'}]});
+  const markup=c.run(publicDraft?'vRegister()':'companyPortalRegistration()');
+  assert.doesNotMatch(markup,/Application particulars|name="(?:appCat|mgName|bankAcct|sh0_name)"|Demo:/,'parsed NAR1 must not reveal unrelated registration requirements');
+  if(publicDraft){c.S.sessions.portal=null;assert.match(c.run('vRegister()'),/Sign in/,'public registration renders without a signed-in company');}
+  const count=Object.keys(c.S.companies).length;await c.A.regSubmit(formFor(minimal));
+  assert.equal(Object.keys(c.S.companies).length,count+1,'company registration submits with reference UI fields and verified contact details only');
+ }
  const categories=[['Levy-paying contractor',{levyNo:'LC-0123456'}],['Registered specialist trade contractor / subcontractor',{stcsNo:'STCS-123'}],['Consultant',{consList:'AACSB'}],['Material supplier / other construction player',{}],['Statutory organisation',{statOrg:'Synthetic organisation',statOrd:'Synthetic Ordinance'}]];
  for(const publicDraft of [true,false]){
   const {c,formFor}=setup(publicDraft),d=c.run('registrationDraft()');Object.assign(d,{appCat:'Statutory organisation',_fieldChecks:{statOrg:{key:'statOrg',state:'error'}}});c.UI.err={statOrg:'Required',statOrd:'Required'};

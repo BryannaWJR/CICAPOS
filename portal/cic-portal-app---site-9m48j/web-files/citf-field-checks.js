@@ -125,9 +125,7 @@
     if (!registrationRoute() && !fundingRoute()) return;
     allRecords().forEach(pruneChecks);
     if(registrationRoute()){const d=registrationDraft();for(const key of new Set([...Object.keys(d._fieldChecks || {}),...Object.keys(UI.err || {})]))if(!registrationFieldApplicable(d,key)){delete (d._fieldChecks || {})[key];delete (UI.err || {})[key];}}
-    const button=document.querySelector('[data-act="regSubmit"],.funding-page [data-act="wSubmit"],.funding-page [data-act="wEndorseReq"]');
-    let box=document.getElementById('field-check-summary');
-    if(!box && button) {box=document.createElement('div');box.id='field-check-summary';box.className='note info';button.parentElement.insertAdjacentElement('beforebegin',box);}
+    const box=document.getElementById('funding-review-checks');
     const entries=allRecords().flatMap(record=>Object.values(record._fieldChecks || {}).filter(x=>x && ['error','warning','unavailable','checking','pending'].includes(x.state)).map(x=>({...x,itemId:record===fundingRoute()?'':record.id || x.itemId})));
     const d=registrationRoute()?registrationDraft():null;
     if(d)for(const [slot,spec] of Object.entries(registrationSlots)){const doc=d._registrationUploads?.[slot];if(!d[spec.key] || doc && doc.state!=='pass')entries.push({key:spec.key,slot,label:slot.toUpperCase()+' document',state:doc?.state || 'pending',message:doc?.message || 'Upload this document.'});}
@@ -176,6 +174,7 @@
   }
   async function uploadRegistration(el, expected) {
     if(workflowConnected())return workflowUnavailable('Open the invited-contact registration form to enter your particulars.');
+    if(!beginRegistrationRead())return;
     const draft=regKeep(el), owner=registrationOwner();let token;
     const tokens=fileTokens.get(draft) || {};fileTokens.set(draft,tokens);
     const initial=JSON.parse(JSON.stringify(draft)), current=()=>registrationRoute() && !workflowConnected() && registrationOwner()===owner && registrationDraft()===draft && (token===undefined || tokens[expected || 'auto']===token);
@@ -183,12 +182,11 @@
     try {
       const file=await CitfAi.pickFile('.pdf,.jpg,.jpeg,.png');if(!file || !current())return;
       token=++serial;tokens[expected || 'auto']=token;
-      if(expected)delete draft[registrationSlots[expected].key];
       if(!/\.(pdf|jpe?g|png)$/i.test(file.fileName || '') || !file.fileBase64) throw invalid('Choose a readable PDF or image.');
       if(file.fileBase64.split(',').at(-1).length*0.75>rule('maxFile')*1024*1024)throw invalid('The file exceeds the '+rule('maxFile')+' MB limit.');
       const slot=expected || 'auto';draft._registrationUploads=draft._registrationUploads || {};
       const status={state:'checking',message:'Reading '+file.fileName+'…',file:file.fileName,token,source:'live-ai'};
-      draft._registrationUploads[slot]=status;if(expected)delete draft[registrationSlots[expected].key];storeRegistrationDraft(draft);save();render();
+      draft._registrationUploads[slot]=status;storeRegistrationDraft(draft);save();render();registrationReadOverlay();
       const res=await Promise.race([CitfAi.assist({action:'prefill',schemaKey:'company_registration',docType:expected || 'registration_document',fileName:file.fileName,fileBase64:file.fileBase64}),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Document reading timed out. Retry or fill manually.')),120000))]);
       if(!current())return;
       if(!res || !liveSource(res.source) || !res.fields || !Array.isArray(res.issues))throw new Error('No live document extraction was returned.');
@@ -201,7 +199,8 @@
       if(!Object.keys(extracted).length)throw invalid('No valid fields were read from this document. Retry or fill manually.');
       for(const [k,value] of Object.entries(extracted)) {
         const key=k==='shareholdersJson'?'sh':k, before=initial[key], nowValue=draft[key];
-        if(JSON.stringify(nowValue)!==JSON.stringify(before) || (key==='sh' ? (nowValue || []).some(x=>x.name) : String(nowValue || '').trim())) {kept.push(key);continue;}
+        const prev=initial._registrationUploads?.[expected],owned=prev?.applied?.includes(key) && JSON.stringify(nowValue)===JSON.stringify(prev.suggestions?.[k]);
+        if(JSON.stringify(nowValue)!==JSON.stringify(before) || !owned && (key==='sh' ? (nowValue || []).some(x=>x.name) : String(nowValue || '').trim())) {kept.push(key);continue;}
         draft[key]=value;applied.push(key);
       }
       draft[spec.key]=file.fileName;
@@ -212,8 +211,9 @@
       if(kind==='br'){draft.aiDone=applied.length>0;draft.brExtracted=extracted;}
       if(kind==='nar1')draft.narAi=applied.length>0;
       if(kind==='bank')draft.stmtAi=applied.length>0;
-      storeRegistrationDraft(draft);save();render();toast(draft._registrationUploads[kind].message);
-    } catch(err) {if(!current())return;draft._registrationUploads=draft._registrationUploads || {};draft._registrationUploads[expected || 'auto']={state:err.validation?'error':'unavailable',source:'live-ai',message:String(err.message || 'Reading failed. Retry or fill manually.').slice(0,180)};storeRegistrationDraft(draft);save();render();toast(err.message,true);}
+      storeRegistrationDraft(draft);save();render();
+    } catch(err) {if(!current())return;draft._registrationUploads=draft._registrationUploads || {};draft._registrationUploads[expected || 'auto']={...initial._registrationUploads?.[expected],state:err.validation?'error':'unavailable',source:'live-ai',message:((expected && initial[registrationSlots[expected].key]?'Previous file kept. ':'')+String(err.message || 'Reading failed. Retry or fill manually.')).slice(0,180)};storeRegistrationDraft(draft);save();render();toast(err.message,true);}
+    finally{endRegistrationRead();}
   }
   A.regBR=el=>uploadRegistration(el,'br');A.regNar=el=>uploadRegistration(el,'nar1');A.regStmt=el=>uploadRegistration(el,'bank');
   A.regAll=()=>{if(workflowConnected())return workflowUnavailable('Open the invited-contact registration form.');return modal('<h2>Fill from registration documents</h2><p>Choose and upload each document separately. Review the extracted answers before continuing.</p>'+Object.entries(registrationSlots).map(([slot,spec])=>'<div class="drop"><b>'+({br:'Business Registration certificate',nar1:'Annual Return (NAR1)',bank:'Bank statement'})[slot]+'</b><button type="button" class="btn" data-act="'+spec.action+'">Choose file</button></div>').join('')+'<button type="button" class="btn" data-act="close">Done</button>',true);};
