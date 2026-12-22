@@ -16,6 +16,7 @@ CSS = "portal/cic-portal-app---site-9m48j/web-files/citf-portal.css"
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--port", type=int, default=4396)
 parser.add_argument("--reference", type=Path)
+parser.add_argument("--prepared", type=Path, help="Serve the exact packed Flow artifact")
 args = parser.parse_args()
 
 
@@ -32,9 +33,12 @@ class Handler(BaseHTTPRequestHandler):
             data = (subprocess.check_output(["git", "show", "HEAD:" + CSS], cwd=ROOT)
                     if "baseline" in url.query else (ROOT / CSS).read_bytes())
             mime = "text/css; charset=utf-8"
+        elif url.path == "/citf-field-checks.js":
+            data = (SITE / "web-files/citf-field-checks.js").read_bytes()
+            mime = "application/javascript"
         elif url.path == "/flow/":
             # Render the raw SPA, omitting the server-only authenticated Liquid block.
-            flow = (SITE / "web-pages/flow/content-pages/Flow.en-US.webpage.copy.html").read_text()
+            flow = (args.prepared or (SITE / "web-pages/flow/content-pages/Flow.en-US.webpage.copy.html")).read_text()
             flow = flow.split("{% raw %}", 1)[1].replace("{% endraw %}", "")
             css = "/citf-portal.css?baseline" if "baseline" in url.query else "/citf-portal.css"
             data = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'

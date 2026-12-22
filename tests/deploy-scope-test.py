@@ -261,5 +261,23 @@ class ScopeTests(unittest.TestCase):
                         self.assertTrue((root / '.local/releases/verified.json').exists())
 
 
+class RenderedFlowBaselineTests(unittest.TestCase):
+    def test_verified_rendered_bytes_survive_packer_change_and_reject_tampering(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            folder = root / '.local/releases/prior'; folder.mkdir(parents=True)
+            artifact = folder / 'verified-flow-rendered.html'; artifact.write_bytes(b'actual deployed compact bytes')
+            before = {scope.FLOW: b'original source'}
+            receipt = {'renderedFlow': {'path': str(artifact), 'sha256': scope.digest(artifact.read_bytes()),
+                                       'sourceFlowSha256': scope.digest(before[scope.FLOW])}}
+            scope.save(root / '.local/releases/verified.json', receipt)
+            self.assertEqual(release.verified_flow_copy(root, before), b'actual deployed compact bytes')
+            with self.assertRaises(ValueError):
+                release.verified_flow_copy(root, {scope.FLOW: b'other source'})
+            artifact.write_bytes(b'tampered')
+            with self.assertRaises(ValueError):
+                release.verified_flow_copy(root, before)
+
+
 if __name__ == '__main__':
     unittest.main()

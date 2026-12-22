@@ -191,7 +191,8 @@ internal static class ScopedDeployment
         if(domains.Contains("flow"))
         {
             var row=ReadFlow(service);var raw=Text(row,"content");
-            var before=FlowContent.InjectNovaBootstrap(InputText(request,"baselineFlow"));
+            var before=InputText(request,"baselineFlow");
+            if(request["baselineFlowRendered"]?.GetValue<bool>()!=true) before=FlowContent.InjectNovaBootstrap(before);
             var after=FlowContent.InjectNovaBootstrap(InputText(request,"candidateFlow"));
             var copy=JsonNode.Parse(raw)!["copy"]!.GetValue<string>();
             Need(copy==before||copy==after,"FLOW_DIFFERS_FROM_BASE_AND_CANDIDATE");
