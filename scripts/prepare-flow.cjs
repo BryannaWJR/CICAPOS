@@ -5,6 +5,29 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const { minify } = require(path.join(root, '.local/deploy-tools/node_modules/terser'));
 const acorn = require(path.join(root, '.local/deploy-tools/node_modules/acorn'));
+const lz = require(path.join(root, '.local/deploy-tools/node_modules/lz-string'));
+
+// Lossless string pooling leaves HTML/CSS and runtime strings byte-identical.
+// The decoder is local to the isolated SPA; no eval or external runtime is used.
+function packStrings(code) {
+  const ast=acorn.parse(code,{ecmaVersion:'latest'}), values=[], positions=[], seen=new Map();
+  function visit(node,parent) {
+    if(!node || typeof node!=='object')return;
+    const value=node.type==='Literal' && typeof node.value==='string' ? node.value
+      : node.type==='TemplateLiteral' && !node.expressions.length ? node.quasis[0].value.cooked : null;
+    if(value && value.length>=64 && parent?.type!=='TaggedTemplateExpression' && !(parent?.type==='Property' && parent.key===node && !parent.computed)) {
+      if(!seen.has(value)){seen.set(value,values.length);values.push(value);}
+      positions.push({start:node.start,end:node.end,index:seen.get(value)});return;
+    }
+    for(const v of Object.values(node))if(Array.isArray(v))v.forEach(n=>visit(n,node));else if(v && typeof v==='object')visit(v,node);
+  }
+  visit(ast);
+  if(!values.length)return code;
+  let name='__citfPackedStrings';while(code.includes(name))name+='_';
+  for(const p of positions.sort((a,b)=>b.start-a.start))code=code.slice(0,p.start)+name+'['+p.index+']'+code.slice(p.end);
+  const library=fs.readFileSync(path.join(root,'.local/deploy-tools/node_modules/lz-string/libs/lz-string.js'),'utf8').split("if (typeof define === 'function'")[0];
+  return 'var '+name+'=(function(){'+library+';return JSON.parse(LZString.decompressFromBase64('+JSON.stringify(lz.compressToBase64(JSON.stringify(values)))+'));})();'+code;
+}
 
 async function prepare(html) {
   const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
@@ -81,6 +104,7 @@ async function prepare(html) {
     });
     const isolated = /window\.__citfMark\s*=\s*['"]start['"]/.test(match[1]);
     if (isolated) {
+      code=packStrings(code);
       // Power Pages loads its own classic scripts into the same global scope.
       // Keep minified private bindings local and expose only the existing shared
       // names, with live setters so companion decorators retain their behavior.
@@ -100,7 +124,7 @@ async function prepare(html) {
       format: { comments: false, inline_script: true, quote_style: 1 }
     });
     new vm.Script(result.code);
-    const opening = match[0].slice(0, match[0].indexOf('>') + 1);
+    const opening = match[0].slice(0, match[0].indexOf('>') + 1).replace(/src="\/citf-field-checks\.js\?v=([0-9a-f]{64})"/,(_m,hash)=>'src="/citf-field-checks-'+hash.slice(0,16)+'.js?v='+hash+'"');
     output += html.slice(offset, match.index) + opening + result.code + '</script>';
     offset = match.index + match[0].length;
   }

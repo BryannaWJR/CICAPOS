@@ -142,6 +142,10 @@ def deploy(root, before, candidate, plan, transport, *, resume=None):
     scope.save(request, {'baseline': scope.encode(before), 'candidate': scope.encode(candidate), 'plan': plan})
     request_sha = scope.digest(request.read_bytes())
     sdk_request = {'domains': plan['domains']}
+    if 'companion' in plan['domains']:
+        asset=folder / 'candidate-companion.js'
+        asset.write_bytes(candidate[scope.COMPANION])
+        sdk_request.update(candidateCompanion=str(asset),candidateCompanionSha256=scope.digest(asset.read_bytes()))
     if 'flow' in plan['domains']:
         for label, files in (('baseline', before), ('candidate', candidate)):
             if scope.FLOW not in files:
@@ -185,7 +189,7 @@ def deploy(root, before, candidate, plan, transport, *, resume=None):
     journal = {'schema': 'cicapos-release-journal-v1', 'environment': scope.ENVIRONMENT,
                'site': scope.SITE, 'sourceSha256': plan['sourceSha256'], 'domains': plan['domains'],
                'completed': [], 'stage': 'preflight', 'run': str(folder), 'status': 'preflight'}
-    sdk_needed = any(d in plan['domains'] for d in ('flow', 'apps', 'backend', 'app'))
+    sdk_needed = any(d in plan['domains'] for d in ('companion', 'flow', 'apps', 'backend', 'app'))
     portal_needed = any(d in plan['domains'] for d in ('native', 'flow'))
     native_stage = folder / 'native-site'
     native_snapshot_path = Path(str(native_stage) + '.snapshot.json')

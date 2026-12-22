@@ -113,7 +113,7 @@ def dotnet_path(env):
 def ensure_node_tools(node, env):
     tools = ROOT / '.local/deploy-tools'
     # Pin Acorn explicitly: both portal tests and packaging load it directly.
-    expected = {'acorn': '8.19.2', 'terser': '5.51.4'}
+    expected = {'acorn': '8.19.2', 'terser': '5.51.4', 'yaml': '2.8.2', 'lz-string': '1.5.0'}
     probe = '''const path = require('node:path');
 const tools = process.argv[1], expected = JSON.parse(process.argv[2]);
 for (const [name, version] of Object.entries(expected)) {

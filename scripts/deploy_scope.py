@@ -13,9 +13,10 @@ ENVIRONMENT = 'https://org1f690222.crm5.dynamics.com'
 SITE = 'ea8078b2-2728-4878-9694-7992c3061c1b'
 PORTAL = 'portal/cic-portal-app---site-9m48j/'
 FLOW = PORTAL + 'web-pages/flow/content-pages/Flow.en-US.webpage.copy.html'
+COMPANION = PORTAL + 'web-files/citf-field-checks.js'
 APPS = 'solution/CICAPOS/src/WebResources/cicapos_d365ops.html'
 SITEMAP = 'solution/CICAPOS/src/AppModuleSiteMaps/cicapos_CICCRMAPP/AppModuleSiteMap.xml'
-ORDER = ('native', 'flow', 'apps', 'backend', 'app')
+ORDER = ('native', 'companion', 'flow', 'apps', 'backend', 'app')
 
 
 def digest(value):
@@ -27,6 +28,8 @@ def git(root, *args):
 
 
 def classify(path):
+    if path == COMPANION:
+        return 'companion'
     if path == FLOW:
         return 'flow'
     if path == APPS:
@@ -142,6 +145,15 @@ def select(before, candidate):
                          ' published member business-field versions are not bound to the parent App CAS token.')
     if any(r['domain'] == 'native' and r['path'].startswith(PORTAL + 'web-files/citf-field-checks.js') for r in rows):
         raise ValueError('Scoped native companion updates are unsupported; dependency must be separately verified before any release writes')
+    if any(r['domain']=='companion' for r in rows) and not any(r['domain']=='flow' for r in rows):
+        raise ValueError('Companion changes require a matching Flow publication')
+    if any(r['domain']=='flow' for r in rows) and COMPANION in candidate:
+        data=candidate[COMPANION]
+        if not 0 < len(data) <= 65536 or ('src="/citf-field-checks.js?v='+digest(data)+'"').encode() not in candidate[FLOW]:
+            raise ValueError('Flow companion source pin or size mismatch')
+        if not any(r['domain']=='companion' for r in rows):
+            rows.append({'path': COMPANION,'domain':'companion','added':COMPANION not in before,
+                         'before':digest(before[COMPANION]) if COMPANION in before else None,'candidate':digest(data)})
     if any(r['domain']=='flow' for r in rows) and any(r['domain']=='native' and '/web-pages/flow/' in r['path'] for r in rows):
         raise ValueError('Flow metadata/payload and Flow copy overlap: separate identity/schema migration is required before copy deployment')
     return {'schema': 'cicapos-scope-v1', 'environment': ENVIRONMENT, 'site': SITE,

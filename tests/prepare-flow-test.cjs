@@ -5,8 +5,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { prepare } = require('../scripts/prepare-flow.cjs');
 const source = fs.readFileSync(path.join(__dirname, '../portal/cic-portal-app---site-9m48j/web-pages/flow/content-pages/Flow.en-US.webpage.copy.html'), 'utf8');
-const scripts = html => [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[0].includes('src="/citf-field-checks.js?') ? fs.readFileSync(path.join(__dirname,'../portal/cic-portal-app---site-9m48j/web-files/citf-field-checks.js'),'utf8') : m[1]);
-const outsideScripts = html => html.replace(/(<script\b[^>]*>)[\s\S]*?(<\/script>)/gi, '$1$2');
+const scripts = html => [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => /src="\/citf-field-checks(?:-[0-9a-f]{16})?\.js\?/.test(m[0]) ? fs.readFileSync(path.join(__dirname,'../portal/cic-portal-app---site-9m48j/web-files/citf-field-checks.js'),'utf8') : m[1]);
+const outsideScripts = html => html.replace(/(<script\b[^>]*>)[\s\S]*?(<\/script>)/gi, '$1$2').replace(/citf-field-checks-[0-9a-f]{16}\.js/g,'citf-field-checks.js');
 
 function browser(html, hostCode = '') {
   const nodes = new Map(), local = new Map(), session = new Map(), errors = [];
@@ -56,6 +56,8 @@ function browser(html, hostCode = '') {
 
 (async () => {
   const output = await prepare(source);
+  const companionHash=require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(__dirname,'../portal/cic-portal-app---site-9m48j/web-files/citf-field-checks.js'))).digest('hex');
+  assert.ok(output.includes('/citf-field-checks-'+companionHash.slice(0,16)+'.js?v='+companionHash),'Publish an immutable dependency URL with the full hash pin');
   assert.equal(fs.readFileSync(path.join(__dirname, '../.local/deploy/Flow.html'), 'utf8'), output,
     'Exercise exactly the artifact passed to CICAPOS_FLOW_HTML, not just an in-memory copy');
   assert.equal(outsideScripts(output), outsideScripts(source), 'All HTML, CSS and Liquid retained byte for byte');
