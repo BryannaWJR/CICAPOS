@@ -31,7 +31,7 @@ body .field-check[data-state=checking]::before{width:8px;height:8px;background:#
 .ai-rail :is([data-state=warning],[data-state=unavailable]),#field-check-summary :is([data-state=warning],[data-state=unavailable]){color:var(--warn)}
 @media(prefers-reduced-motion:reduce){body .field-check::before{animation:none!important}}
 .ai-live .ai-field-state{margin:10px 0 6px;font-size:12px;font-weight:600}#app .ai-live .ai-field-state[data-state=pass]{color:var(--ok)}#app .ai-live .ai-field-state[data-state=error]{color:var(--err)}#app .ai-live .ai-field-state:is([data-state=warning],[data-state=unavailable]){color:var(--warn)}.ai-live .ai-field-message,.ai-live details{margin:6px 0 0;font-size:13px;line-height:1.6}.ai-live summary{cursor:pointer;color:var(--cic-emerald)}.ai-live .ai-pulse{display:inline-block;margin-right:8px}
-@media(min-width:1200px){.funding-page .field-check .field-check-detail{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(min-width:1101px){body .funding-page .field-check[id^="check-"]{display:none}}
 </style>
 <div id="app">
 <header class="p-head citf-bar"><div class="in"><a class="citf-brand" href="#/p/home"><span class="citf-mark" aria-hidden="true">CITF</span><span class="citf-word"><b>CITF</b><small>Construction Innovation and Technology Fund</small></span></a><nav class="p-nav citf-nav" aria-label="Main"><a class="nav-link on" href="#/p/home">Sign in</a><a class="nav-link" href="#/p/register">Register company</a></nav></div></header>
