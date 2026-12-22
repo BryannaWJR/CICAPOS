@@ -37,8 +37,12 @@ static class PortalWebFileDeployment
         internal byte[] CopyBytes() => bytes.ToArray();
     }
 
-    internal static Plan Prepare(IOrganizationService service, string html, byte[] input, bool requireExisting = false) =>
-        PrepareAsset(service, ReferenceHash(html) ?? throw new InvalidOperationException("Field-check reference required; stopped before writes."), input, requireExisting);
+    internal static Plan Prepare(IOrganizationService service, string html, byte[] input, bool requireExisting = false)
+    {
+        var reference=ReadReference(html) ?? throw new InvalidOperationException("Field-check reference required; stopped before writes.");
+        ScopedDeployment.Need(reference.Name==Name,"IMMUTABLE_REFERENCE_REQUIRES_SCOPED_PUBLISH");
+        return PrepareAsset(service,reference.Hash,input,requireExisting);
+    }
 
     static Plan PrepareAsset(IOrganizationService service, string expectedHash, byte[] input, bool requireExisting)
     {
@@ -89,8 +93,10 @@ static class PortalWebFileDeployment
     // Read-only contract for scoped Flow publication; never repair/upload dependencies here.
     internal static string? VerifyExisting(IOrganizationService service, string html)
     {
-        var expectedHash = ReferenceHash(html);
-        if (expectedHash == null) return null;
+        var reference=ReadReference(html);
+        if(reference==null)return null;
+        var expectedHash=reference.Value.Hash;
+        if(reference.Value.Name!=Name)return ImmutableCompanion.Verify(service,reference.Value.Name,expectedHash);
         var bytes = Download(service, new EntityReference("powerpagecomponent", FileId), 65536);
         return PrepareAsset(service, expectedHash, bytes, requireExisting: true).Hash;
     }
@@ -98,11 +104,12 @@ static class PortalWebFileDeployment
     // Tokenize HTML tags/attributes, not substrings of the document. Raw-text bodies,
     // comments and inert templates cannot supply an executable script src.
     // Malformed/ambiguous script attributes fail closed rather than guessing a URL.
-    internal static string? ReferenceHash(string html)
+    internal static string? ReferenceHash(string html) => ReadReference(html)?.Hash;
+    internal static (string Name,string Hash)? ReadReference(string html)
     {
         bool Space(char c) => c is ' ' or '\t' or '\n' or '\r' or '\f';
         bool Letter(char c) => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z';
-        var offset = 0; var templates = 0; string? expected = null;
+        var offset = 0; var templates = 0; string? expected = null, fileName=null;
         while (offset < html.Length)
         {
             var start = html.IndexOf('<', offset);
@@ -184,13 +191,15 @@ static class PortalWebFileDeployment
                     }
                     NeedReference(reference.IndexOfAny(new[] { '\t', '\r', '\n' }) < 0);
                     var decoded = Uri.UnescapeDataString(reference);
-                    if (decoded.Contains(Name, StringComparison.OrdinalIgnoreCase))
+                    if (decoded.Contains("citf-field-checks", StringComparison.OrdinalIgnoreCase))
                     {
                         // Encoded aliases may address the same file, but only the original
                         // canonical URL with its exact SHA is supported by this contract.
                         NeedReference(reference == decoded);
-                        var match = System.Text.RegularExpressions.Regex.Match(reference, "^/citf-field-checks\\.js\\?v=([0-9a-f]{64})$");
-                        NeedReference(match.Success && expected == null); expected = match.Groups[1].Value;
+                        var match = System.Text.RegularExpressions.Regex.Match(reference, "^/(citf-field-checks(?:-[0-9a-f]{16})?\\.js)\\?v=([0-9a-f]{64})$");
+                        NeedReference(match.Success && expected == null);
+                        fileName=match.Groups[1].Value;expected=match.Groups[2].Value;
+                        NeedReference(fileName==Name || fileName==ImmutableCompanion.Name(expected));
                     }
                 }
             }
@@ -202,7 +211,7 @@ static class PortalWebFileDeployment
             }
         }
         NeedReference(templates == 0);
-        return expected;
+        return expected==null?null:(fileName!,expected);
     }
     static void NeedReference(bool valid)
     {

@@ -155,7 +155,7 @@ The target app/sitemap tables support optimistic concurrency in the independentl
 
 Before writes, the tool checks Dataverse HTTPS connectivity and uses the existing process-local DNS/proxy fallback with certificate validation. It changes no OS proxy/DNS settings. PAC staging comes from one immutable export snapshot, retains both manifests with complete typed component tracking coverage, and is checked across every file; permission filenames may change between exports, so comparisons use typed GUIDs. A single hash-sealed native snapshot contains the original and proposed bytes plus the plan. After SDK preflight, immediately before upload and after upload, the actual staging tree and plan must still match it. Readback expectations come from this frozen snapshot, never from the upload directory. A second fresh export and SDK row versions detect prewrite drift. PAC has no atomic conditional upload primitive: the final export closes the detectable drift window, but an external edit racing the PAC upload remains a provider limitation.
 
-Flow publication requires its referenced JS dependency to already exist at the verified site/file identity with the exact versioned SHA-256 bytes; native changes to that dependency are rejected before any release writes.
+Flow publication uses an immutable `citf-field-checks-<hash-prefix>.js` dependency. The source remains `citf-field-checks.js`; the packer binds the published filename and full hash to those exact bytes. A release creates and reads back the new file before conditionally switching Flow, preserving the previous file for pages using the old version. Existing versioned files are verified and reused, never overwritten. Changes to the original Web File metadata remain unsupported. Upload failure stops the page switch and retains the pending journal for reconciliation.
 
 Every selected SDK object is preflighted before any selected domain is written. Web Resource updates use SDK row-version concurrency and a targeted publish in the same transaction. The app publication prototype remains blocked until the missing member version binding is proven; it does not use a sitemap GUID as a PublishXml scope. Apps HTML updates do not alter sitemap cache parameters.
 
@@ -164,6 +164,8 @@ A stage failure stops later work, performs read-only recovery where possible, re
 Unit tests use synthetic fixtures and fake transports without live AI keys. The current AI integration embeds keys into Flow HTML, where browser users can read them; private deployment payloads and credentials must remain untracked. After a verified release, refresh the relevant UI to check its business behavior.
 
 ## Local checks
+
+The packer uses pinned LZ-String 1.5.0 to pool long SPA strings losslessly inside the isolated script. Runtime HTML, CSS, labels and shared APIs retain their values; the decoder uses no eval or external runtime. YAML 2.8.2 is also pinned for native identity checks. Startup/state parity and the final C# serializer capacity check run against the actual publication artifact.
 
 Run all deployment checks without signing in or changing the cloud environment:
 

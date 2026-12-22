@@ -26,11 +26,17 @@ http.createServer(async(req,res)=>{
   }
   if(req.method!=='GET'){res.writeHead(405);return res.end('Business writes are disabled in this local preview');}
   if(url.pathname==='/citf-field-checks.js'){res.setHeader('Content-Type','application/javascript');return res.end(fs.readFileSync(path.join(__dirname,'../portal/cic-portal-app---site-9m48j/web-files/citf-field-checks.js'),'utf8'));}
+  if(url.pathname==='/quotation-sample.docx'){res.setHeader('Content-Type','application/vnd.openxmlformats-officedocument.wordprocessingml.document');return res.end(fs.readFileSync(path.join(__dirname,'../portal/cic-portal-app---site-9m48j/web-files/quotation-sample.docx')));}
   if(url.pathname!=='/flow/'){res.writeHead(404);return res.end('Not found');}
   let html=fs.readFileSync(htmlPath,'utf8');html=html.slice(html.indexOf('{% raw %}')+9).replaceAll('{% endraw %}','');
   const boot=`<meta name="viewport" content="width=device-width,initial-scale=1"><script>window.CITF_AI_PREFER_API=true;window.CITF_WORKFLOW_HOST='local';window.shell={getTokenDeferred:()=>({done(fn){fn('synthetic-only');return this},fail(){return this}})};window.fetch=((original)=>(url,options)=>{if(!String(url).startsWith('/') && !String(url).startsWith(location.origin))return Promise.reject(new Error('Local preview blocks external network'));return original(url,options)})(window.fetch.bind(window));</script>`;
   // Explicit offline-demo fixture: a synthetic token is used only for the local
   // AI stub. This override does not verify or open the connected/native policy.
-  const offline='<script>workflowConnected=()=>false;render();</script>';
+  const offline=`<script>workflowConnected=()=>false;
+  if(new URLSearchParams(location.search).get('fixture')==='application-checks'){
+    S.sessions.portal=S.users.find(u=>u.email==='carmen.lau@harbourbuild.example.com').id;
+    if(!app('ui-application-preview')){const base=S.apps.find(a=>a.companyId==='c1'&&a.status==='Draft');S.apps.push(Object.assign(JSON.parse(JSON.stringify(base)),{id:'ui-application-preview',ref:'LOCAL UI PREVIEW',beforeRead:true,schemes:['MiC'],project:'Kai Tak Sports Park Phase 2',objective:'',items:[],docs:[],_fieldChecks:{}}));}
+    CUR='#/p/apply/ui-application-preview/'+(new URLSearchParams(location.search).get('step')||'1');location.hash=CUR;
+  }render();</script>`;
   res.setHeader('Content-Type','text/html; charset=utf-8');res.end(boot+html+offline);
 }).listen(port,'127.0.0.1',()=>console.log('Item 89 local stub preview http://127.0.0.1:'+port+'/flow/#/p/register'));

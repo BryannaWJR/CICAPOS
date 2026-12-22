@@ -7,7 +7,7 @@ function setup(install=true){
  const requests=[],events=[],listeners={},item={id:'item',name:'Manual',model:'000012345678901234567890',spec:'IP66',mf:'Maker',supplier:'Vendor',launch:'2026-01-01',origin:'HK',local:'No',functions:'Camera detects workers',innovation:'Edge model',merits:'Reduces risk',price:'100.10',unit:'per set',obj:['Safety'],jobs:[{project:'Synthetic site'}],files:{}},p={id:'app',companyId:'vendor',kind:'New listing',status:'Draft',scheme:'ACT',items:[item],decl:{}};
  let file={fileName:'catalogue.pdf',fileBase64:'data:application/pdf;base64,'+Buffer.from('%PDF-1.4\nSynthetic').toString('base64')},collected=null;
  const form={isConnected:true},el={dataset:{id:p.id,it:item.id,t:'Catalogue'},isConnected:true,closest:()=>form};
- const c={window:null,UI:{},location:{hash:'#/p/palapp/app/i-item'},S:{palApps:[p]},console,atob:s=>Buffer.from(s,'base64').toString('binary'),setTimeout:()=>0,Date,Promise,WeakMap,Map,Set,
+ const c={window:null,UI:{},location:{hostname:'localhost',hash:'#/p/palapp/app/i-item'},S:{palApps:[p]},console,atob:s=>Buffer.from(s,'base64').toString('binary'),setTimeout:()=>0,Date,Promise,WeakMap,Map,Set,
   route:()=>({area:'p',parts:c.location.hash.slice(4).split('/')}),myCo:()=>({id:'vendor',nameEn:'Vendor'}),workflowConnected:()=>false,workflowUnavailable:msg=>events.push(['denied',msg]),
   save:()=>events.push(['save']),render(){},paintModal(){},go:hash=>{c.location.hash=hash;events.push(['go',hash]);},toast:(...args)=>events.push(['toast',...args]),esc:String,rule:()=>10,now:()=>new Date('2026-12-21'),formData:()=>collected || {},
   closeModal:()=>{c.UI.modal=null;},CitfAi:{pickFile:async()=>file,assist:req=>new Promise((resolve,reject)=>requests.push({req,resolve,reject}))},

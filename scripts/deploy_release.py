@@ -8,6 +8,45 @@ import tempfile
 import deploy_scope as scope
 
 
+def verified_flow_copy(root, before):
+    """Read the previously verified rendered bytes, never rebuild history with a new packer."""
+    marker = Path(root) / '.local/releases/verified.json'
+    if not marker.exists():
+        return None
+    receipt = json.loads(marker.read_bytes())
+    artifact = receipt.get('renderedFlow')
+    if artifact:
+        path = Path(artifact['path'])
+        data = path.read_bytes()
+        if (not path.resolve().is_relative_to((Path(root) / '.local').resolve())
+                or artifact['sourceFlowSha256'] != scope.digest(before[scope.FLOW])
+                or artifact['sha256'] != scope.digest(data)):
+            raise ValueError('Verified rendered Flow artifact changed or belongs to another source')
+        return data
+    if not receipt.get('migration'):
+        return None
+    folder = Path(receipt['report']).parent
+    if not folder.resolve().is_relative_to((Path(root) / '.local').resolve()):
+        raise ValueError('Migration evidence is outside the private target directory')
+    seal = (folder / 'seal.json').read_bytes()
+    if scope.digest(seal) != receipt['migration']['seal']:
+        raise ValueError('Verified migration seal changed')
+    manifest = json.loads(seal)['files']
+    for name in ('sdk-plan.json', 'candidate.json'):
+        if scope.digest((folder / name).read_bytes()) != manifest[name]:
+            raise ValueError('Verified migration evidence changed: ' + name)
+    candidate = scope.decode(json.loads((folder / 'candidate.json').read_bytes()))
+    if candidate != before or scope.fingerprint(candidate) != receipt['sourceSha256']:
+        raise ValueError('Verified migration source does not match the deployment baseline')
+    plan = json.loads((folder / 'sdk-plan.json').read_bytes())['Flow']
+    patches = plan['Patches']
+    if (plan['Environment'] != scope.ENVIRONMENT or len(patches) != 1
+            or patches[0]['Domain'] != 'flow' or patches[0]['Table'] != 'powerpagecomponent'
+            or patches[0]['Id'] != 'a5100001-e2e1-4111-8111-6045bd5910f2' or patches[0]['Field'] != 'content'):
+        raise ValueError('Verified migration Flow target mismatch')
+    return json.loads(patches[0]['Candidate'])['copy'].encode('utf8')
+
+
 def source_plan(root, baseline_revision=None):
     marker = root / '.local/releases/verified.json'
     if baseline_revision and marker.exists():
@@ -103,6 +142,10 @@ def deploy(root, before, candidate, plan, transport, *, resume=None):
     scope.save(request, {'baseline': scope.encode(before), 'candidate': scope.encode(candidate), 'plan': plan})
     request_sha = scope.digest(request.read_bytes())
     sdk_request = {'domains': plan['domains']}
+    if 'companion' in plan['domains']:
+        asset=folder / 'candidate-companion.js'
+        asset.write_bytes(candidate[scope.COMPANION])
+        sdk_request.update(candidateCompanion=str(asset),candidateCompanionSha256=scope.digest(asset.read_bytes()))
     if 'flow' in plan['domains']:
         for label, files in (('baseline', before), ('candidate', candidate)):
             if scope.FLOW not in files:
@@ -110,7 +153,12 @@ def deploy(root, before, candidate, plan, transport, *, resume=None):
             raw = folder / (label + '-flow.html')
             raw.write_bytes(files[scope.FLOW])
             prepared = folder / (label + '-flow-prepared.html')
-            transport.prepare_flow(raw, prepared)
+            rendered = verified_flow_copy(root, before) if label == 'baseline' else None
+            if rendered is not None:
+                prepared.write_bytes(rendered)
+                sdk_request['baselineFlowRendered'] = True
+            else:
+                transport.prepare_flow(raw, prepared)
             sdk_request[label + 'Flow'] = str(prepared)
             sdk_request[label + 'FlowSha256'] = scope.digest(prepared.read_bytes())
     if 'apps' in plan['domains']:
@@ -141,7 +189,7 @@ def deploy(root, before, candidate, plan, transport, *, resume=None):
     journal = {'schema': 'cicapos-release-journal-v1', 'environment': scope.ENVIRONMENT,
                'site': scope.SITE, 'sourceSha256': plan['sourceSha256'], 'domains': plan['domains'],
                'completed': [], 'stage': 'preflight', 'run': str(folder), 'status': 'preflight'}
-    sdk_needed = any(d in plan['domains'] for d in ('flow', 'apps', 'backend', 'app'))
+    sdk_needed = any(d in plan['domains'] for d in ('companion', 'flow', 'apps', 'backend', 'app'))
     portal_needed = any(d in plan['domains'] for d in ('native', 'flow'))
     native_stage = folder / 'native-site'
     native_snapshot_path = Path(str(native_stage) + '.snapshot.json')
@@ -202,12 +250,24 @@ def deploy(root, before, candidate, plan, transport, *, resume=None):
         # A complete marker is written only after every selected readback, never on command acceptance.
         journal.update(status='verified', stage='complete')
         scope.save(folder / 'report.json', journal)
-        previous_backend = json.loads((releases / 'verified.json').read_bytes()).get('backendSha256') if (releases / 'verified.json').exists() else plan.get('baselineBackendSha256')
+        previous_receipt = json.loads((releases / 'verified.json').read_bytes()) if (releases / 'verified.json').exists() else {}
+        previous_backend = previous_receipt.get('backendSha256', plan.get('baselineBackendSha256'))
         backend_hash = report.get('backendSha256') if sdk_needed and 'backend' in plan['domains'] else previous_backend
+        rendered_flow = previous_receipt.get('renderedFlow')
+        if 'flow' in plan['domains']:
+            flow_plan = json.loads(sdk_plan.read_bytes())
+            patches = [p for p in flow_plan.get('Patches', []) if p['Domain'] == 'flow']
+            if patches:
+                data = json.loads(patches[0]['Candidate'])['copy'].encode('utf8')
+                artifact = folder / 'verified-flow-rendered.html'
+                artifact.write_bytes(data)
+                rendered_flow = {'path': str(artifact), 'sha256': scope.digest(data),
+                                 'sourceFlowSha256': scope.digest(candidate[scope.FLOW])}
         scope.save(releases / 'verified.json', {'schema': 'cicapos-release-v1', 'status': 'verified',
                    'environment': scope.ENVIRONMENT, 'site': scope.SITE, 'sourceSha256': plan['sourceSha256'],
                    'files': scope.encode(candidate), 'verifiedScopes': plan['domains'],
                    'backendSha256': backend_hash,
+                   'renderedFlow': rendered_flow,
                    'capturedAt': datetime.now(timezone.utc).isoformat(), 'report': str(folder / 'report.json')})
         pending.unlink()
         print('Verified scoped deployment: ' + ', '.join(plan['domains']) + '. Report: ' + str(folder / 'report.json'))

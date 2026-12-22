@@ -5,10 +5,10 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { prepare } = require('../scripts/prepare-flow.cjs');
 const source = fs.readFileSync(path.join(__dirname, '../portal/cic-portal-app---site-9m48j/web-pages/flow/content-pages/Flow.en-US.webpage.copy.html'), 'utf8');
-const scripts = html => [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[0].includes('src="/citf-field-checks.js?') ? fs.readFileSync(path.join(__dirname,'../portal/cic-portal-app---site-9m48j/web-files/citf-field-checks.js'),'utf8') : m[1]);
-const outsideScripts = html => html.replace(/(<script\b[^>]*>)[\s\S]*?(<\/script>)/gi, '$1$2');
+const scripts = html => [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => /src="\/citf-field-checks(?:-[0-9a-f]{16})?\.js\?/.test(m[0]) ? fs.readFileSync(path.join(__dirname,'../portal/cic-portal-app---site-9m48j/web-files/citf-field-checks.js'),'utf8') : m[1]);
+const outsideScripts = html => html.replace(/(<script\b[^>]*>)[\s\S]*?(<\/script>)/gi, '$1$2').replace(/citf-field-checks-[0-9a-f]{16}\.js/g,'citf-field-checks.js');
 
-function browser(html) {
+function browser(html, hostCode = '') {
   const nodes = new Map(), local = new Map(), session = new Map(), errors = [];
   function element() {
     return { innerHTML: '', textContent: '', style: { setProperty() {} }, dataset: {},
@@ -38,6 +38,7 @@ function browser(html) {
     fetch() { errors.push('Network forbidden in packaging regression'); throw new Error(errors.at(-1)); } };
   c.window = c; c.parent = c; c.top = c;
   vm.createContext(c);
+  if (hostCode) vm.runInContext(hostCode, c);
   for (const script of scripts(html)) vm.runInContext(script, c, { timeout: 10000 });
   function snapshot() {
     assert.deepEqual(errors, [], 'No script startup/render errors');
@@ -55,6 +56,8 @@ function browser(html) {
 
 (async () => {
   const output = await prepare(source);
+  const companionHash=require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(__dirname,'../portal/cic-portal-app---site-9m48j/web-files/citf-field-checks.js'))).digest('hex');
+  assert.ok(output.includes('/citf-field-checks-'+companionHash.slice(0,16)+'.js?v='+companionHash),'Publish an immutable dependency URL with the full hash pin');
   assert.equal(fs.readFileSync(path.join(__dirname, '../.local/deploy/Flow.html'), 'utf8'), output,
     'Exercise exactly the artifact passed to CICAPOS_FLOW_HTML, not just an in-memory copy');
   assert.equal(outsideScripts(output), outsideScripts(source), 'All HTML, CSS and Liquid retained byte for byte');
@@ -63,6 +66,20 @@ function browser(html) {
   const original = browser(source), compact = browser(output);
   const same = () => assert.deepEqual(compact.snapshot(), original.snapshot());
   same();
+  const hosted = browser(output, 'var t="Power Pages host";');
+  hosted.snapshot();
+  assert.equal(hosted.c.t, 'Power Pages host', 'Packed SPA does not redeclare or overwrite host globals');
+  hosted.c.A.login(hosted.form({ email: 'carmen.lau@harbourbuild.example.com', pw: 'Passw0rd!' }));
+  assert.equal(hosted.c.location.hash, '#/p/citf');
+  hosted.c.A.signOut(); hosted.c.go('#/p/register');
+  assert.equal(hosted.c.location.hash, '#/p/register');
+  assert.match(hosted.c.document.getElementById('app').innerHTML, /<form/);
+  const configScript = scripts(source)[0];
+  for (const [value, ready] of [['true', 'true'], ['false', 'false'], ['Liquid error: Value cannot be null.\nParameter name: key', 'false']]) {
+    const ctx = { document: { querySelector: () => ({ getAttribute: name => name === 'data-host' ? 'connected' : value }) } };
+    ctx.window = ctx; vm.createContext(ctx); vm.runInContext(configScript, ctx);
+    assert.equal(ctx.CITF_WORKFLOW_HOST, 'connected'); assert.equal(ctx.CITF_NATIVE_CASE_READY, ready);
+  }
   for (const email of ['company.admin.preview@example.com', 'carmen.lau@harbourbuild.example.com',
     'grace.ho@smartsite.example.com', 'mandy.chan@cic.example.com', 'kelly.lau@cic.example.com',
     'winnie.ho@cic.example.com', 'eric.lam@cic.example.com']) {

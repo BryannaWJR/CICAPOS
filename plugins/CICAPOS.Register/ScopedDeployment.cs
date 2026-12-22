@@ -27,7 +27,7 @@ internal static class ScopedDeployment
     internal static readonly Guid Sitemap = new("73536cc7-a2e1-f111-84ea-6045bd5918b8");
     internal sealed record Patch(string Domain, string Table, Guid Id, string NameColumn, string Name,
         string[] Columns, string Original, string Version, string Candidate, string Field, bool Publish);
-    internal sealed record Plan(string Environment, DateTimeOffset Captured, List<Patch> Patches, string Guard, AppSitemapDeployment.Plan? Navigation = null, string? CompanionHash = null);
+    internal sealed record Plan(string Environment, DateTimeOffset Captured, List<Patch> Patches, string Guard, AppSitemapDeployment.Plan? Navigation = null, string? CompanionHash = null, ImmutableCompanion.Plan? Companion = null);
     internal static void Need(bool value, string code) { if (!value) throw new InvalidOperationException(code); }
     internal static string Hash(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
     internal static string Hash(string value) => Hash(Encoding.UTF8.GetBytes(value));
@@ -181,7 +181,9 @@ internal static class ScopedDeployment
     internal static Plan Prepare(IOrganizationService service, JsonObject request)
     {
         var domains = request["domains"]!.AsArray().Select(v => v!.GetValue<string>()).ToHashSet();
-        Need(domains.All(d => new[] {"native","flow","apps","backend","app"}.Contains(d)), "UNKNOWN_SDK_SCOPE");
+        Need(domains.All(d => new[] {"native","companion","flow","apps","backend","app"}.Contains(d)), "UNKNOWN_SDK_SCOPE");
+        Need(!domains.Contains("companion") || domains.Contains("flow"),"COMPANION_REQUIRES_FLOW");
+        ImmutableCompanion.Plan? companion=null;
         var patches = new List<Patch>();string guard=""; string? companionHash=null;
         void Add(string domain, Entity row, string nameKey, string name, string[] columns, string candidate, string field, bool publish)
         {
@@ -191,11 +193,18 @@ internal static class ScopedDeployment
         if(domains.Contains("flow"))
         {
             var row=ReadFlow(service);var raw=Text(row,"content");
-            var before=FlowContent.InjectNovaBootstrap(InputText(request,"baselineFlow"));
+            var before=InputText(request,"baselineFlow");
+            if(request["baselineFlowRendered"]?.GetValue<bool>()!=true) before=FlowContent.InjectNovaBootstrap(before);
             var after=FlowContent.InjectNovaBootstrap(InputText(request,"candidateFlow"));
             var copy=JsonNode.Parse(raw)!["copy"]!.GetValue<string>();
             Need(copy==before||copy==after,"FLOW_DIFFERS_FROM_BASE_AND_CANDIDATE");
-            companionHash=PortalWebFileDeployment.VerifyExisting(service,after);
+            if(domains.Contains("companion"))
+            {
+                PortalWebFileDeployment.VerifyExisting(service,before);
+                companion=ImmutableCompanion.Prepare(service,after,Input(request,"candidateCompanion"));
+                companionHash=companion.Hash;
+            }
+            else companionHash=PortalWebFileDeployment.VerifyExisting(service,after);
             var serialized=FlowContent.Serialize(raw,after);
             var left=JsonNode.Parse(raw)!.AsObject();var right=JsonNode.Parse(serialized)!.AsObject();
             left.Remove("copy");right.Remove("copy");Need(JsonNode.DeepEquals(left,right),"FLOW_METADATA_MUTATION");
@@ -228,7 +237,7 @@ internal static class ScopedDeployment
         }
         var navigation=domains.Contains("app")?AppSitemapDeployment.Prepare(service,
             InputText(request,"baselineSitemap"),InputText(request,"candidateSitemap")):null;
-        return new("https://"+Host,DateTimeOffset.UtcNow,patches,guard,navigation,companionHash);
+        return new("https://"+Host,DateTimeOffset.UtcNow,patches,guard,navigation,companionHash,companion);
     }
     static Entity Current(IOrganizationService service, Patch patch) => patch.Domain=="flow"?ReadFlow(service)
         :patch.Publish?NoDraft(service,patch.Table,patch.Id,patch.NameColumn,patch.Name,patch.Columns)
@@ -237,6 +246,7 @@ internal static class ScopedDeployment
     {
         Need(plan.Environment=="https://"+Host&&DateTimeOffset.UtcNow-plan.Captured<TimeSpan.FromMinutes(15)
             &&plan.Captured<=DateTimeOffset.UtcNow.AddMinutes(1),"STALE_OR_FOREIGN_SDK_PLAN");
+        if(plan.Companion!=null){Need(plan.Patches.Any(p=>p.Domain=="flow"),"COMPANION_REQUIRES_FLOW");ImmutableCompanion.Preflight(service,plan.Companion);}
         string guard="";
         if(plan.Patches.Any(p=>p.Domain=="apps"))guard=AppGuard(service);
         foreach(var patch in plan.Patches)
@@ -249,7 +259,16 @@ internal static class ScopedDeployment
                 "backend"=>patch.Table=="pluginassembly"&&patch.Name=="CICAPOS.Plugins"&&Assembly(service).Id==patch.Id,
                 _=>false
             },"SCOPED_TARGET_IDENTITY_MISMATCH");
-            if(patch.Domain=="flow")VerifyCompanion(service,plan,patch);
+            if(patch.Domain=="flow")
+            {
+                if(plan.Companion==null)VerifyCompanion(service,plan,patch);
+                else
+                {
+                    var reference=PortalWebFileDeployment.ReadReference(JsonNode.Parse(patch.Candidate)!["copy"]!.GetValue<string>());
+                    Need(reference?.Name==plan.Companion.Name && reference?.Hash==plan.Companion.Hash
+                        && plan.CompanionHash==plan.Companion.Hash,"COMPANION_PLAN_BINDING_MISMATCH");
+                }
+            }
             Concurrency(service,patch.Table);var row=Current(service,patch);
             Need(Version(row)==patch.Version&&Fingerprint(row,patch.Columns)==patch.Original,"PREWRITE_OBJECT_DRIFT_"+patch.Domain);
             if(patch.Domain=="backend")guard+="|"+BackendGuard(service,row);
@@ -275,6 +294,11 @@ internal static class ScopedDeployment
     internal static List<string> Apply(IOrganizationService service, Plan plan, Action<List<string>,string> journal)
     {
         Preflight(service,plan);var completed=new List<string>();
+        if(plan.Companion!=null)
+        {
+            try{ImmutableCompanion.Apply(service,plan.Companion);completed.Add("companion");journal(completed,"verified");}
+            catch{journal(completed,"failed-companion-unconfirmed");throw new InvalidOperationException("SCOPED_STAGE_FAILED_companion; reconcile immutable file before a fresh run");}
+        }
         foreach(var patch in plan.Patches)
         {
             try

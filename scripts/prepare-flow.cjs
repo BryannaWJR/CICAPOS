@@ -5,12 +5,35 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const { minify } = require(path.join(root, '.local/deploy-tools/node_modules/terser'));
 const acorn = require(path.join(root, '.local/deploy-tools/node_modules/acorn'));
+const lz = require(path.join(root, '.local/deploy-tools/node_modules/lz-string'));
+
+// Lossless string pooling leaves HTML/CSS and runtime strings byte-identical.
+// The decoder is local to the isolated SPA; no eval or external runtime is used.
+function packStrings(code) {
+  const ast=acorn.parse(code,{ecmaVersion:'latest'}), values=[], positions=[], seen=new Map();
+  function visit(node,parent) {
+    if(!node || typeof node!=='object')return;
+    const value=node.type==='Literal' && typeof node.value==='string' ? node.value
+      : node.type==='TemplateLiteral' && !node.expressions.length ? node.quasis[0].value.cooked : null;
+    if(value && value.length>=32 && parent?.type!=='TaggedTemplateExpression' && !(parent?.type==='Property' && parent.key===node && !parent.computed)) {
+      if(!seen.has(value)){seen.set(value,values.length);values.push(value);}
+      positions.push({start:node.start,end:node.end,index:seen.get(value)});return;
+    }
+    for(const v of Object.values(node))if(Array.isArray(v))v.forEach(n=>visit(n,node));else if(v && typeof v==='object')visit(v,node);
+  }
+  visit(ast);
+  if(!values.length)return code;
+  let name='__citfPackedStrings';while(code.includes(name))name+='_';
+  for(const p of positions.sort((a,b)=>b.start-a.start))code=code.slice(0,p.start)+name+'['+p.index+']'+code.slice(p.end);
+  const library=fs.readFileSync(path.join(root,'.local/deploy-tools/node_modules/lz-string/libs/lz-string.js'),'utf8').split("if (typeof define === 'function'")[0];
+  return 'var '+name+'=(function(){'+library+';return JSON.parse(LZString.decompressFromBase64('+JSON.stringify(lz.compressToBase64(JSON.stringify(values)))+'));})();'+code;
+}
 
 async function prepare(html) {
   const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
   // Each script has its own minifier scope. Reserve every identifier used by another
   // block, and every window property: the fallback login and bootstrap call globals.
-  const owners = new Map(), windowNames = new Set(), globals = new Set();
+  const owners = new Map(), windowNames = new Set(), globals = new Set(), bindings = [];
   function visit(node, names) {
     if (!node || typeof node !== 'object') return;
     if (node.type === 'Identifier') names.add(node.name);
@@ -29,12 +52,13 @@ async function prepare(html) {
   const analysis = [...scripts, ...(html.includes('/citf-field-checks.js?') ? [[null, external]] : [])];
   analysis.forEach((match, index) => {
     const names = new Set();
+    const declared = bindings[index] = new Set();
     const ast = acorn.parse(match[1], { ecmaVersion: 'latest' });
     // Only script bindings can be shared across blocks. Reserving every local
     // parameter/property spelling unnecessarily prevents safe local mangling.
     function binding(node) {
       if (!node) return;
-      if (node.type === 'Identifier') globals.add(node.name);
+      if (node.type === 'Identifier') { globals.add(node.name); declared.add(node.name); }
       else if (node.type === 'RestElement') binding(node.argument);
       else if (node.type === 'AssignmentPattern') binding(node.left);
       else if (node.type === 'ArrayPattern') node.elements.forEach(binding);
@@ -65,7 +89,7 @@ async function prepare(html) {
   // Shared cache prevents separately minified blocks declaring the same global name.
   const nameCache = {};
   let output = '', offset = 0;
-  for (const match of scripts) {
+  for (const [index, match] of scripts.entries()) {
     new vm.Script(match[1]);
     // Script declaration instantiation binds duplicate top-level functions to the
     // last declaration before any statement runs. Drop only shadowed declarations
@@ -78,13 +102,29 @@ async function prepare(html) {
       if (node.type === 'FunctionDeclaration' && last.get(node.id.name) !== node)
         code = code.slice(0, node.start) + code.slice(node.end);
     });
+    const isolated = /window\.__citfMark\s*=\s*['"]start['"]/.test(match[1]);
+    if (isolated) {
+      code=packStrings(code);
+      // Power Pages loads its own classic scripts into the same global scope.
+      // Keep minified private bindings local and expose only the existing shared
+      // names, with live setters so companion decorators retain their behavior.
+      const shared = [...bindings[index]].filter(name => reserved.includes(name));
+      let parameter = '__citfValue';
+      while (bindings[index].has(parameter)) parameter += '_';
+      const exports = shared.map(name =>
+        `Object.defineProperty(window,${JSON.stringify(name)},{configurable:true,get:()=>${name},set:${parameter}=>{${name}=${parameter}}});`
+      ).join('');
+      code = '(function(){' + code + exports + '})();';
+    }
     const result = await minify(code, {
-      compress: { passes: 3, toplevel: true, top_retain: reserved }, mangle: { toplevel: true, reserved }, nameCache,
-      // Single quotes avoid doubling JavaScript quotes in the Dataverse JSON field.
+      compress: { passes: 3, toplevel: true, top_retain: reserved },
+      // Shared names now have explicit window accessors, so their implementation
+      // bindings can be compacted safely inside the isolated main script.
+      mangle: { toplevel: true, reserved: isolated ? [] : reserved }, nameCache,
       format: { comments: false, inline_script: true, quote_style: 1 }
     });
     new vm.Script(result.code);
-    const opening = match[0].slice(0, match[0].indexOf('>') + 1);
+    const opening = match[0].slice(0, match[0].indexOf('>') + 1).replace(/src="\/citf-field-checks\.js\?v=([0-9a-f]{64})"/,(_m,hash)=>'src="/citf-field-checks-'+hash.slice(0,16)+'.js?v='+hash+'"');
     output += html.slice(offset, match.index) + opening + result.code + '</script>';
     offset = match.index + match[0].length;
   }

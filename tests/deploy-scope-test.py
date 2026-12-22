@@ -74,17 +74,23 @@ class ScopeTests(unittest.TestCase):
             with patch.object(scope, 'git', side_effect=AssertionError('Git ref is not a deployment receipt')):
                 self.assertEqual(scope.select(base, candidate)['domains'], domains)
 
-    def test_native_companion_update_is_rejected_before_transport(self):
+    def test_companion_requires_matching_flow_and_native_metadata_is_not_rewritten(self):
         asset = scope.PORTAL + 'web-files/citf-field-checks.js'
         metadata = asset + '.webfile.yml'
         base = {asset: b'old', metadata: b'same metadata', scope.FLOW: b'old flow'}
-        for changed in (asset, metadata):
-            for flow in (False, True):
-                candidate = dict(base)
-                candidate[changed] += b'changed'
-                if flow: candidate[scope.FLOW] += b'changed'
-                with self.assertRaisesRegex(ValueError, 'companion updates are unsupported'):
-                    scope.select(base, candidate)
+        candidate=dict(base);candidate[metadata]+=b'changed'
+        with self.assertRaisesRegex(ValueError,'companion updates are unsupported'):
+            scope.select(base,candidate)
+        candidate=dict(base);candidate[asset]=b'new script'
+        with self.assertRaisesRegex(ValueError,'require a matching Flow'):
+            scope.select(base,candidate)
+        candidate[scope.FLOW]=b'<script src="/citf-field-checks.js?v='+scope.digest(candidate[asset]).encode()+b'"></script>'
+        self.assertEqual(scope.select(base,candidate)['domains'],['companion','flow'])
+        same=dict(candidate);same[scope.FLOW]+=b'<p>UI change</p>'
+        self.assertEqual(scope.select(candidate,same)['domains'],['companion','flow'])
+        candidate[asset]+=b'drift'
+        with self.assertRaisesRegex(ValueError,'source pin or size mismatch'):
+            scope.select(base,candidate)
 
     def test_unknown_deletion_and_schema_fail_before_transport(self):
         for path in ('solution/CICAPOS/src/Entities/new/Entity.xml', scope.PORTAL + 'unknown.yml',
@@ -259,6 +265,24 @@ class ScopeTests(unittest.TestCase):
                     else:
                         release.deploy(root, before, candidate, plan, transport)
                         self.assertTrue((root / '.local/releases/verified.json').exists())
+
+
+class RenderedFlowBaselineTests(unittest.TestCase):
+    def test_verified_rendered_bytes_survive_packer_change_and_reject_tampering(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            folder = root / '.local/releases/prior'; folder.mkdir(parents=True)
+            artifact = folder / 'verified-flow-rendered.html'; artifact.write_bytes(b'actual deployed compact bytes')
+            before = {scope.FLOW: b'original source'}
+            receipt = {'renderedFlow': {'path': str(artifact), 'sha256': scope.digest(artifact.read_bytes()),
+                                       'sourceFlowSha256': scope.digest(before[scope.FLOW])}}
+            scope.save(root / '.local/releases/verified.json', receipt)
+            self.assertEqual(release.verified_flow_copy(root, before), b'actual deployed compact bytes')
+            with self.assertRaises(ValueError):
+                release.verified_flow_copy(root, {scope.FLOW: b'other source'})
+            artifact.write_bytes(b'tampered')
+            with self.assertRaises(ValueError):
+                release.verified_flow_copy(root, before)
 
 
 if __name__ == '__main__':
