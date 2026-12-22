@@ -1194,6 +1194,7 @@ try { (function (global) {
     return a >= 0 && b > a ? t.substring(a, b + 1) : t;
   }
 
+  function palTransport(req) { return global.CitfPalAi?.transport(req, fetch) || fetch; }
   function chatCompletions(cfg, systemPrompt, userPrompt, maxTokens) {
     var url = cfg.baseUrl.indexOf("/chat/completions") >= 0 ? cfg.baseUrl : cfg.baseUrl + "/chat/completions";
     var payload = {
@@ -1207,7 +1208,7 @@ try { (function (global) {
       ]
     };
     if (maxTokens) payload.max_tokens = maxTokens;
-    return fetch(url, {
+    return (cfg.fetch || fetch)(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -1244,7 +1245,7 @@ try { (function (global) {
     var fd = new FormData();
     fd.append("file", blob, fileName || "upload.pdf");
     fd.append("fileInfo", JSON.stringify({ apiKey: cfg.ocrApiKey, callbackFlag: "0" }));
-    return fetch(cfg.ocrBaseUrl + "/callOcrFileParse", { method: "POST", body: fd }).then(function (r) {
+    return (cfg.fetch || fetch)(cfg.ocrBaseUrl + "/callOcrFileParse", { method: "POST", body: fd }).then(function (r) {
       return r.text().then(function (t) {
         var busy = r.status === 429 || r.status === 503 || /"code"\s*:\s*"?429/.test(t);
         if (busy && attempt < 4) {
@@ -1279,7 +1280,7 @@ try { (function (global) {
   function pollOcr(cfg, id, attempt) {
     if (attempt > 30) return Promise.reject(new Error("D.Nova OCR timed out"));
     return new Promise(function (resolve) { setTimeout(resolve, 1000); }).then(function () {
-      return fetch(cfg.ocrBaseUrl + "/queryStatus/" + encodeURIComponent(id), {
+      return (cfg.fetch || fetch)(cfg.ocrBaseUrl + "/queryStatus/" + encodeURIComponent(id), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: "{}"
@@ -1327,7 +1328,7 @@ try { (function (global) {
     if (embedded && embedded.trim()) return Promise.resolve({ text: embedded, usedOcr: false });
     var pageUrl = (req.currentValues && (req.currentValues.pageUrl || req.currentValues.url)) || "";
     if (pageUrl) {
-      return fetch(String(pageUrl), { credentials: "omit" }).then(function (r) {
+      return (cfg.fetch || fetch)(String(pageUrl), { credentials: "omit" }).then(function (r) {
         return r.text().then(function (html) {
           if (!r.ok) throw new Error("Webpage HTTP " + r.status);
           var t = String(html || "").replace(new RegExp("<" + "script[\\s\\S]*?<" + "/script>", "gi"), " ").replace(new RegExp("<" + "style[\\s\\S]*?<" + "/style>", "gi"), " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
@@ -1345,10 +1346,12 @@ try { (function (global) {
   function novaDirectExecute(req) {
     var cfg = novaConfig();
     if (!cfg || !cfg.apiKey) return Promise.reject(new Error("D.Nova Chat key missing. Set CITF_NOVA (apiKey ak- + ocrApiKey sk-)."));
+    cfg.fetch = palTransport(req);
 
     var action = String(req.action || "").toLowerCase();
     var schemaKey = req.schemaKey;
     var current = req.currentValues || {};
+    if (current.palTask && global.CitfPalAi) return global.CitfPalAi.direct(req, cfg, chatCompletions, resolveDocumentText);
     var keys = SCHEMA_KEYS[schemaKey] || [];
     var hash = req.contentHash || shaLite(JSON.stringify({ a: action, s: schemaKey, f: (req.fileBase64 || "").length, d: req.documentText || "", c: current }));
 
@@ -1498,7 +1501,7 @@ try { (function (global) {
     });
   }
 
-  function readCreatedJob(url, id, token) {
+  function readCreatedJob(url, id, token, send) {
     var select = "cicapos_pass,cicapos_source,cicapos_model,cicapos_fieldsjson,cicapos_issuesjson,cicapos_notes,cicapos_contenthash";
     var headers = {
       Accept: "application/json",
@@ -1513,7 +1516,7 @@ try { (function (global) {
     ];
     function next(i) {
       if (i >= paths.length) return Promise.reject(new Error("AI job read HTTP 403"));
-      return fetch(paths[i], { method: "GET", headers: headers, credentials: "same-origin" }).then(function (result) {
+      return send(paths[i], { method: "GET", headers: headers, credentials: "same-origin" }).then(function (result) {
         return result.text().then(function (body) {
           if (result.ok && body && body.trim()) {
             var data = JSON.parse(body);
@@ -1529,6 +1532,7 @@ try { (function (global) {
   }
 
   function liveExecute(req) {
+    var send = palTransport(req);
     // Power Pages Web API cannot call unbound actions (404). Write a job row;
     // a pre-create plugin calls D.Nova and returns the result on the same record.
     var payload = {
@@ -1538,7 +1542,7 @@ try { (function (global) {
       cicapos_doctype: req.docType || "",
       cicapos_documenttext: req.documentText || "",
       cicapos_filename: req.fileName || "",
-      cicapos_filebase64: req.documentText ? "" : (req.fileBase64 || ""),
+      cicapos_filebase64: req.documentText && !req.currentValues?.palTask ? "" : (req.fileBase64 || ""),
       cicapos_currentvaluesjson: JSON.stringify(req.currentValues || {}),
       cicapos_contenthash: req.contentHash || ""
     };
@@ -1558,7 +1562,7 @@ try { (function (global) {
         "OData-Version": "4.0"
     };
     if (token) headers["__RequestVerificationToken"] = token;
-    return fetch(url, {
+    return send(url, {
       method: "POST",
       headers: headers,
       credentials: "same-origin",
@@ -1571,7 +1575,7 @@ try { (function (global) {
         var identity = r.headers.get("entityid") || r.headers.get("OData-EntityId") || r.headers.get("Location") || "";
         var match = identity.match(/(?:^|\(|\{)([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:$|\)|\})/i);
         if (!match) throw new Error("AI job create returned no result or record ID (HTTP " + r.status + ").");
-        return portalToken().then(function (token) { return readCreatedJob(url, match[1], token); });
+        return portalToken().then(function (token) { return readCreatedJob(url, match[1], token, send); });
       });
     }).then(function (data) {
       var fields = {};
@@ -1635,6 +1639,7 @@ try { (function (global) {
       if (extracted && extracted.trim()) req.documentText = extracted;
     }
     function go() {
+    palTransport(req);
     var forceDemo = /(?:^|[?&])ai=demo(?:&|$)/.test(location.search || "") || global.CITF_AI_DEMO === true;
     if (forceDemo) return localExecute(req);
 
@@ -10025,7 +10030,9 @@ else {
   Promise.all([portalSyncSubmitted(), portalHydratePal()]).then(function (ok) { if (ok.some(Boolean)) render(); });
 }
 
+window.CitfPalHost={guid:workflowGuid,get fields(){return palGapFields},set fields(v){palGapFields=v},close:closeModal,form:formData,get kind(){return palUiKind},set kind(v){palUiKind=v},get gaps(){return palItemGaps},set gaps(v){palItemGaps=v},get allGaps(){return palGaps},set allGaps(v){palGaps=v},get apply(){return palApplyExtracted},set apply(v){palApplyExtracted=v},preview:palExtractModal,app:palAppById,still:palStill,get access(){return PAL_ACCESS_STATE},signal:workflowSessionSignal,queue:queueDvPal,docs:PAL_AI_DOCS,matrix:PAL_AI_MATRIX};
 // A missing companion script must never expose the obsolete sample-fill handlers.
+{ const up=A.palUp; A.palUp=function(el){if(palAppById(el.dataset.id)?.kind==='New listing' && PAL_AI_DOCS[el.dataset.t])return toast('Document reading is unavailable. Retry later.',true);return up.apply(this,arguments);}; }
 for (const name of ['regBR','regNar','regStmt','regAll']) A[name] = function () { toast('Document reading is unavailable. Retry or complete the form manually.', true); };
 
 
@@ -10033,6 +10040,6 @@ for (const name of ['regBR','regNar','regStmt','regAll']) A[name] = function () 
 
 
 </script>
-<script src="/citf-field-checks.js?v=b6d1713a69ec42ae90f8d868a28df93158963118aff88272f20ec16361991ce5"></script>
+<script src="/citf-field-checks.js?v=d40d4a13a6367665aa8fb9b444050327794707436b097d63a4c014db219fea8e"></script>
 <script>window.__citfAfter = true;</script>
 {% endraw %}
