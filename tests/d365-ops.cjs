@@ -25,7 +25,7 @@ const ctx = vm.createContext({
   nb:(key,text)=>`<div>${text}</div>`,ico:()=>'',rule:()=>6,inCrmShell:()=>true,persona:()=>'Administrator',isAdminD:()=>true,meD:()=>'Synthetic Officer',
   dShell:(on,cmd,body)=>cmd+body,dr:id=>ctx.S.drs.find(d=>d.id===id)
 });
-const names = ['esc','pad','fmtD','fmtDT','money','sum','dvSeq','DV_KEY_ENTITY','DV_APP_ST','DV_CO_ST','DV_DR_ST','DV_PAL_ST','DV_CQ_ST','dvFmt','dvOpt','mkFundingItem','dvHydrate','company','app','tks','tkCase','tkStaffCaseLink','TK_SLA_DAYS','tkLast','tkTime','tkDate','tkUpdated','tkOldest','tkAge','opsDate','opsPaymentDate','opsRelated','opsParent','opsFunding','opsAmount','opsClaim','opsClaimValue','opsFormalQueries','opsTicketParent','opsTicketCompany','opsReadNotice','dTicketsLive','dTicketLive','dDrsLive','dDrLive','dInspectionsLive','inspLiveOpen','grid','viewHead','formHead','bpfBar','sec','kv','subgrid','daysSince','dataParamToRoute','opsQueryIdentity','opsQueryCaller','opsQueryCoiAllowed','opsQueryCoiState','opsQueryCoiNotice','opsQueryScope','opsQueryVisible','opsQueryParent','opsQueryMayAnswer','palUserId','tkPendingCic','opsPendingQueryCount'];
+const names = ['esc','pad','fmtD','fmtDT','money','sum','dvSeq','DV_KEY_ENTITY','DV_APP_ST','DV_CO_ST','DV_DR_ST','DV_PAL_ST','DV_CQ_ST','dvFmt','dvOpt','mkFundingItem','dvHydrate','company','app','tks','tkCase','tkStaffCaseLink','TK_SLA_DAYS','tkLast','tkTime','tkDate','tkUpdated','tkOldest','tkAge','opsDate','opsPaymentDate','opsRelated','opsParent','opsFunding','opsAmount','opsClaim','opsClaimValue','opsFormalQueries','opsTicketParent','opsTicketCompany','opsReadNotice','dTicketsLive','dTicketLive','dDrsLive','dDrLive','dInspectionsLive','inspLiveOpen','grid','viewHead','formHead','bpfBar','sec','kv','subgrid','daysSince','dataParamToRoute'];
 vm.runInContext(names.map(n=>{assert.ok(declarations.has(n),n);return declarations.get(n);}).join('\n'),ctx);
 ctx.dot=ctx.pill=x=>String(x||'–');
 const run=code=>vm.runInContext(code,ctx);
@@ -43,10 +43,10 @@ const renderDr=id=>{ctx.record=ctx.S.drs.find(d=>d.id===id);return run('dDrLive(
   assert.equal(ticket('query-answer').msgs[1].on,null,'answer does not borrow question time');
   assert.equal(ticket('query-1').msgs[0].on,null);assert.equal(ticket('query-1').due,null);
   assert.match(run('dTicketsLive()'),/Case correspondence/);assert.doesNotMatch(run('dTicketsLive()'),/NaN|1970|undefined|null/);
-  ctx.t=ticket('query-answer');assert.match(run('dTicketLive(t)'),/Access restricted/);assert.doesNotMatch(run('dTicketLive(t)'),/Synthetic undated reply/);assert.doesNotMatch(run('dTicketLive(t)'),/data-act="(?:tkReplyD|tkMine|tkCloseD)"/);
+  ctx.t=ticket('query-answer');assert.match(run('dTicketLive(t)'),/Synthetic undated reply/);assert.doesNotMatch(run('dTicketLive(t)'),/data-act="(?:tkReplyD|tkMine|tkCloseD)"/);
   ctx.UI.tkTab='fq';assert.match(run('dTicketsLive()'),/does not identify a separate formal request stream/);ctx.UI.tkTab='enq';
   const d=ctx.S.drs[0];assert.equal(d.claimedAmount,1250);assert.equal(d.lines.length,1);assert.equal(d.lines[0].claim,500);assert.equal(d.lines[0].spent,600);
-  assert.equal(d.status,'Submitted','raw request option beats conflicting Assigned annotation; Paid payment cannot rewrite it');assert.equal(d.payments.length,2);
+  assert.equal(d.status,'Assigned','even an explicit Paid payment cannot rewrite request workflow status');assert.equal(d.payments.length,2);
   assert.equal(d.payments[0].status,'Compiled');assert.equal(d.payments[0].on,null);
   const originalPaymentStatus=fixtures.cicapos_payment[0].cicapos_status;
   fixtures.cicapos_payment[0].cicapos_status=null;fixtures.cicapos_payment[0]['cicapos_status@OData.Community.Display.V1.FormattedValue']='Finance signed off';

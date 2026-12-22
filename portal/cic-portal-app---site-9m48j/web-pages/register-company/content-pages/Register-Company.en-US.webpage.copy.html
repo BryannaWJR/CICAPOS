@@ -1,18 +1,50 @@
+{% if request.params.id %}
+{% fetchxml one %}
+<fetch version="1.0" mapping="logical">
+  <entity name="cicapos_companyregistration">
+    <attribute name="cicapos_name" />
+    <attribute name="cicapos_legalname" />
+    <attribute name="cicapos_contactemail" />
+    <attribute name="cicapos_status" />
+    <attribute name="cicapos_submittedon" />
+    <filter>
+      <condition attribute="cicapos_companyregistrationid" operator="eq" value="{{ request.params.id }}" />
+    </filter>
+  </entity>
+</fetch>
+{% endfetchxml %}
 <main class="p-main narrow">
-  <h1>Company registration</h1>
-  {% if user == nil %}
-    <div class="note info">Use your existing invitation and sign in before registering.</div>
-    <a class="btn pri" href="/SignIn?returnUrl=%2Fcompany-registration%2F">Sign in</a>
-  {% elsif settings['CICAPOS/NativeIntakeReady'] != 'true' %}
-    <div class="note warn">Registration is awaiting the portal access check. No registration has been submitted.</div>
-  {% elsif user.parentcustomerid and user.parentcustomerid.logical_name != 'account' %}
-    <div class="note err">Your contact is not linked to a company account. Ask CIC to check the existing invitation.</div>
-  {% elsif request.params.id %}
-    <a class="btn pri" href="/track/?id={{ request.params.id | url_encode }}">View this registration</a>
-  {% else %}
-    <div class="card">
-      <p>Submit your company particulars using the existing registration form. Your signed-in contact is recorded with the submission. A contact without a company account can submit for that contact; this does not create an account.</p>
-      {% entityform id:a5100001-e2e1-4111-8111-6045bd591070 %}
+  <div class="card">
+    <h1>Registration received</h1>
+    {% if one.results.entities.size > 0 %}
+      {% assign r = one.results.entities.first %}
+      <p class="sub">Thank you. <b>{{ r.cicapos_legalname | escape }}</b> is now in review. AI review checks the registration automatically, then an officer confirms the findings. We will use <b>{{ r.cicapos_contactemail | escape }}</b> for updates.</p>
+      <ol class="steps" style="grid-template-columns:repeat(4,1fr)">
+        <li class="done"><i></i>Submitted</li>
+        <li class="cur"><i></i>Review</li>
+        <li><i></i>CompanyID issued</li>
+        <li><i></i>Use CIC services</li>
+      </ol>
+      <div class="kpis">
+        <div class="kpi"><small>Registration reference</small><b style="font-size:22px">{{ r.cicapos_name | escape }}</b><small>Keep it. You need it to track progress.</small></div>
+      </div>
+      <div class="note info">Your account is activated after CIC approves the company. Until then, use Track my registration with this reference and the contact email.</div>
+    {% else %}
+      <p class="sub">Registration received. Keep the reference from the confirmation if it was shown.</p>
+    {% endif %}
+    <div class="row">
+      <a class="btn pri" href="/track/">Track my registration</a>
+      <a class="btn ghost" href="/">Back to sign in</a>
     </div>
-  {% endif %}
+  </div>
 </main>
+{% else %}
+<script>location.replace('/flow/#/p/register');</script>
+<main class="p-main">
+  <div>
+    <h1>Register Your Company</h1>
+    <p class="sub">Opening the company registration form…</p>
+  </div>
+  <p><a class="btn pri" href="/flow/#/p/register">Continue to registration</a></p>
+</main>
+{% endif %}

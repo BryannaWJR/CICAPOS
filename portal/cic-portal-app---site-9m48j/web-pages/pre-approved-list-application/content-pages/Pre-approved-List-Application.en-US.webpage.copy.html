@@ -1,4 +1,3 @@
-{% if user and user.parentcustomerid.logical_name == 'account' and settings['CICAPOS/NativeCaseAccessReady'] == 'true' %}
 {% assign co = user.parentcustomerid.name | default: user.fullname | default: "your company" %}
 {% fetchxml reqs %}
 <fetch>
@@ -10,7 +9,6 @@
     <attribute name="cicapos_status" />
     <attribute name="cicapos_submittedon" />
     <attribute name="cicapos_proposedprice" />
-    <filter type="and"><condition attribute="cicapos_applicantid" operator="eq" value="{{ user.parentcustomerid.id | escape }}" />{% if request.params.id %}<condition attribute="cicapos_palapplicationid" operator="eq" value="{{ request.params.id | escape }}" />{% endif %}</filter>
     <order attribute="createdon" descending="true" />
   </entity>
 </fetch>
@@ -50,7 +48,7 @@
           {% for p in listed.results.entities %}
           <tr>
             <td>{{ p.cicapos_code | escape }}</td>
-            <td><a href="/pre-approved-list/?id={{ p.id | url_encode }}">{{ p.cicapos_name | escape }}</a></td>
+            <td>{{ p.cicapos_name | escape }}</td>
             <td>{{ p.cicapos_schemeid.name | escape }}</td>
             <td>{% if p.cicapos_unitprice %}<span data-hk="{{ p.cicapos_unitprice | round: 0 }}">HK${{ p.cicapos_unitprice | round: 0 }}</span>{% else %}–{% endif %}</td>
             <td><span class="pill ok">{{ p.cicapos_status.label | escape }}</span></td>
@@ -90,4 +88,3 @@
     {% entityform id:a5100001-e2e1-4111-8111-6045bd591015 %}
   </div>
 </main>
-{% else %}<main class="p-main"><h1>Pre-approved List</h1><p>Use your existing invited company contact. Supplier case access awaits its permission check.</p></main>{% endif %}

@@ -1,39 +1,89 @@
+{% fetchxml queries %}
+<fetch version="1.0" mapping="logical">
+  <entity name="cicapos_casequery">
+    <attribute name="cicapos_name" />
+    <attribute name="cicapos_question" />
+    <attribute name="cicapos_answer" />
+    <attribute name="cicapos_status" />
+    <attribute name="cicapos_askedon" />
+    <attribute name="cicapos_fundingapplicationid" />
+    <attribute name="cicapos_disbursementrequestid" />
+    <attribute name="createdon" />
+    <order attribute="createdon" descending="true" />
+  </entity>
+</fetch>
+{% endfetchxml %}
 <main class="p-main">
-<h1>Questions and answers</h1>
-{% if user == nil %}<p>Sign in using your existing invitation.</p><a class="btn" href="/SignIn?returnUrl=%2Fmessages%2F">Sign in</a>
-{% elsif settings['CICAPOS/NativeCaseAccessReady'] != 'true' %}<p class="note warn">Case access is awaiting the portal permission check.</p>
-{% elsif user.parentcustomerid.logical_name != 'account' %}<p>Your invited contact needs a company account link to access company cases.</p>
-{% else %}
-{% fetchxml fundingQueries %}<fetch distinct="true"><entity name="cicapos_casequery">
- <attribute name="cicapos_casequeryid" /><attribute name="cicapos_name" /><attribute name="cicapos_question" /><attribute name="cicapos_answer" /><attribute name="cicapos_status" /><attribute name="cicapos_askedon" /><attribute name="cicapos_fundingapplicationid" />
- <filter type="and"><condition attribute="cicapos_fundingapplicationid" operator="not-null" /><condition attribute="cicapos_disbursementrequestid" operator="null" /><condition attribute="cicapos_palapplicationid" operator="null" />{% if request.params.id %}<condition attribute="cicapos_casequeryid" operator="eq" value="{{ request.params.id | escape }}" />{% endif %}</filter>
- <link-entity name="cicapos_fundingapplication" from="cicapos_fundingapplicationid" to="cicapos_fundingapplicationid" link-type="inner"><filter><condition attribute="cicapos_applicantid" operator="eq" value="{{ user.parentcustomerid.id | escape }}" /></filter></link-entity></entity></fetch>{% endfetchxml %}
-{% fetchxml drQueries %}<fetch distinct="true"><entity name="cicapos_casequery">
- <attribute name="cicapos_casequeryid" /><attribute name="cicapos_name" /><attribute name="cicapos_question" /><attribute name="cicapos_answer" /><attribute name="cicapos_status" /><attribute name="cicapos_askedon" /><attribute name="cicapos_disbursementrequestid" />
- <filter type="and"><condition attribute="cicapos_disbursementrequestid" operator="not-null" /><condition attribute="cicapos_fundingapplicationid" operator="null" /><condition attribute="cicapos_palapplicationid" operator="null" />{% if request.params.id %}<condition attribute="cicapos_casequeryid" operator="eq" value="{{ request.params.id | escape }}" />{% endif %}</filter>
- <link-entity name="cicapos_disbursementrequest" from="cicapos_disbursementrequestid" to="cicapos_disbursementrequestid" link-type="inner"><link-entity name="cicapos_fundingapplication" from="cicapos_fundingapplicationid" to="cicapos_fundingapplicationid" link-type="inner"><filter><condition attribute="cicapos_applicantid" operator="eq" value="{{ user.parentcustomerid.id | escape }}" /></filter></link-entity></link-entity></entity></fetch>{% endfetchxml %}
-
-{% assign queries = fundingQueries.results.entities | concat: drQueries.results.entities | uniq %}
-{% if user.id and user.parentcustomerid.id %}{% if user.roles contains 'Applicant' or user.roles contains 'Authenticated Users' %}
-{% fetchxml palQueries %}<fetch distinct="true"><entity name="cicapos_casequery">
- <attribute name="cicapos_casequeryid" /><attribute name="cicapos_name" /><attribute name="cicapos_question" /><attribute name="cicapos_answer" /><attribute name="cicapos_status" /><attribute name="cicapos_askedon" /><attribute name="cicapos_palapplicationid" />
- <filter type="and"><condition attribute="cicapos_palapplicationid" operator="not-null" /><condition attribute="cicapos_fundingapplicationid" operator="null" /><condition attribute="cicapos_disbursementrequestid" operator="null" />{% if request.params.id %}<condition attribute="cicapos_casequeryid" operator="eq" value="{{ request.params.id | escape }}" />{% endif %}</filter>
- <link-entity name="cicapos_palapplication" from="cicapos_palapplicationid" to="cicapos_palapplicationid" link-type="inner"><filter><condition attribute="cicapos_applicantid" operator="eq" value="{{ user.parentcustomerid.id | escape }}" /></filter></link-entity></entity></fetch>{% endfetchxml %}
-{% assign queries = queries | concat: palQueries.results.entities | uniq %}
-{% endif %}{% endif %}
-{% if request.params.id %}
-  {% if queries.size == 1 %}{% assign q = queries.first %}
-    <section class="card" data-query-id="{{ q.id | escape }}">
-      <h2>{{ q.cicapos_name | escape }}</h2><p>Status: {{ q.cicapos_status.label | default: 'Unknown' | escape }}</p>
-      <h3>Saved question</h3><p>{{ q.cicapos_question | escape }}</p>
-      <h3>Saved answer</h3><p>{{ q.cicapos_answer | default: 'No answer recorded' | escape }}</p>
-      <p>Each record stores one question and one answer. This is not a multi-round history or a formal request for information.</p>
-      <p>CIC answers ordinary questions. Applicants cannot replace the saved CIC answer. Formal requests for information use a separately confirmed case workflow.</p>
-      <a class="btn" href="/messages/?id={{ q.id | url_encode }}">Refresh saved question</a>
-    </section>
-  {% else %}<p>This question is unavailable on your company records.</p>{% endif %}
-{% else %}
-  <section class="card"><h2>Saved questions</h2>{% for q in queries %}<p><a href="/messages/?id={{ q.id | url_encode }}">{{ q.cicapos_name | escape }}</a> · {{ q.cicapos_status.label | escape }}</p>{% else %}<p>No questions returned.</p>{% endfor %}</section>
-  <section class="card" id="ask"><h2>Ask CIC a question</h2><p>Choose the exact saved application or disbursement request. Attachments are unavailable until their parent permissions are verified.</p>{% if settings['CICAPOS/OrdinaryQueryCreateReady'] == 'true' %}{% entityform id:a5100001-e2e1-4111-8111-6045bd591072 %}{% else %}<p>New questions await the server-side unique-parent contract. Creation is unavailable.</p>{% endif %}</section>
-{% endif %}
-{% endif %}</main>
+  {% if request.params.id %}
+    {% assign current = nil %}
+    {% for q in queries.results.entities %}
+      {% assign qid = q.id | remove: "{" | remove: "}" | downcase %}
+      {% assign want = request.params.id | remove: "{" | remove: "}" | downcase %}
+      {% if qid == want %}{% assign current = q %}{% endif %}
+    {% endfor %}
+    <a class="back" href="/messages/">← Messages</a>
+    {% if current %}
+      {% assign st = current.cicapos_status.label %}
+      <div class="row between">
+        <div>
+          <h1>{{ current.cicapos_name | escape }}</h1>
+          <p class="sub">
+            {% if current.cicapos_fundingapplicationid.name %}Application {{ current.cicapos_fundingapplicationid.name | escape }}{% endif %}
+            {% if current.cicapos_disbursementrequestid.name %} · Disbursement {{ current.cicapos_disbursementrequestid.name | escape }}{% endif %}
+          </p>
+        </div>
+        <span class="pill {% if st == 'Answered' %}ok{% elsif st == 'Closed' %}{% else %}warn{% endif %}">{{ st | default: "Open" | escape }}</span>
+      </div>
+      <div class="card">
+        <div class="thread">
+          <div class="tm me">
+            <div class="tmh"><b>You</b><small>{% if current.cicapos_askedon %}{{ current.cicapos_askedon | date: "%d %b %Y" }}{% else %}{{ current.createdon | date: "%d %b %Y" }}{% endif %}</small></div>
+            <div>{{ current.cicapos_question | escape }}</div>
+          </div>
+          {% if current.cicapos_answer %}
+          <div class="tm cic">
+            <div class="tmh"><b>CIC</b></div>
+            <div>{{ current.cicapos_answer | escape }}</div>
+          </div>
+          {% else %}
+          <div class="note info">CIC has not answered yet. Reply by sending another question linked to the same application.</div>
+          {% endif %}
+        </div>
+      </div>
+    {% else %}
+      <div class="card">This question was not found on your company records.</div>
+    {% endif %}
+  {% else %}
+    <div class="row between">
+      <div>
+        <h1>Messages</h1>
+        <p class="sub">Your questions to CIC. Each one is linked to an application or a disbursement request.</p>
+      </div>
+      <a class="btn pri" href="#ask">+ Ask CIC a question</a>
+    </div>
+    <div class="card">
+      <div class="scroll">
+        <table class="tbl">
+          <thead><tr><th>Subject</th><th>Linked to</th><th>Asked</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for q in queries.results.entities %}
+            {% assign st = q.cicapos_status.label %}
+            <tr>
+              <td><a href="/messages/?id={{ q.id }}">{{ q.cicapos_name | escape }}</a></td>
+              <td>{{ q.cicapos_fundingapplicationid.name | escape }}{% if q.cicapos_disbursementrequestid.name %}<br><small class="hint">{{ q.cicapos_disbursementrequestid.name | escape }}</small>{% endif %}</td>
+              <td>{% if q.cicapos_askedon %}{{ q.cicapos_askedon | date: "%d %b %Y" }}{% else %}{{ q.createdon | date: "%d %b %Y" }}{% endif %}</td>
+              <td><span class="pill {% if st == 'Answered' %}ok{% elsif st == 'Open' %}warn{% endif %}">{{ st | escape }}</span></td>
+            </tr>
+          {% endfor %}
+          {% if queries.results.entities.size == 0 %}<tr><td colspan="4">No messages yet.</td></tr>{% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+  <div class="card" id="ask">
+    <h2>Ask CIC a question</h2>
+    <p class="sub">Choose the funding application this question is about. You can also attach a PDF or JPEG.</p>
+    {% entityform id:a5100001-e2e1-4111-8111-6045bd591072 %}
+  </div>
+</main>

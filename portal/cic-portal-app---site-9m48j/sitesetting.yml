@@ -242,18 +242,3 @@
 - adx_name: Webapi/cicapos_companyregistration/fields
   adx_sitesettingid: a5100001-e2e1-4111-8111-6045bd5911d2
   adx_value: cicapos_companyregistrationid,cicapos_name,cicapos_legalname,cicapos_legalnamezh,cicapos_brnumber,cicapos_contactname,cicapos_contactemail,cicapos_contactmobile,cicapos_accountid
-- adx_name: CICAPOS/NativeIntakeReady
-  adx_sitesettingid: c2030001-0000-4000-8000-000000000001
-  adx_value: 'false'
-- adx_name: CICAPOS/NativeCaseAccessReady
-  adx_sitesettingid: c2030001-0000-4000-8000-000000000002
-  adx_value: 'false'
-- adx_name: CICAPOS/DisbursementCreateReady
-  adx_sitesettingid: c2030001-0000-4000-8000-000000000003
-  adx_value: 'false'
-- adx_name: CICAPOS/PublicPaymentReadReady
-  adx_sitesettingid: c2030001-0000-4000-8000-000000000004
-  adx_value: 'false'
-- adx_name: CICAPOS/OrdinaryQueryCreateReady
-  adx_sitesettingid: c2030001-0000-4000-8000-000000000005
-  adx_value: 'false'

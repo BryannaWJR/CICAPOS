@@ -8,14 +8,10 @@ const loader = section('function ensurePalRequests(', 'function dPalReq(');
 const hydrate = section('async function portalHydratePal(', 'async function portalHydrateInternal(');
 const apply = section('function dvApplyPalLive(', 'async function dvRetrieve(');
 function setup() {
-  const vendor='00000002-2222-4222-8222-222222222222';
-  let rows = [{cicapos_palapplicationid:'live-pal', cicapos_name:'PAL-TEST-001', cicapos_productname:'Safety camera', cicapos_status:1, _cicapos_applicantid_value:vendor}];
+  let rows = [{cicapos_palapplicationid:'live-pal', cicapos_name:'PAL-TEST-001', cicapos_productname:'Safety camera', cicapos_status:1, _cicapos_applicantid_value:'vendor'}];
   const ctx = {
     UI: {palLive:true}, S:{pal:[], palApps:[], apps:[], masters:{}}, console,
     dvAvailable:() => false, dvCanWrite:() => true, dvCompanyKey:id => id,
-    // This existing renderer test receives a verified scope; the real gate and
-    // account transport are exercised in portal-pal-readback.cjs.
-    palAccess:async()=>({accountId:vendor}),palStill:()=>true,workflowGuid:value=>value===vendor?vendor:'',
     palCatFromNote:() => 'ACT', dvOpt:(r,k) => r[k], DV_PAL_ST:{1:'Submitted'},
     save() {}, render() {}, palInit() {}, dvMapPalProduct:r => r,
     portalRows:async url => url.includes('cicapos_palapplications?') ? rows : [],
@@ -44,10 +40,10 @@ function setup() {
   assert.match(rendered, /Safety camera/);
   assert.match(rendered, /data-act="palReqOpen" data-id="live-pal"/);
 
-  setRows([{cicapos_palapplicationid:'new-pal', cicapos_name:'PAL-TEST-002', cicapos_status:1,_cicapos_applicantid_value:'00000002-2222-4222-8222-222222222222'}]);
+  setRows([{cicapos_palapplicationid:'new-pal', cicapos_name:'PAL-TEST-002', cicapos_status:1}]);
   await ctx.ensurePalRequests(true);
   assert.equal(ctx.S.palApps[0].ref, 'PAL-TEST-002');
-  const draft = {id:'draft', _localId:'draft-alias', status:'Draft',companyId:'00000002-2222-4222-8222-222222222222'};
+  const draft = {id:'draft', _localId:'draft-alias', status:'Draft'};
   ctx.S.palApps.push(draft);
   setRows([]);
   await ctx.ensurePalRequests(true);
