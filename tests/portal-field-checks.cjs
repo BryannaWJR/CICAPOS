@@ -9,21 +9,44 @@ assert.ok(fs.readFileSync('portal/cic-portal-app---site-9m48j/web-pages/flow/con
 const clone=x=>JSON.parse(JSON.stringify(x));
 function fixture(){
  const listeners={}, nodes=new Map(), root={querySelectorAll:()=>fields}, fields=[];
+ let clock=0,timerId=0;const timers=new Map();
  const d={sh:[],otpE:true,otpM:true}, a={id:'a',companyId:'co',project:'Site',schemes:['ACT'],items:[],docs:[]};
  let page='register', step='4', connected=false, response={source:'local-stub',pass:true,issues:[],fields:{}}, picked={fileName:'BR.pdf',fileBase64:'JVBERi0xLjQ='};
- const events=[],writes=[],api=[],c={window:null,console,WeakMap,Set,JSON,Date,Promise,UI:{},S:{},registrationFieldApplicable:()=>true,rule:()=>10,now:()=>new Date('2026-12-21'),route:()=>({area:'p',parts:page==='register'?['register']:['apply','a',step]}),inCompanyRegistration:()=>false,registrationDraft:()=>d,registrationOwner:()=>null,regKeep:()=>d,storeRegistrationDraft:x=>writes.push(clone(x)),save(){},myCo:()=>({id:'co'}),app:()=>a,esc:String,toast:(...x)=>events.push(x),workflowConnected:()=>connected,workflowUnavailable:()=>events.push(['closed']),fld:()=>'',render(){},paintModal(){},modal(html){c.UI.modal={html};},go:h=>events.push(['go',h]),setTimeout:()=>1,clearTimeout(){},HK_BANKS:['004 The Hongkong and Shanghai Banking Corporation'],A:{regSubmit:()=>events.push(['submit']),wSubmit:()=>events.push(['submit']),uxItemSave:()=>{events.push(['itemSave']);c.UI.modal=null;c.UI.itemEdit=null;}},CitfAi:{pickFile:async()=>picked,assist:async req=>{api.push(req);return typeof response==='function'?response(req):response;}},document:{querySelectorAll:s=>s==="input,textarea,select"?fields:[],querySelector:()=>null,getElementById:id=>nodes.get(id),createElement:()=>({dataset:{},setAttribute(){}}),addEventListener:(k,f)=>(listeners[k] ||= []).push(f)}};
+ const events=[],writes=[],api=[],c={location:{hostname:"localhost"},window:null,console,WeakMap,Set,JSON,Date,Promise,UI:{},S:{},registrationFieldApplicable:()=>true,rule:()=>10,now:()=>new Date('2026-12-21'),route:()=>({area:'p',parts:page==='register'?['register']:['apply','a',step]}),inCompanyRegistration:()=>false,registrationDraft:()=>d,registrationOwner:()=>null,regKeep:()=>d,storeRegistrationDraft:x=>writes.push(clone(x)),save(){},myCo:()=>({id:'co'}),app:()=>a,esc:String,toast:(...x)=>events.push(x),workflowConnected:()=>connected,workflowUnavailable:()=>events.push(['closed']),fld:()=>'',render(){},paintModal(){},modal(html){c.UI.modal={html};},go:h=>events.push(['go',h]),setTimeout(fn,ms){const id=++timerId;timers.set(id,{fn,at:clock+(Number(ms)||0)});return id;},clearTimeout(id){timers.delete(id);},HK_BANKS:['004 The Hongkong and Shanghai Banking Corporation'],A:{regSubmit:()=>events.push(['submit']),wSubmit:()=>events.push(['submit']),uxItemSave:()=>{events.push(['itemSave']);c.UI.modal=null;c.UI.itemEdit=null;}},CitfAi:{pickFile:async()=>picked,assist:async req=>{api.push(req);return typeof response==='function'?response(req):response;}},document:{querySelectorAll:s=>s==="input,textarea,select"?fields:[],querySelector:()=>null,getElementById:id=>nodes.get(id),createElement:()=>({dataset:{},setAttribute(){}}),addEventListener:(k,f)=>(listeners[k] ||= []).push(f)}};
  c.window=c;
  function field(name,value,type='text'){
   const f={name,value,type,tagName:'INPUT',dataset:{},labels:[{textContent:name}],getAttribute:()=>'',setAttribute(){},closest:s=>s==='#modalRoot'?(c.UI.modal?root:null):s==='label.chk'?null:s.includes('form')?root:root,insertAdjacentElement:(_p,n)=>nodes.set(n.id,n),focus(){events.push(['focus',name])},scrollIntoView(){}};
   fields.push(f);return f;
  }
  vm.createContext(c);vm.runInContext(presentation,c);vm.runInContext(source,c);
- return {c,d,a,api,events,writes,field,fields,nodes,setPage:x=>page=x,setStep:x=>step=x,setConnected:x=>connected=x,setResponse:x=>response=x,setFile:x=>picked=x,emit:(k,target)=>listeners[k].forEach(fn=>fn({target}))};
+ return {c,d,a,api,events,writes,field,fields,nodes,advance(ms){const target=clock+ms;for(;;){const hit=[...timers].filter(([,t])=>t.at<=target).sort((a,b)=>a[1].at-b[1].at)[0];if(!hit)break;clock=hit[1].at;timers.delete(hit[0]);hit[1].fn();}clock=target;},setPage:x=>page=x,setStep:x=>step=x,setConnected:x=>connected=x,setResponse:x=>response=x,setFile:x=>picked=x,emit:(k,target)=>listeners[k].forEach(fn=>fn({target}))};
 }
 (async()=>{
  const scoped=fixture();scoped.setResponse({source:'local-stub',pass:true,fields:{documentKind:'br',br:'12345678',branch:'000',brExpiry:'2027-12-01',nameEn:'Company',address:'Office'},issues:[{field:'bankAcct',severity:'error',message:'Bank account is required for the complete registration'}]});
  await scoped.c.A.regBR({});assert.equal(scoped.d._registrationUploads.br.state,'pass','a correct BR document does not inherit the separate bank document missing-field issue');
  const f=fixture(),{c,d}=f;
+ const production=fixture();production.c.location.hostname='site-9m48j.powerappsportals.com';production.setPage('funding');
+ const simulatedField=production.field('objective','A synthetic passing result');
+ await production.c.CitfFieldChecks.checkField(simulatedField);
+ assert.equal(production.a._fieldChecks.objective.state,'unavailable','production rejects simulated text checks');
+ const oldDocument=production.c.fundingDocumentStatus({ai:'ok',source:'local-stub',note:'Synthetic result'});
+ assert.match(oldDocument,/Check unavailable/);assert.doesNotMatch(oldDocument,/Local preview|Synthetic result/,'old preview documents do not render as completed results on production');
+ const idle=fixture();idle.setPage('funding');idle.setStep('1');const typed=idle.field('objective','');typed.tagName='TEXTAREA';
+ idle.c.CitfFieldChecks.paint();assert.equal([...idle.nodes.values()][0].hidden,true,'untouched application input has no pending label');
+ typed.value='First objective';idle.emit('input',typed);idle.advance(800);assert.equal(idle.api.length,0);
+ typed.value='Updated objective';idle.emit('input',typed);idle.advance(1199);assert.equal(idle.api.length,0);
+ idle.advance(1);await new Promise(setImmediate);assert.equal(idle.api.length,1,'idle input checks without focusout');assert.equal(idle.api[0].currentValues.value,'Updated objective');
+ typed.value='Blur check';idle.emit('input',typed);idle.emit('focusout',typed);await new Promise(setImmediate);idle.advance(1200);assert.equal(idle.api.length,2,'blur cancels the debounce instead of sending twice');
+ idle.emit('compositionstart',typed);typed.value='中文目標';idle.emit('input',typed);idle.advance(2000);assert.equal(idle.api.length,2,'IME composition is not submitted');
+ idle.emit('compositionend',typed);idle.advance(1200);await new Promise(setImmediate);assert.equal(idle.api.length,3,'composition end starts the idle delay');
+ typed.value='';idle.emit('input',typed);idle.advance(1200);assert.equal(idle.api.length,3,'clearing does not send empty content to AI');
+ typed.value='Leaving page';idle.emit('input',typed);idle.setStep('2');idle.advance(1200);assert.equal(idle.api.length,3,'navigation cancels the pending request');
+ const stateHtml=idle.c.fundingDocumentStatus;
+ assert.equal(stateHtml(null),'–');assert.match(stateHtml({ai:'busy'}),/Reading document/);
+ assert.match(stateHtml({ai:'ok',source:'rules'}),/Check unavailable/);assert.match(stateHtml({ai:'ok',source:'nova-compatible',note:'Type matches.'}),/Check completed/);
+ let created=0;const uploadButton={dataset:{act:'docUp',t:'NAR1'},parentElement:{querySelector:()=>null}};
+ idle.c.document.querySelectorAll=s=>s==='[data-act="docUp"]'?[uploadButton]:[];idle.c.document.createElement=()=>{created++;return {};};
+ idle.c.CitfFieldChecks.paint();assert.equal(created,0,'application upload actions never get generic status boxes');
  // Render and event coverage: choices and numeric/date/upload controls never get field hints.
  const excluded=fixture();excluded.setPage('funding');excluded.setStep('schemes');
  for(const type of ['checkbox','radio','number','date','file','password','hidden','select-one']){
@@ -75,7 +98,14 @@ function fixture(){
  assert.equal(c.CitfFieldChecks.typedValue('branch','000'),'000');assert.equal(c.CitfFieldChecks.typedValue('br','01234567'),'01234567');assert.equal(c.CitfFieldChecks.typedValue('bankAcct','001234567890'),'001234567890');assert.equal(c.CitfFieldChecks.typedValue('stmtDate','2026-12-01'),'2026-12-01');
  const email=f.field('cEmail','changed@example.com','email');d.cEmail=email.value;f.emit('input',email);
  assert.equal(d.otpE,false);assert.equal(f.writes.at(-1).otpE,false,'public manual edit and OTP invalidation persist together');
- await c.CitfFieldChecks.checkField(email);assert.equal(d._fieldChecks.cEmail.state,'warning');assert.equal(f.api.length,0,'contact values never go to text AI');
+ await c.CitfFieldChecks.checkField(email);assert.equal(d._fieldChecks?.cEmail,undefined,'registration has no per-field checking');assert.equal(f.api.length,0,'contact values never go to text AI');
+ f.emit('focusout',email);c.CitfFieldChecks.paint();
+ assert.equal(c.CitfFieldChecks.activeScope(email),null,'registration is excluded from live field checks');
+ assert.equal(f.nodes.size,0,'registration paint and blur add no field-check labels');
+ const invalidRegistration=fixture();invalidRegistration.field('br','123');
+ await invalidRegistration.c.A.regSubmit({dataset:{}});
+ assert.equal(invalidRegistration.c.UI.err.br,'Enter an 8-digit BR number.','format validation runs on submit');
+ assert.equal(invalidRegistration.api.length,0);assert.ok(!invalidRegistration.events.some(e=>e[0]==='submit'));
  const password=f.field('password','private','password');await c.CitfFieldChecks.checkField(password);assert.equal(f.api.length,0);
  f.setResponse({source:'local-stub',pass:true,issues:[],fields:{documentKind:'br',br:'12345678',bankAcct:'WRONG',nameEn:'Read company'}});
  await c.A.regBR({});assert.equal(d.br,'12345678');assert.equal(d.bankAcct,undefined,'BR cannot fill bank fields');

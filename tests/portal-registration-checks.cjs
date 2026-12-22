@@ -28,7 +28,7 @@ const valid={staff:'12',sizeDecl:true,mgName:'Manager',mgTitle:'Director',bankNa
  for(const publicDraft of [true,false]){
   const {c,formFor}=setup(publicDraft),d=c.run('registrationDraft()');Object.assign(d,{appCat:'Statutory organisation',_fieldChecks:{statOrg:{key:'statOrg',state:'error'}}});c.UI.err={statOrg:'Required',statOrd:'Required'};
   const el=formFor({appCat:'Statutory organisation'});el.value='Levy-paying contractor';c.A.regCat(el);
-  assert.equal(d.appCat,'Levy-paying contractor');assert.equal(d._fieldChecks.statOrg,undefined);assert.equal(d._fieldChecks.statOrd,undefined);assert.equal(c.UI.err.statOrg,undefined);assert.equal(c.UI.err.statOrd,undefined);
+  assert.equal(d.appCat,'Levy-paying contractor');assert.equal(d._fieldChecks?.statOrg,undefined);assert.equal(d._fieldChecks?.statOrd,undefined);assert.equal(c.UI.err.statOrg,undefined);assert.equal(c.UI.err.statOrd,undefined);
  }
  for(const publicDraft of [true,false])for(const [category,conditional] of categories){
   const {c,formFor}=setup(publicDraft),d=c.run('registrationDraft()');
@@ -38,7 +38,7 @@ const valid={staff:'12',sizeDecl:true,mgName:'Manager',mgTitle:'Director',bankNa
   for(const key of ['levyNo','stcsNo','consList','statOrg','statOrd'])if(!required.includes(key)){d._fieldChecks[key]={key,state:'error',message:'Old category error'};c.UI.err[key]='Old category error';}
   const el=formFor({...valid,...conditional,appCat:category}),count=Object.keys(c.S.companies).length;
   c.CitfFieldChecks.paint();
-  for(const key of ['levyNo','stcsNo','consList','statOrg','statOrd'])if(!required.includes(key)){assert.equal(d._fieldChecks[key],undefined);assert.equal(c.UI.err[key],undefined);}
+  for(const key of ['levyNo','stcsNo','consList','statOrg','statOrd'])if(!required.includes(key)){assert.equal(d._fieldChecks?.[key],undefined);assert.equal(c.UI.err[key],undefined);}
   await c.A.regSubmit(el);
   assert.equal(Object.keys(c.S.companies).length,count+1,JSON.stringify({publicDraft,category,errors:c.UI.err}));
   assert.equal(c.S.companies[c.S.lastReg].type,'Main Contractor','normal contractor type remains a valid existing registration input');
@@ -53,7 +53,7 @@ const valid={staff:'12',sizeDecl:true,mgName:'Manager',mgTitle:'Director',bankNa
   const secretE='SYNTHETIC-EMAIL-SECRET-7391',secretM='SYNTHETIC-MOBILE-SECRET-8264';
   f.formFor({...valid,codeE:secretE,codeM:secretM});
   for(const input of f.fields().filter(x=>/^code[EM]$/.test(x.name))){f.emit('input',input);await c.CitfFieldChecks.checkField(input);}
-  assert.ok(!d._fieldChecks.codeE && !d._fieldChecks.codeM);
+  assert.ok(!d._fieldChecks?.codeE && !d._fieldChecks?.codeM);
   c.A.regDraft(f.formFor({...valid,codeE:secretE,codeM:secretM}));
   assert.ok(!c.storage.get('cic-apos-proto-v3').includes(secretE));assert.ok(!c.storage.get('cic-apos-proto-v3').includes(secretM));
   c.run('CUR='+(publicDraft?'"#/p/register"':'"#/p/hub/register"'));

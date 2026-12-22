@@ -15,7 +15,7 @@ function setup() {
   const requests = [], pending = [], errors = {textContent:''};
   let pickerCalls = 0, saves = 0;
   const context = {
-    A:{}, UI:{}, Promise, Number,
+    A:{}, UI:{}, Promise, Number, location:{hostname:"localhost"},
     app:() => application, myCo:() => ({id:'company'}),
     itemAmt:entry => entry.qty * entry.unit, money:String,
     withPickedFile(_label, handle) {
@@ -45,8 +45,18 @@ function setup() {
     pickerCalls:() => pickerCalls, saves:() => saves};
 }
 const button = {dataset:{id:'app', it:'item', t:'Quotation'}};
-const result = {pass:true,fields:{amount:'100'},issues:[], source:'nova-test', notes:'Verified'};
+const result = {pass:true,fields:{amount:'100'},issues:[], source:'nova-compatible', notes:'Verified'};
 (async () => {
+  const word=setup();await word.context.A.docUp(button,{fileName:'quotation-template.docx',fileBase64:'PDF'});
+  assert.equal(word.requests.length,0,'Word templates must be exported to PDF before upload');assert.equal(word.application.docs.length,0);
+  const unknown=setup(),unknownRun=unknown.context.A.docUp(button);unknown.pending.shift()({...result,source:'rules'});await unknownRun;
+  assert.equal(unknown.application.docs[0].ai,'unavailable','local rules are not accepted as a completed live document check');
+  const production=setup();production.context.location.hostname='site-9m48j.powerappsportals.com';
+  const simulated=production.context.A.docUp(button);production.pending.shift()({...result,source:'local-stub'});await simulated;
+  assert.equal(production.application.docs[0].ai,'unavailable','production rejects simulated document results');
+  const duplicate=setup();duplicate.context.CitfAi.validateDocSlot=()=>[{code:'wrong_type',severity:'error',message:'Wrong document.'}];
+  const repeated=duplicate.context.A.docUp(button);duplicate.pending.shift()({...result,pass:false,issues:[{code:'wrong_type',severity:'error',message:'Wrong document.'}]});await repeated;
+  assert.equal(duplicate.application.docs[0].note.match(/Wrong document\./g).length,1,'document warnings are displayed once');
   const normal = setup();
   const clicked = normal.context.A.docUp(button, {type:'click', target:{}});
   assert.equal(normal.pickerCalls(), 1, 'DOM click events must open the file picker');
@@ -100,7 +110,7 @@ const result = {pass:true,fields:{amount:'100'},issues:[], source:'nova-test', n
   changed.context.UI.itemEdit.draft.qty=9;changed.pending[0](result);await old;
   assert.notEqual(changed.context.UI.itemEdit.documents[0].ai,'ok','An old quantity response must not pass the new quantity');
   changed.context.A.uxItemSave(button);assert.notEqual(changed.application.docs[0].ai,'ok');
-  const retained=setup();retained.context.UI.itemEdit={appId:'app',itemId:'item',draft:{...retained.item,qty:9,mismatchReason:''},documents:[{type:'Quotation',itemId:'item',ai:'ok',source:'nova-test',quotedAmount:100,checkKey:'old'}],reading:0};
+  const retained=setup();retained.context.UI.itemEdit={appId:'app',itemId:'item',draft:{...retained.item,qty:9,mismatchReason:''},documents:[{type:'Quotation',itemId:'item',ai:'ok',source:'nova-compatible',quotedAmount:100,checkKey:'old'}],reading:0};
   retained.context.A.uxItemSave(button);assert.equal(retained.application.docs[0].ai,'flag','Changing a previously checked quantity re-compares retained OCR total');
   const classified=setup();classified.context.UI.itemEdit={appId:'app',itemId:'item',draft:{...classified.item,mismatchReason:''},documents:[],reading:0};
   const wrong=classified.context.A.docUp(button,{fileName:'BR.pdf',fileBase64:'BR'});
