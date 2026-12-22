@@ -302,7 +302,7 @@
         if(errors.length){UI.err=Object.fromEntries(errors.map(e=>[e.key,e.message]));render();toast('Correct the required fields and formats before submitting.',true);return;}
         return original.call(A,el);
       }
-      if(el.dataset.fieldChecking==='true')return;
+      if(el.dataset.fieldChecking==='true' || action==='wSubmit' && (UI.dvSubmitting || fundingSubmitLoading.state))return;
       el.dataset.fieldChecking='true';
       try {
         const fields=formControls().filter(f=>!f.closest('#modalRoot'));
@@ -312,14 +312,15 @@
           for(const error of errors){const f=fields.find(f=>fieldKey(f)===error.key);checks(record)[error.key]={...error,label:fieldLabel(f),type:f.type,tagName:f.tagName,step:route().parts.at(-1),reviewOnly:!textControl(f)};}
           paintSummary();toast('Correct the required fields and formats before submitting.',true);return;
         }
+        if(action==='wSubmit')fundingSubmitLoading(true);
         const list=controls().filter(f=>!f.closest('#modalRoot')), snaps=list.map(snapshot);
         await Promise.all(list.map(f=>checkField(f)));
         await recheckSaved();
         if(el.isConnected===false || list.some((f,i)=>snapshot(f)!==snaps[i]))return;
         const bad=allRecords().flatMap(r=>Object.values(r._fieldChecks || {})).find(s=>['error','checking','pending','unavailable'].includes(s.state));
         if(bad){if(registrationRoute()){UI.err=Object.fromEntries(Object.values(registrationDraft()._fieldChecks || {}).filter(s=>s.state==='error').map(s=>[s.key,s.message]));render();}paintSummary();toast('Review the latest field checks before submitting.',true);return;}
-        return original.call(A,el);
-      } finally {delete el.dataset.fieldChecking;}
+        return await original.call(A,el);
+      } finally {if(action==='wSubmit')fundingSubmitLoading(false);delete el.dataset.fieldChecking;}
     };
   }
   window.CitfFieldChecks={checkField,paint,uploadRegistration,typedValue,localResult,activeScope};

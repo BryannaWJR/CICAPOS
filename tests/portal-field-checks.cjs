@@ -47,6 +47,10 @@ function fixture(){
  assert.match(combined,/data-item="item-2"/);assert.match(combined,/Points to review before you submit/);
  assert.doesNotMatch(combined,/Current field checks/,'review uses one combined issue area');
  const refreshed=review.c.fundingReviewChecks(review.a,[]);assert.doesNotMatch(refreshed,/Describe the benefits/,'resolved field results are removed on repaint');
+ review.c.reviewCheckItems=()=>[{kind:'Setting',text:'Outdoor installation.'},{kind:'Review',text:'Clarify the item use.'}];
+ const advisory=review.c.fundingReviewChecks(review.a,[]);
+ assert.match(advisory,/<li class="review-note"><span><b class="review-note-label">Setting<\/b>Outdoor installation\./);
+ assert.doesNotMatch(advisory,/class="ai-note-cat"/,'categorized advice is not laid out as a two-column Fix row');
  const production=fixture();production.c.location.hostname='site-9m48j.powerappsportals.com';production.setPage('funding');
  const simulatedField=production.field('objective','A synthetic passing result');
  await production.c.CitfFieldChecks.checkField(simulatedField);

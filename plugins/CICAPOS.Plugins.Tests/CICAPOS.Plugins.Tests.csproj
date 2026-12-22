@@ -18,6 +18,7 @@
     <Compile Include="../CICAPOS.Register/PortalWebFileDeployment.cs" Link="PortalWebFileDeployment.cs" />
     <Compile Include="../CICAPOS.Register/ScopedDeployment.cs" Link="ScopedDeployment.cs" />
     <Compile Include="../CICAPOS.Register/ImmutableCompanion.cs" Link="ImmutableCompanion.cs" />
+    <Compile Include="../CICAPOS.Register/SandboxMigration.cs" Link="SandboxMigration.cs" />
     <Compile Include="../CICAPOS.Register/AppSitemapDeployment.cs" Link="AppSitemapDeployment.cs" />
     <Compile Include="../CICAPOS.Register/DeployAuthentication.cs" Link="DeployAuthentication.cs" />
     <None Include="../../tests/fixtures/d365-sitemap.xml" Link="fixtures/d365-sitemap.xml" CopyToOutputDirectory="PreserveNewest" />

@@ -212,8 +212,8 @@ h3{margin:0;font-size:15px}
 .modal-x{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;z-index:2}
 .modal-x:hover{color:var(--ink);background:var(--line-2)}
 #modalRoot .modal>h2:first-of-type,.scrim>.modal>h2:first-of-type{padding-right:36px;margin-right:8px}
-.toast{position:fixed;right:20px;bottom:20px;z-index:90;background:var(--ok);color:#fff;border-radius:6px;padding:12px 18px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:360px}
-.toast.err{background:var(--err)}
+.citf-toast{position:fixed;right:20px;bottom:20px;z-index:90;background:var(--ok);color:#fff;border-radius:6px;padding:12px 18px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:360px}
+.citf-toast.err{background:var(--err)}
 .phone{width:340px;max-width:100%;border:10px solid #1F2933;border-radius:32px;overflow:hidden;background:var(--bg);margin:0 auto}
 .phone .top{background:var(--navy);color:#fff;padding:14px;font-weight:700}
 .phone .in{padding:18px;display:flex;flex-direction:column;gap:12px}
@@ -1605,7 +1605,7 @@ function email(key, to, vars, extra) { const t = TPL[key]; const fill = s => s.r
   const tpl = S.masters.templates.find(x => x.name === ({query:'Request for information', coRfi:'Request for information', coApproved:'Company approved', result:'Application result – approval', drApproved:'DR approved – pending transfer', paid:'Payment made', review:'Annual review invitation'}[key]));
   S.emails.unshift(Object.assign({id:uid('e'), to, subject:fill(t[0]), body:fill(t[1]), time:now().toISOString(), status:tpl && tpl.send === 'Manual' ? 'Queued' : 'Sent'}, extra || {})); }
 function toast(msg, isErr) { UI.toastMsg = {msg, err:!!isErr}; clearTimeout(UI._t); UI._t = setTimeout(() => { UI.toastMsg = null; paintToast(); }, 3400); paintToast(); }
-function paintToast() { const r = document.getElementById('toastRoot'); r.innerHTML = UI.toastMsg ? `<div class="toast ${UI.toastMsg.err ? 'err' : ''}" role="status">${esc(UI.toastMsg.msg)}</div>` : ''; }
+function paintToast() { const r = document.getElementById('toastRoot'); r.innerHTML = UI.toastMsg ? `<div class="citf-toast ${UI.toastMsg.err ? 'err' : ''}" role="status">${esc(UI.toastMsg.msg)}</div>` : ''; }
 function modal(html, wide) { UI.modal = {html, wide}; paintModal(); setTimeout(() => { const f = document.querySelector('.modal input:not([type=hidden]), .modal textarea, .modal select, .modal button'); f && f.focus(); }, 30); }
 /* MODAL_X_FIX_v3 */
 function paintModal() { const r = document.getElementById('modalRoot'); r.innerHTML = UI.modal ? `<div class="scrim" data-act="scrim"><div class="modal ${UI.modal.wide ? 'wide' : ''} ${route().area === 'd' ? 'u-dlg' : ''}" role="dialog" aria-modal="true" data-form><button type="button" class="modal-x" data-act="close" aria-label="Close">×</button>${UI.modal.html}</div></div>` : ''; }

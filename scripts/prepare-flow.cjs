@@ -15,7 +15,7 @@ function packStrings(code) {
     if(!node || typeof node!=='object')return;
     const value=node.type==='Literal' && typeof node.value==='string' ? node.value
       : node.type==='TemplateLiteral' && !node.expressions.length ? node.quasis[0].value.cooked : null;
-    if(value && value.length>=32 && parent?.type!=='TaggedTemplateExpression' && !(parent?.type==='Property' && parent.key===node && !parent.computed)) {
+    if(value && value.length>=16 && parent?.type!=='TaggedTemplateExpression' && !(parent?.type==='Property' && parent.key===node && !parent.computed)) {
       if(!seen.has(value)){seen.set(value,values.length);values.push(value);}
       positions.push({start:node.start,end:node.end,index:seen.get(value)});return;
     }

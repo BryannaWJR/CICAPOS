@@ -44,6 +44,84 @@ static class PortalWebFileDeployment
         return PrepareAsset(service,reference.Hash,input,requireExisting);
     }
 
+    // Exclusive one-time migration contract: creation or byte-identical no-op, never overwrite.
+    internal sealed record MigrationPlan(Plan Asset, string Metadata, bool Existing, string Version, bool Empty = false);
+    internal static MigrationPlan PrepareMigration(IOrganizationService service, string html, byte[] bytes, bool recoverEmpty = false)
+    {
+        ScopedDeployment.Need(ScopedDeployment.Hash(bytes) == SandboxMigration.Companion
+            && ReferenceHash(html) == SandboxMigration.Companion, "MIGRATION_COMPANION_NOT_REVIEWED");
+        var query = new QueryExpression("powerpagecomponent")
+        { ColumnSet = new ColumnSet("name", "content", "powerpagecomponenttype", "powerpagesiteid", "versionnumber", "filecontent") };
+        query.Criteria.FilterOperator = LogicalOperator.Or;
+        query.Criteria.AddCondition("powerpagecomponentid", ConditionOperator.In, FileId, CssId);
+        var allFiles = query.Criteria.AddFilter(LogicalOperator.And);
+        allFiles.AddCondition("powerpagesiteid", ConditionOperator.Equal, SiteId);
+        allFiles.AddCondition("powerpagecomponenttype", ConditionOperator.Equal, 3);
+        var inventory = service.RetrieveMultiple(query);
+        ScopedDeployment.Need(!inventory.MoreRecords, "MIGRATION_WEBFILE_INVENTORY_INCOMPLETE");
+        bool Reserved(string? name) => name != null && new[] { Name, "citf-portal.css" }
+            .Contains(Uri.UnescapeDataString(name).Trim('/'), StringComparer.OrdinalIgnoreCase);
+        var relevant = inventory.Entities.Where(row => row.Id == FileId || row.Id == CssId
+            || Reserved(row.GetAttributeValue<string>("name"))
+            || Reserved(JsonNode.Parse(row.GetAttributeValue<string>("content") ?? "{}")?["partialurl"]?.ToString())).ToArray();
+        ScopedDeployment.Need(relevant.Count(row => row.Id == CssId) == 1
+            && relevant.Select(row => row.Id).Distinct().Count() == relevant.Length, "MIGRATION_WEBFILE_TEMPLATE_AMBIGUOUS");
+        foreach (var row in relevant)
+        {
+            var name = row.Id == FileId ? Name : row.Id == CssId ? "citf-portal.css" : "";
+            var owner = row.GetAttributeValue<EntityReference>("powerpagesiteid");
+            var node = JsonNode.Parse(row.GetAttributeValue<string>("content") ?? "{}")!;
+            ScopedDeployment.Need(name != "" && row.LogicalName == "powerpagecomponent" && row.GetAttributeValue<string>("name") == name
+                && owner?.LogicalName == "powerpagesite" && owner.Id == SiteId
+                && row.GetAttributeValue<OptionSetValue>("powerpagecomponenttype")?.Value == 3
+                && node["partialurl"]?.ToString() == name
+                && (node["filename"] == null || node["filename"]?.ToString() == name)
+                && (node["name"] == null || node["name"]?.ToString() == name), "MIGRATION_WEBFILE_IDENTITY_CONFLICT");
+            ScopedDeployment.Version(row);
+        }
+        var existing = relevant.SingleOrDefault(row => row.Id == FileId);
+        ScopedDeployment.Need(!recoverEmpty || existing != null, "MIGRATION_EMPTY_DEPENDENCY_MISSING");
+        var asset = Prepare(service, html, bytes, existing != null);
+        if (existing != null)
+        {
+            var existingMetadata = JsonNode.Parse(existing.GetAttributeValue<string>("content")!)!;
+            ScopedDeployment.Need(existingMetadata["filename"]?.ToString() == Name && existingMetadata["name"]?.ToString() == Name
+                && existingMetadata["hiddenfromsitemap"]?.GetValue<bool>() == true
+                && existingMetadata["excludefromsearch"]?.GetValue<bool>() == true
+                && existingMetadata["enabletracking"]?.GetValue<bool>() == false, "MIGRATION_EXISTING_COMPANION_METADATA_CONFLICT");
+            if (recoverEmpty)
+            {
+                // Only the exact empty record left by the recorded failed upload may be filled.
+                ScopedDeployment.Need(!existing.Contains("filecontent") && ScopedDeployment.Version(existing) == "10459708",
+                    "MIGRATION_EMPTY_DEPENDENCY_CHANGED");
+                return new MigrationPlan(asset, asset.Metadata, true, ScopedDeployment.Version(existing), true);
+            }
+            ScopedDeployment.Need(Download(service, existing.ToEntityReference(), 65536).SequenceEqual(bytes),
+                "MIGRATION_EXISTING_COMPANION_CONFLICT");
+            return new MigrationPlan(asset, asset.Metadata, true, ScopedDeployment.Version(existing));
+        }
+        var metadata = JsonNode.Parse(asset.Metadata)!.AsObject();
+        metadata["hiddenfromsitemap"] = true; metadata["excludefromsearch"] = true; metadata["enabletracking"] = false;
+        asset = new Plan(bytes, asset.Hash, metadata.ToJsonString(), false);
+        return new MigrationPlan(asset, asset.Metadata, false, "missing");
+    }
+
+    internal static void ApplyMigration(IOrganizationService service, MigrationPlan captured)
+    {
+        var html = "<script src=\"/" + Name + "?v=" + captured.Asset.Hash + "\"></script>";
+        var current = PrepareMigration(service, html, captured.Asset.CopyBytes(), captured.Empty);
+        ScopedDeployment.Need(current.Metadata == captured.Metadata && current.Existing == captured.Existing
+            && current.Version == captured.Version, "MIGRATION_DEPENDENCY_DRIFT");
+        if (current.Empty)
+            UploadAndVerify(service, new EntityReference("powerpagecomponent", FileId), Name,
+                current.Asset.CopyBytes(), "application/javascript", current.Asset.Hash);
+        else if (current.Existing) return; // Never overwrite an existing payload.
+        else Apply(service, current.Asset); // Fixed-GUID Create once; upload once and read back.
+        ScopedDeployment.Need(VerifyExisting(service, html) == captured.Asset.Hash, "MIGRATION_DEPENDENCY_READBACK_MISMATCH");
+        var final = PrepareMigration(service, html, captured.Asset.CopyBytes());
+        ScopedDeployment.Need(final.Existing && final.Metadata == captured.Metadata, "MIGRATION_DEPENDENCY_METADATA_READBACK_MISMATCH");
+    }
+
     static Plan PrepareAsset(IOrganizationService service, string expectedHash, byte[] input, bool requireExisting)
     {
         var bytes = input.ToArray();

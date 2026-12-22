@@ -1,0 +1,21 @@
+// Actual page scripts and actions in the offline browser; no tenant or network writes.
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const setup=fs.readFileSync('tests/prepare-flow-test.cjs','utf8').split('(async () =>')[0],holder={require,console,__dirname,process,URL,URLSearchParams,Blob,TextEncoder,TextDecoder};
+vm.runInNewContext(setup+';globalThis.h={browser,source};',holder);
+const b=holder.h.browser(holder.h.source),c=b.c;
+let home=c.document.getElementById('app').innerHTML;assert.match(home,/data-e="mandy.chan@cic.example.com"/);assert.doesNotMatch(home,/data-e="company.admin.preview@example.com"/);
+c.A.fillLogin({dataset:{e:'mandy.chan@cic.example.com'}});assert.equal(c.UI.login.email,'mandy.chan@cic.example.com');assert.equal(c.UI.login.pw,'Passw0rd!');
+c.A.login(b.form({email:c.UI.login.email,pw:c.UI.login.pw}));assert.equal(c.location.hash,'#/p/internal');
+let page=c.document.getElementById('app').innerHTML;assert.match(page,/officer-board/);assert.doesNotMatch(page,/CITF-2027-00057/,'Mandy queue lists only assigned applications');assert.match(page,/Awaiting your reply/);assert.match(page,/Reminder due/);assert.doesNotMatch(page,/<th>Days since submission/);
+c.A.internalStatusPick({dataset:{status:'Vetting in progress'}});assert.equal(c.UI.internalStatus,'Vetting in progress');assert.match(c.document.getElementById('app').innerHTML,/aria-pressed="true"/);
+c.A.internalStatusPick({dataset:{status:'Vetting in progress'}});assert.equal(c.UI.internalStatus,'');
+c.A.internalEnqPick({dataset:{status:'Reminder due'}});assert.equal(c.location.hash,'#/p/internal/enquiries');assert.equal(c.UI.enqStatus,'Reminder due');
+c.A.internalEnqAll();assert.equal(c.UI.enqStatus,'');let enquiryPage=c.document.getElementById('app').innerHTML;assert.doesNotMatch(enquiryPage,/id="enq-status"|id="enq-owner"|POC:|enq-result/);assert.match(enquiryPage,/<div class="row between">/);
+const a=vm.runInContext('internalAssigned().find(a=>a.officer==="Mandy Chan"&&a.status==="Vetting in progress")',c);assert.ok(a);
+c.go('#/p/internal/'+a.id);page=c.document.getElementById('app').innerHTML;assert.match(page,/Your work/);assert.ok(page.indexOf('Your work')<page.indexOf('AI-generated Summary'));
+const keys=vm.runInContext('internalReviewChecks(app('+JSON.stringify(a.id)+')).map(k=>k.id)',c);
+const old=JSON.stringify(a);for(const k of ['basics','ai','prices',...keys])c.A.internalReviewCheck({dataset:{id:a.id,k},checked:true});
+assert.equal(JSON.stringify(a),old,'UI review checks do not forge persisted checklist or decision data');assert.match(c.document.getElementById('app').innerHTML,/Recommend to reviewer/);
+a._live=true;c.render();assert.match(c.document.getElementById('app').innerHTML,/data-act="internalRecommend"[^>]*disabled/);c.A.internalRecommend({dataset:{id:a.id}});assert.equal(a.status,'Vetting in progress','live workflow cannot report a local recommendation as saved');
+const state=JSON.stringify(c.UI.internalReviews);c.UI.internalOfficer='Kelly Lau';c.UI.d365User='Kelly Lau (PAL Application Vetting Officer)';c.A.internalReviewCheck({dataset:{id:a.id,k:'basics'},checked:false});assert.equal(JSON.stringify(c.UI.internalReviews),state,'another officer cannot change the review');
+console.log('PASS actual Internal UI: Mandy demo selection/login; summary cards and filters; enquiry navigation; detail order; checked state; existing record unchanged; foreign/live action guards.');
