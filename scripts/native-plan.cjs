@@ -202,7 +202,8 @@ function verify(expected,actual,rows){
       if(p.startsWith('table-permissions/')&&p.endsWith('.yml')){
         const rec=index.byPath.get(p);I.check(rec?.length===1,'PERMISSION_RECORD_AMBIGUOUS');
         result.set('tablepermission:'+rec[0].id,JSON.stringify(normalize(rec[0].row)));
-      }else if(p.endsWith('.yml'))result.set(p,JSON.stringify(normalize(I.parse(b))));
+      }else if(p==='sitesetting.yml')result.set(p,JSON.stringify(normalize(I.parse(b).sort((a,b)=>a.adx_sitesettingid.localeCompare(b.adx_sitesettingid)))));
+      else if(p.endsWith('.yml'))result.set(p,JSON.stringify(normalize(I.parse(b))));
       else result.set(p,sha(b));
     }return result;
   };
