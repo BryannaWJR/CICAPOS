@@ -73,6 +73,20 @@ function browser(html) {
   }
   for (const b of [original, compact]) b.c.A.login(b.form({ email: 'company.admin.preview@example.com', pw: 'wrong' }));
   same();
+  // A Power Pages hostname must retain the restored POC pages after the rollback.
+  for (const b of [original, compact]) {
+    b.c.location.hostname = 'site-9m48j.powerappsportals.com';
+    b.c.A.login(b.form({email:'carmen.lau@harbourbuild.example.com',pw:'Passw0rd!'}));
+    b.c.go('#/p/messages');
+    assert.match(b.c.document.getElementById('app').innerHTML, /Chat Topics/);
+    assert.doesNotMatch(b.c.document.getElementById('app').innerHTML, /Open your saved questions and CIC answers/);
+    b.c.A.signOut();
+    b.c.A.login(b.form({email:'grace.ho@smartsite.example.com',pw:'Passw0rd!'}));
+    assert.match(b.c.document.getElementById('app').innerHTML, /Pre-approved List/);
+    assert.doesNotMatch(b.c.document.getElementById('app').innerHTML, /current supplier view could not be verified/);
+    b.c.A.signOut();
+  }
+  same();
   // The fallback script uses global go; the AI bootstrap uses window.CitfAi.
   assert.equal(typeof compact.c.go, 'function');
   assert.equal(typeof compact.c.CitfAi.saveNovaConfig, 'function');

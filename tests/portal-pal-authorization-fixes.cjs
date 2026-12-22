@@ -8,8 +8,8 @@ const tick=()=>new Promise(setImmediate),clone=x=>JSON.stringify(x);
 const ACCOUNT='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',OTHER='bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',CONTACT='cccccccc-cccc-cccc-cccc-cccccccccccc';
 function connected(t,owner=ACCOUNT,company=ACCOUNT){
  const c=t.c;c.workflowConnected=()=>true;c.CITF_NATIVE_CASE_READY='true';c.CITF_PORTAL_USER={contactId:CONTACT,accountId:ACCOUNT};c.dvPortalUser=()=>c.CITF_PORTAL_USER;
- vm.runInContext(flow.slice(flow.indexOf('function workflowSessionSignal()'),flow.indexOf('function workflowReadCurrent(')),c);
- vm.runInContext(flow.slice(flow.indexOf('function palStill(access)'),flow.indexOf('async function dvReadPal(')),c);
+ vm.runInContext(flow.match(/function workflowSessionSignal\(\) \{[\s\S]*?\n\}/)[0],c);
+ vm.runInContext(flow.match(/function palStill\(access\) \{[\s\S]*?\n\}/)[0],c);
  c.CitfPalHost.signal=c.workflowSessionSignal;c.CitfPalHost.still=c.palStill;c.CitfPalHost.access={principal:c.CITF_PORTAL_USER,contactId:CONTACT,signal:c.workflowSessionSignal(),accountId:ACCOUNT};
  t.p.companyId=owner;c.myCo=()=>({id:company,nameEn:'Synthetic authorized company'});return t;
 }

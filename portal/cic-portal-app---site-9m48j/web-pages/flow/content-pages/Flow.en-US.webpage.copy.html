@@ -9857,6 +9857,22 @@ document.addEventListener('focusout',e => { const menu=e.target.closest?.('.comp
 document.addEventListener('click',e => { document.querySelectorAll('.company-portal .co-menu.open').forEach(menu=>{ if (!menu.contains(e.target)) setCompanyMenu(menu,false); }); });
 document.addEventListener('keydown',e => { if (e.key === 'Escape') document.querySelectorAll('.company-portal .co-menu.open').forEach(menu=>{ setCompanyMenu(menu,false); menu.querySelector('.co-logo')?.focus(); e.preventDefault(); }); });
 window.addEventListener('resize',()=>document.querySelectorAll('.company-portal .co-menu.open').forEach(positionCompanyMenu));
+// Retain the later field-checker's APIs after reverting the connected UI rollout.
+// Page actions follow their original POC implementations on every portal host.
+function workflowGuid(value) {
+  const raw = String(value || '').replace(/^\{([0-9a-f-]+)\}$/i, '$1');
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw) ? raw.toLowerCase() : '';
+}
+function workflowConnected() { return false; }
+function workflowUnavailable(message) { toast(message, true); return false; }
+function workflowSessionSignal() {
+  const u = window.CITF_PORTAL_USER || {};
+  return workflowGuid(u.contactId) + '|' + String(u.accountId || '');
+}
+const PAL_ACCESS_STATE = null;
+function palStill(access) {
+  return window.CITF_NATIVE_CASE_READY === 'true' && access && access.principal === window.CITF_PORTAL_USER && access.contactId === workflowGuid(dvPortalUser().contactId) && access.signal === workflowSessionSignal();
+}
 if (!CUR) CUR = curHash() || DEFAULT_ROUTE;
 try {
   var bootName = sessionStorage.getItem('citf-boot-user');
