@@ -96,9 +96,30 @@ function manifests(files){
     I.check(rows.get(table)?.has(rec.id),'PAC_TRACKING_COMPONENT_MISSING');
   }
 }
+// Two registration settings were recreated in this existing site before native
+// release history began. Accept only this explicit source-ID correction; never
+// infer a replacement from a matching name, and retain normal value merging.
+function reconcileRegistrationSettingIds(baseline,candidate,liveFiles){
+  const file='sitesetting.yml';if(!baseline.has(file)||!candidate.has(file)||!liveFiles.has(file))return;
+  const before=I.parse(baseline.get(file)),next=I.parse(candidate.get(file)),live=I.parse(liveFiles.get(file));
+  const aliases=[
+    ['Webapi/cicapos_companyregistration/enabled','a5100001-e2e1-4111-8111-6045bd5911d1','fae99870-b1ef-f111-84e9-6045bd5918b8'],
+    ['Webapi/cicapos_companyregistration/fields','a5100001-e2e1-4111-8111-6045bd5911d2','fee99870-b1ef-f111-84e9-6045bd5918b8']
+  ];
+  let changed=false;
+  for(const [name,oldId,id] of aliases){
+    const row=before.find(r=>r.adx_sitesettingid===oldId);
+    if(!row||!next.some(r=>r.adx_sitesettingid===id))continue;
+    I.check(row.adx_name===name&&next.filter(r=>r.adx_name===name).length===1&&next.find(r=>r.adx_sitesettingid===id)?.adx_name===name,'REGISTRATION_SETTING_SOURCE_ID_MISMATCH');
+    I.check(!live.some(r=>r.adx_sitesettingid===oldId)&&live.filter(r=>r.adx_name===name).length===1&&live.find(r=>r.adx_sitesettingid===id)?.adx_name===name,'REGISTRATION_SETTING_LIVE_ID_MISMATCH');
+    row.adx_sitesettingid=id;changed=true;
+  }
+  if(changed)baseline.set(file,Buffer.from(YAML.stringify(before)));
+}
 function plan(request,liveFiles){
   manifests(liveFiles);
   const baseline=decode(request.baseline),candidate=decode(request.candidate);
+  reconcileRegistrationSettingIds(baseline,candidate,liveFiles);
   const changed=new Set(request.plan.rows.filter(r=>r.domain==='native').map(r=>r.path.slice(prefix.length)));
   const identities=files=>new Map([...files].filter(([p,b])=>{
     if(!p.endsWith('.yml')||p.startsWith('.portalconfig/'))return false;

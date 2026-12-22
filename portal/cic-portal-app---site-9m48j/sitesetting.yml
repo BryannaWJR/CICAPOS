@@ -237,10 +237,10 @@
   adx_sitesettingid: a5100001-e2e1-4111-8111-6045bd5911c6
   adx_value: cicapos_preapprovedproductid,cicapos_name,cicapos_code,cicapos_status,cicapos_unitprice,cicapos_origin,cicapos_listedon,cicapos_schemeid,cicapos_vendorid,cicapos_is4s
 - adx_name: Webapi/cicapos_companyregistration/enabled
-  adx_sitesettingid: a5100001-e2e1-4111-8111-6045bd5911d1
+  adx_sitesettingid: fae99870-b1ef-f111-84e9-6045bd5918b8
   adx_value: true
 - adx_name: Webapi/cicapos_companyregistration/fields
-  adx_sitesettingid: a5100001-e2e1-4111-8111-6045bd5911d2
+  adx_sitesettingid: fee99870-b1ef-f111-84e9-6045bd5918b8
   adx_value: cicapos_companyregistrationid,cicapos_name,cicapos_legalname,cicapos_legalnamezh,cicapos_brnumber,cicapos_branchcode,cicapos_brexpiry,cicapos_companytype,cicapos_status,cicapos_submittedon,cicapos_registeredaddress,cicapos_correspondenceaddress,cicapos_website,cicapos_emaildomain,cicapos_contactname,cicapos_contacttitle,cicapos_contactemail,cicapos_contactmobile,cicapos_contactphone,cicapos_accountid
 - adx_name: CICAPOS/NativeIntakeReady
   adx_sitesettingid: c2030001-0000-4000-8000-000000000001

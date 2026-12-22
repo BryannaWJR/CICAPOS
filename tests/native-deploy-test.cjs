@@ -25,6 +25,25 @@ function fixture(){
 const encoded=m=>Object.fromEntries([...m].map(([p,b])=>[prefix+p,b.toString('base64')]));
 function request(base,candidate,paths){return {baseline:encoded(base),candidate:encoded(candidate),plan:{domains:['native'],rows:paths.map(p=>({path:prefix+p,domain:'native'}))}};}
 const base=fixture(),candidate=new Map(base),paths=[];
+{
+ const before=fixture(),next=new Map(before),live=new Map(before);
+ const names=['Webapi/cicapos_companyregistration/enabled','Webapi/cicapos_companyregistration/fields'];
+ const old=['a5100001-e2e1-4111-8111-6045bd5911d1','a5100001-e2e1-4111-8111-6045bd5911d2'];
+ const actual=['fae99870-b1ef-f111-84e9-6045bd5918b8','fee99870-b1ef-f111-84e9-6045bd5918b8'];
+ const settings=I.parse(before.get('sitesetting.yml')).concat(names.map((name,i)=>({adx_sitesettingid:old[i],adx_name:name,adx_value:i?'old-fields':'true'})));
+ before.set('sitesetting.yml',Buffer.from(YAML.stringify(settings)));
+ const corrected=settings.map(r=>({...r,adx_sitesettingid:actual[old.indexOf(r.adx_sitesettingid)]||r.adx_sitesettingid}));
+ live.set('sitesetting.yml',Buffer.from(YAML.stringify(corrected)));
+ next.set('sitesetting.yml',Buffer.from(YAML.stringify(corrected.map(r=>({...r,adx_value:r.adx_name===names[1]?'new-fields':r.adx_value})))));
+ const req=request(before,next,['sitesetting.yml']);
+ const planned=P.plan(req,stamp(live));assert.equal(I.parse(planned.files.get('sitesetting.yml')).find(r=>r.adx_name===names[1]).adx_value,'new-fields');
+ const wrong=new Map(live);wrong.set('sitesetting.yml',Buffer.from(YAML.stringify(corrected.map(r=>({...r,adx_name:r.adx_sitesettingid===actual[1]?'Another/setting':r.adx_name})))));
+ assert.throws(()=>P.plan(req,stamp(wrong)),/REGISTRATION_SETTING_LIVE_ID_MISMATCH/);
+ const conflict=new Map(live);conflict.set('sitesetting.yml',Buffer.from(YAML.stringify(corrected.map(r=>({...r,adx_value:r.adx_name===names[1]?'unreviewed-fields':r.adx_value})))));
+ assert.throws(()=>P.plan(req,stamp(conflict)),/NATIVE_FIELD_CONFLICT/);
+ const duplicate=new Map(live);duplicate.set('sitesetting.yml',Buffer.from(YAML.stringify([...corrected,{adx_sitesettingid:id(90),adx_name:names[1],adx_value:'old-fields'}])));
+ assert.throws(()=>P.plan(req,stamp(duplicate)),/REGISTRATION_SETTING_LIVE_ID_MISMATCH/);
+}
 for(let n=10;n<16;n++){
   const p=`table-permissions/p${n}.tablepermission.yml`,row=I.parse(candidate.get(p));row.adx_read=true;candidate.set(p,Buffer.from(YAML.stringify(row)));paths.push(p);
 }
