@@ -29,10 +29,15 @@ const valid={staff:'12',sizeDecl:true,mgName:'Manager',mgTitle:'Director',bankNa
   const minimal=Object.fromEntries(['nameEn','type','address','cName','cEmail','cMobile','br','branch','brExpiry','consent1'].map(k=>[k,valid[k]]));
   Object.assign(d,minimal,{otpE:true,otpM:true,brFile:'BR.pdf',sh:[{name:'Parsed shareholder',pct:'70'}]});
   const markup=c.run(publicDraft?'vRegister()':'companyPortalRegistration()');
-  assert.doesNotMatch(markup,/Application particulars|name="(?:appCat|mgName|bankAcct|sh0_name)"|Demo:/,'parsed NAR1 must not reveal unrelated registration requirements');
-  if(publicDraft){c.S.sessions.portal=null;assert.match(c.run('vRegister()'),/Sign in/,'public registration renders without a signed-in company');}
-  const count=Object.keys(c.S.companies).length;await c.A.regSubmit(formFor(minimal));
-  assert.equal(Object.keys(c.S.companies).length,count+1,'company registration submits with reference UI fields and verified contact details only');
+  if(publicDraft){for(const name of ['appCat','mgName','bankAcct','sh0_name'])assert.match(markup,new RegExp('name="'+name+'"'),'public registration restores '+name);}
+  else assert.doesNotMatch(markup,/Application particulars|name="(?:appCat|mgName|bankAcct|sh0_name)"|Demo:/,'Company Portal retains the reference simplified form');
+  if(publicDraft){c.S.sessions.portal=null;assert.match(c.run('vRegister()'),/data-registration-owner="public"/,'public registration renders without a signed-in company');}
+  const count=Object.keys(c.S.companies).length;
+  if(publicDraft){await c.A.regSubmit(formFor(minimal));assert.equal(Object.keys(c.S.companies).length,count,'full public form cannot submit incomplete particulars');Object.assign(d,{...valid,appCat:'Levy-paying contractor',levyNo:'LC-0123456',nar1:'NAR1.pdf',stmt:'Statement.pdf'});}
+  await c.A.regSubmit(formFor(publicDraft?{...valid,...minimal,appCat:'Levy-paying contractor',levyNo:'LC-0123456'}:minimal));
+  assert.equal(Object.keys(c.S.companies).length,count+1,'each independent form submits with its own requirements');
+  assert.equal(c.S.companies[c.S.lastReg].bank?.acct,publicDraft?valid.bankAcct:undefined);
+  assert.equal(c.S.companies[c.S.lastReg].mgmt?.name,publicDraft?valid.mgName:undefined);
  }
  const categories=[['Levy-paying contractor',{levyNo:'LC-0123456'}],['Registered specialist trade contractor / subcontractor',{stcsNo:'STCS-123'}],['Consultant',{consList:'AACSB'}],['Material supplier / other construction player',{}],['Statutory organisation',{statOrg:'Synthetic organisation',statOrd:'Synthetic Ordinance'}]];
  for(const publicDraft of [true,false]){
@@ -42,7 +47,7 @@ const valid={staff:'12',sizeDecl:true,mgName:'Manager',mgTitle:'Director',bankNa
  }
  for(const publicDraft of [true,false])for(const [category,conditional] of categories){
   const {c,formFor}=setup(publicDraft),d=c.run('registrationDraft()');
-  Object.assign(d,valid,conditional,{appCat:category,otpE:true,otpM:true,nar1:'Synthetic NAR1.pdf',stmt:'Synthetic statement.pdf',stmtDate:'2026-12-01'});
+  Object.assign(d,valid,conditional,{appCat:category,otpE:true,otpM:true,brFile:'BR.pdf',nar1:'Synthetic NAR1.pdf',stmt:'Synthetic statement.pdf',stmtDate:'2026-12-01'});
   const required=c.run('registrationCategoryFields(registrationDraft())');
   d._fieldChecks={};c.UI.err={};
   for(const key of ['levyNo','stcsNo','consList','statOrg','statOrd'])if(!required.includes(key)){d._fieldChecks[key]={key,state:'error',message:'Old category error'};c.UI.err[key]='Old category error';}

@@ -22,7 +22,7 @@ const embedded=html.slice(start,html.indexOf(end,start)+end.length);
   let row;
   c.fetch=async(url,options)=>{
    assert.equal(url,'/_api/cicapos_aiassistjobs');
-   const req=JSON.parse(options.body);assert.equal(req.cicapos_schemakey,'company_registration');
+   const req=JSON.parse(options.body);assert.ok(['company_registration','company_registration_page'].includes(req.cicapos_schemakey));
    return {ok:true,text:async()=>JSON.stringify({cicapos_fieldsjson:row.fieldsJson,cicapos_issuesjson:row.issuesJson,cicapos_source:row.source,cicapos_pass:row.pass})};
   };
   // Expose the existing private translator only in this VM. The portal's

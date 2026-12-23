@@ -11,7 +11,8 @@ http.createServer(async(req,res)=>{
     let body='';for await(const chunk of req)body+=chunk;const input=JSON.parse(body), values=JSON.parse(input.cicapos_currentvaluesjson || '{}');
     requests.push({action:input.cicapos_action,schema:input.cicapos_schemakey,docType:input.cicapos_doctype,file:input.cicapos_filename,bytes:input.cicapos_filebase64.length,values});
     let fields={},issues=[],pass=true, file=input.cicapos_filename || '';
-    if(input.cicapos_schemakey==='company_registration') {
+    if(input.cicapos_schemakey==='company_registration_page')fields=/br/i.test(file)?{br:'12345678',branch:'000',brExpiry:'2027-12-01',nameEn:'Synthetic Company Limited',address:'Synthetic Office'}:{nameEn:'Synthetic Company Limited'};
+    else if(input.cicapos_schemakey==='company_registration') {
       if(/nar1/i.test(file))fields={documentKind:'nar1',shareholdersJson:JSON.stringify([{name:'Synthetic Owner',kind:'Individual',pct:'100'}]),mgName:'Synthetic Director',mgTitle:'Director',bankAcct:'MUST NOT APPLY'};
       else if(/bank/i.test(file))fields={documentKind:'bank',bankName:'004',bankAcct:'123-456789-001',bankHolder:'Synthetic Company Limited',stmtDate:'2026-12-01',nameEn:'MUST NOT APPLY'};
       else if(/br/i.test(file))fields={documentKind:'br',br:'12345678',branch:'000',brExpiry:'2027-12-01',nameEn:'Synthetic Company Limited',address:'Synthetic Office',bankAcct:'MUST NOT APPLY'};
@@ -46,6 +47,8 @@ http.createServer(async(req,res)=>{
     S.enquiries=[{id:'reference-enquiry-1',ref:'ENQ-2027-01421',kind:'Unsolicited',channel:'Phone',companyName:'Apex Formwork Limited',appId:'',subject:'Can a formwork robot be funded if it is not yet pre-approved?',text:'Can a formwork robot be funded if it is not yet pre-approved?',status:'Awaiting CIC',owner:'Mandy Chan',on:'2026-12-20T10:00:00Z',due:'',replies:[],reminders:[],reminderStage:0},{id:'reference-enquiry-2',ref:'ENQ-2027-01388',kind:'Unsolicited',channel:'WhatsApp',companyName:'Harbour Build Engineering Limited',appId:'',subject:'Please confirm the quotation date for the safety cameras',text:'Please confirm the quotation date for the safety cameras',status:'Awaiting applicant',owner:'Mandy Chan',on:'2026-12-12T10:00:00Z',due:'2026-12-13',replies:[],reminders:[],reminderStage:0}];
     CUR='#/p/internal'+(new URLSearchParams(location.search).get('view')==='enquiries'?'/enquiries':'');location.hash=CUR;
   }
+  if(new URLSearchParams(location.search).get('fixture')==='company-registration'){S.sessions.portal=S.users.find(u=>u.email==='carmen.lau@harbourbuild.example.com').id;CUR='#/p/hub/register';location.hash=CUR;}
+  if(new URLSearchParams(location.search).get('fixture')==='public-registration'){S.sessions.portal=null;CUR='#/p/register';location.hash=CUR;}
   if(new URLSearchParams(location.search).get('fixture')==='notifications'){
     S.sessions.portal=S.users.find(u=>u.email==='carmen.lau@harbourbuild.example.com').id;
     CUR='#/p/hub/register';location.hash=CUR;

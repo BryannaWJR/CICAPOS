@@ -638,7 +638,8 @@ public class AiAssistTests
         Assert.Contains(AiFormSchemas.List(), s => s.Key == AiSchemaKeys.DisbursementRequest);
         Assert.Contains(AiFormSchemas.List(), s => s.Key == AiSchemaKeys.AnnualConfirmation);
         Assert.Contains(AiFormSchemas.List(), s => s.Key == "field_check");
-        Assert.Equal(12, AiFormSchemas.List().Count());
+        Assert.Contains(AiFormSchemas.List(), s => s.Key == "company_registration_page");
+        Assert.Equal(13, AiFormSchemas.List().Count());
     }
 
     [Fact]

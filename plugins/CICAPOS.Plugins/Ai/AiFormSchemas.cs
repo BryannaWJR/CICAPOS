@@ -27,6 +27,29 @@ public static class AiFormSchemas
                 F("mgTitle", "Management representative title")
             ]
         },
+        ["company_registration_page"] = new()
+        {
+            Key = "company_registration_page",
+            Title = "Current company registration page",
+            Fields =
+            [
+                F("br", "BR number"),
+                F("branch", "Branch code"),
+                F("brExpiry", "BR expiry date"),
+                F("nameEn", "Legal name (English)"),
+                F("nameTc", "Legal name (Traditional Chinese)"),
+                F("type", "Company type"),
+                F("domain", "Corporate email domain"),
+                F("website", "Official website"),
+                F("address", "Registered office address"),
+                F("corr", "Correspondence address"),
+                F("cName", "Designated contact full name"),
+                F("cTitle", "Designated contact title"),
+                F("cPhone", "Direct telephone"),
+                F("cEmail", "Official contact email"),
+                F("cMobile", "Contact mobile")
+            ]
+        },
         ["field_check"] = new()
         {
             Key = "field_check", Title = "One business text field quality check",

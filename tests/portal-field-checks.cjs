@@ -30,8 +30,8 @@ function fixture(){
  const firstRead=sequence.c.A.regBR({});await new Promise(setImmediate);
  await sequence.c.A.regNar({});assert.equal(sequence.api.length,1,'a second upload is blocked while registration extraction is running');
  finishRead({source:'local-stub',issues:[],fields:{documentKind:'br',br:'01234567',branch:'000',nameEn:'First document company'}});await firstRead;
- sequence.setResponse({source:'local-stub',issues:[],fields:{documentKind:'nar1',mgName:'Director',mgTitle:'Manager',br:'99999999',nameEn:'Must not overwrite BR'}});
- await sequence.c.A.regNar({});assert.equal(sequence.d.br,'01234567');assert.equal(sequence.d.nameEn,'First document company');assert.equal(sequence.d.mgName,'Director','later NAR1 fills its own fields');
+ sequence.setResponse({source:'local-stub',issues:[],fields:{documentKind:'nar1',cName:'Contact',cTitle:'Manager',mgName:'Not the contact',br:'99999999',nameEn:'Must not overwrite BR'}});
+ await sequence.c.A.regNar({});assert.equal(sequence.d.br,'01234567');assert.equal(sequence.d.nameEn,'First document company');assert.equal(sequence.d.cName,'Contact','later NAR1 fills current page contact fields');assert.equal(sequence.d.mgName,'Not the contact','public NAR1 fills the separate management representative without changing the designated contact');
  const previousFile=sequence.d.brFile;
  sequence.setResponse(()=>Promise.reject(new Error('Reading failed')));await sequence.c.A.regBR({});
  assert.equal(sequence.d.brFile,previousFile,'failed replacement keeps the previous attachment');assert.equal(sequence.d.br,'01234567');
@@ -137,9 +137,9 @@ function fixture(){
  await c.A.regBR({});assert.equal(d.br,'12345678');assert.equal(d.bankAcct,undefined,'BR cannot fill bank fields');
  d.nameEn='Manual answer';await c.A.regBR({});assert.equal(d.nameEn,'Manual answer');assert.equal(d._registrationUploads.br.state,'warning');
  c.A.regApplyExtracted({dataset:{slot:'br',token:String(d._registrationUploads.br.token)}});assert.equal(d.nameEn,'Read company');
- c.A.regAll();assert.match(c.UI.modal.html,/data-act="regBR"/);assert.match(c.UI.modal.html,/data-act="regNar"/);assert.match(c.UI.modal.html,/data-act="regStmt"/);c.UI.modal=null;
+ c.A.regAll();assert.match(c.UI.modal.html,/data-act="regBR"/);assert.match(c.UI.modal.html,/data-act="regNar"/);assert.match(c.UI.modal.html,/data-act="regStmt"/,'full public registration offers all three document slots');c.UI.modal=null;
  let finish;f.setResponse(()=>new Promise(r=>finish=r));const upload=c.A.regBR({});await new Promise(setImmediate);c.A.regFileClear({dataset:{slot:'br'}});finish({source:'local-stub',pass:true,issues:[],fields:{documentKind:'br',br:'87654321'}});await upload;assert.equal(d.brFile,undefined);assert.equal(d.br,'12345678','cleared late upload cannot overwrite answers');
- f.setResponse({source:'local-stub',pass:true,issues:[],fields:{documentKind:'bank',br:'87654321'}});await c.A.regBR({});assert.equal(d.brFile,undefined);assert.equal(d._registrationUploads.br.state,'error');
+ f.setResponse({source:'local-stub',pass:false,issues:[{code:'unreadable',message:'Unreadable'}],fields:{documentKind:'other',br:'87654321'}});await c.A.regBR({});assert.equal(d.brFile,undefined);assert.equal(d._registrationUploads.br.state,'error');
  const before=f.api.length;f.setConnected(true);await c.A.regBR({});await c.A.regSubmit({dataset:{}});assert.equal(f.api.length,before,'connected registration runs no local extraction/check');f.setConnected(false);
  f.setPage('funding');f.fields.length=0;const objective=f.field('objective','old text');let first;f.setResponse(()=>new Promise(r=>first=r));const old=c.CitfFieldChecks.checkField(objective);objective.value='latest text';f.emit('input',objective);f.setResponse({source:'local-stub',pass:true,issues:[],fields:{}});await c.CitfFieldChecks.checkField(objective);first({source:'local-stub',pass:false,issues:[{severity:'error',message:'stale error'}],fields:{}});await old;assert.equal(f.a._fieldChecks.objective.state,'pass');
  objective.value='another value';f.emit('input',objective);f.setResponse({source:'demo',pass:true,issues:[],fields:{}});await c.CitfFieldChecks.checkField(objective);assert.equal(f.a._fieldChecks.objective.state,'unavailable','demo/fallback cannot become a live pass');

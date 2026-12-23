@@ -101,10 +101,14 @@ public sealed class AiAssistService
             var current = AiJson.ParseObject(request.CurrentValuesJson);
             var json = _llm.CompleteJson(
                 "You extract CITF portal form fields. Return a flat JSON object only.",
-                AiQuality.BuildPrefillPrompt(documentText, schema) + AiQuality.PortalLanguageInstruction(current));
+                AiQuality.BuildPrefillPrompt(documentText, schema)
+                + (schema.Key == "company_registration_page" ? "\ncompanyTypesJson: " + (current.GetValueOrDefault("companyTypesJson") ?? "[]") : "")
+                + AiQuality.PortalLanguageInstruction(current));
             var fields = AiJson.ParseObject(json);
             var source = usedOcr ? "nova-ocr+llm" : LiveSource();
-            var issues = AiQuality.ValidateMappedFields(schema, fields).ToList();
+            if (schema.Key == "company_registration_page")
+                fields = fields.Where(p => schema.Fields.Any(f => f.Key == p.Key) && !string.IsNullOrWhiteSpace(p.Value)).ToDictionary(p => p.Key, p => p.Value);
+            var issues = schema.Key == "company_registration_page" ? new List<AiIssue>() : AiQuality.ValidateMappedFields(schema, fields).ToList();
             return Ok(fields, issues, source, LiveModelId(), hash,
                 (usedOcr ? "Document" : PageUrl(request) != null ? "Webpage" : "Text")
                 + " read and fields filled (" + source + ")", RegistrationStringFields(schema));
@@ -641,7 +645,7 @@ public sealed class AiAssistService
     // when parsed in JavaScript. Keep the schema's real numeric staff field and
     // all other schemas on the existing inference contract.
     static ISet<string>? RegistrationStringFields(AiFormSchema schema)
-        => schema.Key == AiSchemaKeys.CompanyRegistration
+        => schema.Key == AiSchemaKeys.CompanyRegistration || schema.Key == "company_registration_page"
             ? new HashSet<string>(schema.Fields.Where(f => f.Type != "number").Select(f => f.Key), StringComparer.OrdinalIgnoreCase)
             : null;
 

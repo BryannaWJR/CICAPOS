@@ -18,7 +18,7 @@ for(const publicEntry of [false,true]){
  for(const k of ['E','M']){
   c.run('registrationDraft().otp'+k+'=false;registrationDraft().sent'+k+'=true');
   c.A.otpCheck(Object.assign(form(c,{['code'+k]:'000000'},owner(c)),{dataset:{k}}));
-  assert.match(c.run('companyPortalRegistration('+publicEntry+')'),/<span class="er">Code is not correct<\/span>/,'incorrect OTP is visible in both registration entries');
+  assert.match(c.run(publicEntry?'vRegister()':'companyPortalRegistration()'),/<span class="er">Code is not correct<\/span>/,'incorrect OTP is visible in both registration entries');
  }
 }
 const bootstrap=fs.readFileSync('portal/cic-portal-app---site-9m48j/web-files/bootstrap.min.css','utf8');assert.match(bootstrap,/\.toast:not\(\.show\)\{display:none\}/);

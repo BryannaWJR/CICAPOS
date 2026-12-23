@@ -4,8 +4,8 @@
   const liveSource = s => (/^(nova-compatible|nova-ocr\+llm|bedrock-nova-micro)$/i.test(String(s || '')) || s==='local-stub' && typeof location!=='undefined' && /^(localhost|127\.0\.0\.1|\[::1\]|::1)$/i.test(location.hostname || ''));
   const labels = {pending:'Pending',checking:'Checking…',pass:'Passed',warning:'Warning',error:'Error',unavailable:'Temporarily unavailable',dedicated:'Separate verification'};
   const registrationSlots = {
-    br:{key:'brFile',action:'regBR',fields:['br','branch','brExpiry','nameEn','nameTc','address']},
-    nar1:{key:'nar1',action:'regNar',fields:['shareholdersJson','mgName','mgTitle']},
+    br:{key:'brFile',action:'regBR',fields:registrationPrefillFields()},
+    nar1:{key:'nar1',action:'regNar',get fields(){return inCompanyRegistration()?registrationPrefillFields():registrationPrefillFields().concat(['shareholdersJson','mgName','mgTitle']);}},
     bank:{key:'stmt',action:'regStmt',fields:['bankName','bankAcct','bankHolder','stmtDate']}
   };
   const required = new Set('br branch brExpiry nameEn type address cName cEmail cMobile appCat staff levyNo stcsNo consList statOrg statOrd mgName mgTitle bankName bankAcct bankHolder sizeDecl declTrue consent1 d1 d2 d3 objective project schemes uxQty uxUnit uxPlan p q u f no n'.split(' '));
@@ -144,34 +144,7 @@
     controls().forEach(paintField);paintUploads();paintSummary();
     const a=fundingRoute();if(a && route().parts[2]==='4' && reviewSeen.get(a)!==reviewSignature(a)){reviewSeen.set(a,reviewSignature(a));recheckSaved().then(()=>{paintSummary();save();});}
   }
-  function registrationBank(value) {
-    const normal=s=>String(s).toLowerCase().replace(/[.,]/g,'').replace(/\s+/g,' ').trim();
-    const aliases={
-      '004':['HSBC'], '012':['BOCHK'], '024':[], '003':[],
-      '009':['China Construction Bank (Asia) Corporation Limited'],
-      '015':['Bank of East Asia'], '072':['ICBC (Asia)'], '018':[]
-    };
-    const prefix=value.match(/^(\d{3})(?:\s+(.+))?$/), name=normal(prefix ? prefix[2] || '' : value);
-    const matches=HK_BANKS.filter(bank=>{
-      const code=bank.slice(0,3), title=bank.slice(4);
-      if(prefix && prefix[1]!==code)return false;
-      if(prefix && !name)return true;
-      return [title,title+' Limited',...(aliases[code] || [])].some(alias=>normal(alias)===name);
-    });
-    return matches.length===1 ? matches[0] : null;
-  }
-  function typedValue(k,v) {
-    if (v===undefined || v===null || typeof v==='object')return null;
-    const s=String(v).trim();if(!s || /^(unknown|null|n\/a|undefined)$/i.test(s))return null;
-    if(k==='bankName')return registrationBank(s);
-    if (k==='br' && !/^\d{8}$/.test(s))return null;
-    if (k==='branch' && !/^\d{3}$/.test(s))return null;
-    if (/Expiry$|Date$/.test(k) && (!/^\d{4}-\d{2}-\d{2}$/.test(s) || !Number.isFinite(Date.parse(s)) || new Date(s).toISOString().slice(0,10)!==s))return null;
-    if(k==='shareholdersJson') {
-      try {const rows=JSON.parse(s);if(!Array.isArray(rows))return null;const good=rows.filter(x=>x && typeof x.name==='string' && x.name.trim() && ['Company','Individual'].includes(x.kind) && Number.isFinite(Number(x.pct)) && Number(x.pct)>=30 && Number(x.pct)<=100 && (x.kind!=='Company' || /^\d{8}$/.test(String(x.br || '')))).slice(0,3).map(x=>({name:x.name.trim(),kind:x.kind,pct:String(x.pct),br:x.kind==='Company'?String(x.br):''}));return good.length ? good : null;} catch(_){return null;}
-    }
-    return s;
-  }
+  const typedValue=registrationTypedValue;
   async function uploadRegistration(el, expected) {
     if(workflowConnected())return workflowUnavailable('Open the invited-contact registration form to enter your particulars.');
     if(!beginRegistrationRead())return;
@@ -187,26 +160,32 @@
       const slot=expected || 'auto';draft._registrationUploads=draft._registrationUploads || {};
       const status={state:'checking',message:'Reading '+file.fileName+'…',file:file.fileName,token,source:'live-ai'};
       draft._registrationUploads[slot]=status;storeRegistrationDraft(draft);save();render();registrationReadOverlay();
-      const res=await Promise.race([CitfAi.assist({action:'prefill',schemaKey:'company_registration',docType:expected || 'registration_document',fileName:file.fileName,fileBase64:file.fileBase64}),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Document reading timed out. Retry or fill manually.')),120000))]);
+      let res=await Promise.race([CitfAi.assist({action:'prefill',schemaKey:expected==='bank'?'company_registration':'company_registration_page',docType:expected || 'registration_document',fileName:file.fileName,fileBase64:file.fileBase64,currentValues:{companyTypesJson:JSON.stringify(registrationPrefillTypes())}}),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Document reading timed out. Retry or fill manually.')),120000))]);
       if(!current())return;
       if(!res || !liveSource(res.source) || !res.fields || !Array.isArray(res.issues))throw new Error('No live document extraction was returned.');
-      const kind=String(res.fields.documentKind || '').toLowerCase();
-      if(!registrationSlots[kind] || (expected && kind!==expected) || res.issues.some(i=>/wrong_type|unreadable|blurred/.test(i.code || '')))throw invalid('This file is not the requested registration document. Choose the correct file.');
+      if(expected==='nar1' && !inCompanyRegistration()){
+        const particulars=await Promise.race([CitfAi.assist({action:'prefill',schemaKey:'company_registration',docType:'nar1',fileName:file.fileName,fileBase64:file.fileBase64}),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Document reading timed out. Retry or fill manually.')),120000))]);
+        if(!current())return;
+        if(!particulars || !liveSource(particulars.source) || !particulars.fields || !Array.isArray(particulars.issues))throw new Error('No live Annual Return extraction was returned.');
+        if(particulars.fields.documentKind!=='nar1')throw invalid('Choose an Annual Return (NAR1) document.');
+        const extra={};for(const key of ['shareholdersJson','mgName','mgTitle'])if(Object.hasOwn(particulars.fields,key))extra[key]=particulars.fields[key];
+        res={...res,fields:{...Object.fromEntries(registrationPrefillFields().filter(key=>Object.hasOwn(res.fields,key)).map(key=>[key,res.fields[key]])),...extra},issues:res.issues.concat(particulars.issues)};
+      }
+      const detected=String(res.fields.documentKind || '').toLowerCase(), kind=expected==='bank'?detected:expected;
+      if(!registrationSlots[kind] || expected==='bank' && kind!==expected || res.issues.some(i=>/unreadable|blurred/.test(i.code || '')))throw invalid('This file could not be read. Choose a readable document.');
       if(tokens[kind] && tokens[kind]>token)return;
       tokens[kind]=token;
       const spec=registrationSlots[kind], extracted={}, applied=[], kept=[];
       for(const k of spec.fields) {const value=typedValue(k,res.fields[k]);if(value!==null)extracted[k]=value;}
-      if(!Object.keys(extracted).length)throw invalid('No valid fields were read from this document. Retry or fill manually.');
       for(const [k,value] of Object.entries(extracted)) {
         const key=k==='shareholdersJson'?'sh':k, before=initial[key], nowValue=draft[key];
         const prev=initial._registrationUploads?.[expected],owned=prev?.applied?.includes(key) && JSON.stringify(nowValue)===JSON.stringify(prev.suggestions?.[k]);
         if(JSON.stringify(nowValue)!==JSON.stringify(before) || !owned && (key==='sh' ? (nowValue || []).some(x=>x.name) : String(nowValue || '').trim())) {kept.push(key);continue;}
-        draft[key]=value;applied.push(key);
+        applyRegistrationPrefill(draft,key,value);applied.push(key);
       }
       draft[spec.key]=file.fileName;
-      const partial=spec.fields.filter(k=>k!=='nameTc').some(k=>!(k in extracted));
-      const notes=res.issues.filter(i=>!i.field || i.field==='documentKind' || spec.fields.includes(i.field)).map(i=>i.message).filter(Boolean).join(' ').slice(0,300);
-      draft._registrationUploads[kind]={...status,state:notes || kept.length || partial ? 'warning' : 'pass',source:res.source,message:applied.length+' field(s) filled; '+kept.length+' existing answer(s) kept. '+(partial?'Some fields were not read; complete them manually. ':'')+notes+' Review extracted suggestions.',suggestions:extracted,applied};
+      const notes=res.issues.filter(i=>i.field && spec.fields.includes(i.field) && Object.hasOwn(extracted,i.field) && !/required|missing/i.test(i.code || '')).map(i=>i.message).filter(Boolean).join(' ').slice(0,300);
+      draft._registrationUploads[kind]={...status,state:notes || kept.length ? 'warning' : 'pass',source:res.source,message:applied.length+' field(s) filled; '+kept.length+' existing answer(s) kept. '+notes,suggestions:extracted,applied};
       if(slot==='auto')draft._registrationUploads.auto={...draft._registrationUploads[kind],message:file.fileName+': '+draft._registrationUploads[kind].message};
       if(kind==='br'){draft.aiDone=applied.length>0;draft.brExtracted=extracted;}
       if(kind==='nar1')draft.narAi=applied.length>0;
@@ -216,9 +195,9 @@
     finally{endRegistrationRead();}
   }
   A.regBR=el=>uploadRegistration(el,'br');A.regNar=el=>uploadRegistration(el,'nar1');A.regStmt=el=>uploadRegistration(el,'bank');
-  A.regAll=()=>{if(workflowConnected())return workflowUnavailable('Open the invited-contact registration form.');return modal('<h2>Fill from registration documents</h2><p>Choose and upload each document separately. Review the extracted answers before continuing.</p>'+Object.entries(registrationSlots).map(([slot,spec])=>'<div class="drop"><b>'+({br:'Business Registration certificate',nar1:'Annual Return (NAR1)',bank:'Bank statement'})[slot]+'</b><button type="button" class="btn" data-act="'+spec.action+'">Choose file</button></div>').join('')+'<button type="button" class="btn" data-act="close">Done</button>',true);};
+  A.regAll=()=>{if(workflowConnected())return workflowUnavailable('Open the invited-contact registration form.');return modal('<h2>Fill from registration documents</h2><p>Choose and upload each document separately. Review the extracted answers before continuing.</p>'+Object.entries(registrationSlots).filter(([slot])=>!inCompanyRegistration() || slot!=='bank').map(([slot,spec])=>'<div class="drop"><b>'+({br:'Business Registration certificate',nar1:'Annual Return (NAR1)',bank:'Bank statement'})[slot]+'</b><button type="button" class="btn" data-act="'+spec.action+'">Choose file</button></div>').join('')+'<button type="button" class="btn" data-act="close">Done</button>',true);};
   A.regFileClear=el=>{const d=regKeep(el),slot=el.dataset.slot,spec=registrationSlots[slot];if(!spec)return;const tokens=fileTokens.get(d) || {};tokens[slot]=++serial;tokens.auto=serial;fileTokens.set(d,tokens);delete d[spec.key];delete (d._registrationUploads || {})[slot];if(slot==='br')d.aiDone=false;if(slot==='nar1')d.narAi=false;if(slot==='bank')d.stmtAi=false;storeRegistrationDraft(d);save();render();};
-  A.regApplyExtracted=el=>{const d=regKeep(el),doc=d._registrationUploads?.[el.dataset.slot];if(!doc || String(doc.token)!==el.dataset.token)return;for(const [k,v] of Object.entries(doc.suggestions)){const key=k==='shareholdersJson'?'sh':k;d[key]=v;delete checks(d)[key];}doc.applied=Object.keys(doc.suggestions).map(k=>k==='shareholdersJson'?'sh':k);storeRegistrationDraft(d);save();render();};
+  A.regApplyExtracted=el=>{const d=regKeep(el),doc=d._registrationUploads?.[el.dataset.slot];if(!doc || String(doc.token)!==el.dataset.token)return;for(const [k,v] of Object.entries(doc.suggestions)){const key=k==='shareholdersJson'?'sh':k;if(!registrationSlots[el.dataset.slot].fields.includes(k))continue;applyRegistrationPrefill(d,key,v);delete checks(d)[key];}doc.applied=Object.keys(doc.suggestions).map(k=>k==='shareholdersJson'?'sh':k);storeRegistrationDraft(d);save();render();};
   for(const action of ['regFileClear','regApplyExtracted']){const original=A[action];A[action]=el=>{if(workflowConnected() || !registrationRoute())return workflowUnavailable('Open the appropriate registration form.');return original(el);};}
   const originalField=fld;fld=function(label,name,val,opt){if(registrationRoute()){const d=registrationDraft();opt={...opt,ai:Object.values(d._registrationUploads || {}).some(x=>x.applied?.includes(name))};}return originalField(label,name,val,opt);};
   A.fieldCheckFix=function(el) {
