@@ -13,13 +13,15 @@ const ctx=vm.createContext({S:{masters:{schemes:[]},apps:[],reportSched:[]},UI:{
   console:{warn(){},error:console.error},now:()=>new Date('2026-12-21T00:00:00Z'),uid:()=>'synthetic-id',
   dvWaitForXrm:async()=>({}),dvApplySignedInUser:()=>{},dvElevateAdmin:async()=>{},dvLoadUsers:async()=>{},dvAvailable:()=>true,dvBindXrm:()=>true,
   toast(){},render(){},closeModal(){},dShell:(k,c,b)=>c+b,C:()=>'',SEP:'',nb:(k,t)=>'<div>'+t+'</div>',ico:()=>'',dot:v=>v||'Unknown',pill:v=>v||'Unknown',
-  inCrmShell:()=>true,persona:()=>'Finance Department',opsInit(){},preSubmit:()=>false,grantOf:a=>a._dvGrant||0,openLoad:()=>0,meD:()=>'Synthetic Finance',daysTo:()=>30,pledgeDate:()=>'',addDays:d=>d,REPORTS:[],SCHEMES:[{code:'ACT'},{code:'BIM'}]});
+  inCrmShell:()=>true,persona:()=>'Finance Department',opsInit(){},preSubmit:()=>false,grantOf:a=>a._dvGrant||0,openLoad:()=>0,meD:()=>'Synthetic Finance',daysTo:()=>30,pledgeDate:()=>'',addDays:(d,n)=>new Date(+new Date(d)+n*864e5).toISOString(),REPORTS:[],SCHEMES:[{code:'ACT'},{code:'BIM'}]});
 const names=['esc','pad','fmtD','fmtDT','money','sum','dvSeq','DV_KEY_ENTITY','DV_APP_ST','DV_CO_ST','DV_DR_ST','DV_PAL_ST','DV_CQ_ST','dvFmt','dvOpt','mkFundingItem','dvRetrieveAll','dvRetrieveKey','dvHydrate','company','app','opsRelated','opsAmount','opsClaimValue','opsPaymentState','opsPaymentMonth','tkTime','opsPaidTotal','opsFundingCodes','opsAggregateNotice','opsReadNotice','dReports','repData','viewHead','grid','sec','subgrid'];
 vm.runInContext(names.map(n=>{assert.ok(decl.has(n),n);return decl.get(n);}).join('\n'),ctx);
 const run=s=>vm.runInContext(s,ctx);
 // The actual Funding detail/header renderer is used; unrelated command helpers stay local stubs.
 Object.assign(ctx,{officerStep:()=>0,routeOf:()=>'Approver',isAdminD:()=>true,isOfficer:()=>true,isApprover:()=>true,officerSelect:()=>'',statusSelect:()=>'',APP_STATUS:[],STEPS_OFFICER:[],appAmt:a=>a._dvApplied||0});
-vm.runInContext(['dApp','formHead','bpfBar','daysSince','tabLink'].map(n=>decl.get(n)).join('\n'),ctx);
+vm.runInContext(['dApp','formHead','bpfBar','daysSince','kv','itemAmt','storedCaseSummary','fundingClosed','fundingDue','fundingLane','fundingSla',
+  'FUNDING_CONFIRMATIONS','fundingChecklist','fundingVetting','canCheckFunding','canRecommendFunding','fundingChecklistView','fundingStep',
+  'caseSummaryHtml','fundingAiView','fundingCanChat','fundingChatView','fundingRequestForm','FUNDING_REQUEST_TYPES','tks'].map(n=>decl.get(n)).join('\n'),ctx);
 const appRow=(id='app-a',status='Approved')=>({cicapos_fundingapplicationid:id,cicapos_name:'FUND-'+id,cicapos_status:status==='Approved'?542400009:542400001,'cicapos_status@OData.Community.Display.V1.FormattedValue':status,cicapos_approvedgrant:1000});
 const drRow=(id='dr-a',appId='app-a')=>({cicapos_disbursementrequestid:id,cicapos_name:'DR-'+id,_cicapos_fundingapplicationid_value:appId,cicapos_status:542400006,'cicapos_status@OData.Community.Display.V1.FormattedValue':'Approved',cicapos_claimedamount:1250});
 const item=(id,scheme,appId='app-a')=>({cicapos_fundingitemid:id,cicapos_name:'Synthetic item '+id,_cicapos_fundingapplicationid_value:appId,_cicapos_schemeid_value:scheme});
@@ -45,6 +47,25 @@ function expected(label,finance,ACT,BIM){const v=values(label);assert.equal(v.fi
   let named=expected('real target name without code remains display only','HK$200','Unknown','Unknown');assert.equal(named.coverage.links[0].code,null);assert.equal(named.coverage.links[0].state,'missing-code');
   data.cicapos_fundingscheme[0].cicapos_name='ACT';await hydrate();assert.match(run('dApp("app-a","timeline")'),/<b>ACT<\/b>/);
   expected('a real name equal to ACT is not an ACT code','HK$200','Unknown','Unknown');assert.equal(run('repData("Fund utilisation by category").rows[0][1]'),0,'code-based case counts do not promote a display name');
+  run(`S.masters.checklists = [{id:'check-act', name:'Verify ACT eligibility', scheme:'ACT', active:'Active'}]; app('app-a').status = 'Assigned';`);
+  const vetting = run('dApp("app-a","summary")');
+  assert.match(vetting, /\/vet" class="on" aria-current="page">Vetting checklist/);
+  assert.match(vetting, /Confirm the case[\s\S]*Review the AI checks[\s\S]*Verify quoted prices[\s\S]*Scheme checklist[\s\S]*Recommend/);
+  assert.match(vetting, /Price check unavailable/);
+  assert.doesNotMatch(vetting, /Matches quotation/);
+  assert.equal(run('canRecommendFunding(app("app-a"))'), false);
+  run(`app('app-a').vetGuide = { basics:true, ai:true, prices:true }; app('app-a').checklist['check-act'] = true;`);
+  assert.equal(run('canRecommendFunding(app("app-a"))'), true);
+  run(`app('app-a').vetGuide.prices = false;`);
+  assert.equal(run('canRecommendFunding(app("app-a"))'), false);
+  assert.match(run('dApp("app-a","ai")'), /AI eligibility pre-screening[\s\S]*Eligibility checks are unavailable/);
+  run(`app('app-a').ai.summary = JSON.stringify({summary:'Submission screening summary', score:75, risks:[{text:'Verify the quotation amount'}]});`);
+  assert.match(run('dApp("app-a","ai")'), /75<small>\/100<\/small>[\s\S]*Verify the quotation amount/);
+  assert.match(run('dApp("app-a","vet")'), /Eligibility 75\/100[\s\S]*Verify the quotation amount/);
+  assert.match(run('dApp("app-a","qa")'), /fundingNewChat[^>]*>New chat/);
+  ctx.fld=()=>'';
+  assert.match(run('fundingRequestForm(app("app-a"))'), /fundingSaveRequest[^>]* disabled>Send to applicant/);
+  assert.match(run('caseSummaryHtml("Kai Tak Sports Park Phase 2. Quotations match.")'), /Phase 2\. Quotations match\./);
   data=base();data.cicapos_fundingitem.push(item('item-null',null));await hydrate();
   let v=expected('one ACT + one missing scheme','HK$200',200,'Unknown');assert.equal(v.coverage.complete,false);assert.equal(v.coverage.links[1].state,'missing');
   data.cicapos_fundingitem[1]._cicapos_schemeid_value='unreturned-scheme';await hydrate();v=expected('unresolved scheme lookup','HK$200',200,'Unknown');assert.equal(v.coverage.links[1].state,'unresolved');

@@ -605,16 +605,110 @@ button.kpi.dashboard-kpi{display:flex;flex-direction:column;align-items:flex-sta
 .funding-apps .funding-toggle{display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
 .funding-apps .u-vh .row{flex-wrap:wrap}
 .funding-apps .funding-summary{margin:0 0 12px}
-.funding-apps .u-grid table{min-width:1180px}
-.funding-apps .u-grid th:nth-child(3),.funding-apps .u-grid td:nth-child(3){min-width:180px;max-width:240px;white-space:normal}
-.funding-apps .u-grid th:nth-child(4),.funding-apps .u-grid td:nth-child(4){min-width:190px;max-width:260px;white-space:normal}
-.funding-apps .u-grid td:nth-child(3),.funding-apps .u-grid td:nth-child(4){padding-top:6px;padding-bottom:6px}
-.funding-apps .funding-sla{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap}
-.funding-apps .funding-sla.bad{background:#FDECEA;color:#B42318}
-.funding-apps .funding-sla.soon{background:#FFF4E5;color:#92400E}
-.funding-apps .funding-sla.ok{background:#E8F6EF;color:#145C32}
-.funding-apps .funding-sla.hold{background:#E8F0FA;color:#0F5BA8}
-.funding-apps .funding-sla.mute{background:#EEF0F2;color:#52606D}
+.funding-apps .u-grid table{min-width:780px}
+.funding-apps .u-grid :is(th,td):nth-child(3){min-width:180px;white-space:normal}
+.funding-sla{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.funding-sla.bad{background:#FDECEA;color:#B42318}
+.funding-sla.soon{background:#FFF4E5;color:#92400E}
+.funding-sla.ok{background:#E8F6EF;color:#145C32}
+.funding-sla.hold{background:#E8F0FA;color:#0F5BA8}
+.funding-sla.mute{background:#EEF0F2;color:#52606D}
+.funding-shell .u-top{background:#fff;color:var(--cic-deep);border-bottom:1px solid var(--line)}
+.funding-shell .u-waffle,.funding-shell .u-top .app,.funding-shell .u-copbtn{border-color:var(--line)}
+.funding-shell .u-top .search{background:var(--bg)}
+.funding-shell .u-top .who select{color:var(--ink);border-color:var(--line);background:#fff}
+.funding-shell .u-copbtn{color:inherit}
+.funding-shell .u-copbtn:hover,.funding-shell .u-copbtn.on{background:var(--cic-pale)}
+.funding-shell .u-av{background:#CEE7E3;color:var(--cic-deep)}
+.funding-shell .u-top :focus-visible{outline-color:var(--cic-emerald)}
+.u-main:has(.funding-detail) > .u-cmd{padding-left:10px;box-shadow:none}
+.funding-detail{min-width:0}
+.funding-detail .u-fh > .t > div:first-child{min-width:0;overflow-wrap:anywhere}
+.funding-detail .u-hf b{line-height:1.4}
+.funding-detail .u-hf select{appearance:none;border:0;background:transparent;color:inherit;font:inherit;padding:0;field-sizing:content;max-width:100%;cursor:pointer}
+.funding-detail .u-hf select[aria-label="Status"]{color:var(--u-muted);font-size:12px}
+.funding-detail .u-hf select:hover{text-decoration:underline}
+.funding-detail .u-bpf .st i{font-size:13px}
+.funding-detail .u-tabs a:focus-visible{outline-offset:-2px}
+.funding-detail .u-body,.funding-detail .u-sec{min-width:0}
+.funding-detail .u-sg{overflow-x:auto}
+.funding-detail .vet-intro{margin:0 0 12px;color:var(--ink-2);line-height:1.5}
+.funding-detail .vet-steps{display:grid;gap:12px}
+.funding-detail .vet-step{min-width:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.funding-detail .vet-step h2{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:15px;color:var(--cic-deep)}
+.funding-detail .vet-number{width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:50%;background:#E7F6F1;color:#0B7A62;font-size:12px;font-weight:700}
+.funding-detail .vet-step.done .vet-number{background:#0B7A62;color:#fff}
+.funding-detail .vet-fields{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:6px 12px;font-size:13px;margin:0}
+.funding-detail .vet-fields dt{color:var(--u-muted)}
+.funding-detail .vet-fields dd{margin:0;overflow-wrap:anywhere}
+.funding-detail .vet-fields .funding-sla{color:var(--u-muted)}
+.funding-detail .vet-step .chk input{accent-color:var(--u-pri);flex:none}
+.funding-detail .vet-scheme-check{padding:4px 0}
+.funding-detail .vet-ai{font-size:12.5px;line-height:1.4;padding:7px 8px;border-radius:6px;background:#F3F4F5}
+.funding-detail .vet-ai.ok{background:#E8F6EF;color:#145C32}
+.funding-detail .vet-ai.bad{background:#FDECEA;color:#B42318}
+.funding-detail .vet-price-ok{color:#107C10}
+.funding-detail .vet-price-bad{color:#C50F1F}
+.funding-detail .funding-comment{width:220px;height:28px;border:1px solid #D1D1D1;border-radius:3px;padding:0 6px}
+.funding-detail .funding-ai-columns{grid-template-columns:3fr 2fr}
+.funding-detail .funding-ai-score{gap:14px;margin-bottom:8px}
+.funding-detail .funding-ai-criteria,.funding-detail .funding-ai-summary{font-size:13px}
+.funding-detail .funding-ai-risk{margin-bottom:6px}
+.funding-detail .chat-workspace{display:grid;grid-template-columns:280px minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-height:620px}
+.funding-detail .chat-sidebar{background:#f5f8f8;border-right:1px solid var(--line);padding:16px;min-width:0}
+.funding-detail .chat-sidebar-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+.funding-detail .chat-sidebar-heading h2{font-size:18px}
+.funding-detail .chat-tabs{display:grid;gap:8px}
+.funding-detail .chat-tab{display:grid;gap:7px;padding:15px;text-align:left;font:inherit;background:transparent;border:1px solid transparent;border-radius:7px;cursor:pointer;min-width:0;color:var(--ink)}
+.funding-detail .chat-tab[aria-selected=true]{background:var(--cic-pale);border-color:var(--cic-emerald)}
+.funding-detail .chat-tab-title{font-weight:600;overflow-wrap:anywhere}
+.funding-detail .chat-preview{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--muted)}
+.funding-detail .chat-tab-status{font-size:12px;color:var(--cic-deep)}
+.funding-detail .chat-panel{min-width:0;display:flex;flex-direction:column}
+.funding-detail .chat-heading{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;flex-wrap:wrap;gap:12px;overflow-wrap:anywhere}
+.funding-detail .chat-heading>div{flex:1}
+.funding-detail .chat-log{padding:24px;display:flex;flex-direction:column;gap:20px;max-height:520px;min-height:240px;overflow-y:auto;background:#fafbfc}
+.funding-detail .chat-bubble{padding:16px 18px;border-radius:12px;max-width:88%;overflow-wrap:anywhere;background:#fff;border:1px solid var(--line);align-self:flex-start}
+.funding-detail .chat-outgoing{align-self:flex-end;background:var(--cic-pale);border-color:var(--cic-pale)}
+.funding-detail .chat-message-meta{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.funding-detail .chat-bubble p{white-space:pre-wrap;line-height:1.6;margin:10px 0 0}
+.funding-detail .chat-request{margin-top:12px;padding:12px;background:#ffffffb3;border-radius:6px}
+.funding-detail .chat-request ul{margin:8px 0;padding-left:20px}
+.funding-detail .chat-attachments{display:grid;gap:8px;margin-top:12px}
+.funding-detail .chat-attachments>span{background:#ffffffa8;padding:10px;border-radius:6px}
+.funding-detail .chat-attachments small{display:block;margin-top:4px;color:var(--muted)}
+.funding-detail .chat-composer{padding:20px 24px;display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);margin-top:auto}
+.funding-detail .chat-composer>label{font-weight:600}
+.funding-detail .chat-composer textarea{width:100%;font:inherit;padding:12px;border:1px solid var(--field);border-radius:6px;resize:vertical}
+.funding-detail .chat-composer summary{cursor:pointer;color:var(--cic-deep)}
+.funding-detail .chat-composer details>.f{margin-top:12px}
+.funding-detail .chat-composer-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.funding-detail .chat-composer-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px;margin-left:auto}
+.funding-detail .chat-empty{padding:60px 30px;text-align:center;margin:auto}
+#modalRoot .modal:has(.funding-request-form){width:min(760px,100%);max-width:760px;padding-top:24px}
+.funding-request-form{display:flex;flex-direction:column;gap:14px}
+@media(max-width:850px){
+  .funding-detail .chat-workspace{grid-template-columns:220px minmax(0,1fr)}
+  .funding-detail :is(.chat-heading,.chat-composer,.chat-log){padding:16px}
+  .funding-detail .chat-bubble{max-width:95%}
+}
+@media(max-width:600px){
+  .funding-detail .chat-workspace{grid-template-columns:minmax(0,1fr)}
+  .funding-detail .chat-sidebar{border-right:0;border-bottom:1px solid var(--line)}
+  .funding-detail .chat-tabs{max-height:210px;overflow:auto}
+}
+@media(max-width:560px){
+  .funding-shell .u-top{height:auto;min-height:48px;flex-wrap:wrap;gap:6px;padding-bottom:6px}
+  .funding-shell .u-top .app,.funding-shell .u-top .ic{display:none}
+  .funding-shell .u-top .who{min-width:0;margin-left:auto}
+  .funding-shell .u-top .who select{min-width:0;width:auto}
+  .funding-detail .u-fh{padding-inline:16px}
+  .funding-detail .u-hf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+  .funding-detail .u-hf div{min-width:0;padding-inline:8px;overflow-wrap:anywhere}
+  .funding-detail .u-tabs{gap:16px}
+  .funding-detail .u-cols{grid-template-columns:minmax(0,1fr)!important}
+  .funding-detail .vet-fields{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+}
 @media(max-width:700px){.funding-apps .funding-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.funding-apps .u-vh .row,.funding-apps .u-filter{min-width:0;max-width:100%}}
 </style></head>
 <body><div id="citf-boot" aria-live="polite" aria-busy="true"><div class="spin" aria-hidden="true"></div><div>Loading CITF Operation Platform…</div></div><div id="app"></div><div id="modalRoot"></div><div id="toastRoot" aria-live="polite"></div>
@@ -1606,7 +1700,7 @@ function email(key, to, vars, extra) { const t = TPL[key]; const fill = s => s.r
   S.emails.unshift(Object.assign({id:uid('e'), to, subject:fill(t[0]), body:fill(t[1]), time:now().toISOString(), status:tpl && tpl.send === 'Manual' ? 'Queued' : 'Sent'}, extra || {})); }
 function toast(msg, isErr) { UI.toastMsg = {msg, err:!!isErr}; clearTimeout(UI._t); UI._t = setTimeout(() => { UI.toastMsg = null; paintToast(); }, 3400); paintToast(); }
 function paintToast() { const r = document.getElementById('toastRoot'); r.innerHTML = UI.toastMsg ? `<div class="citf-toast ${UI.toastMsg.err ? 'err' : ''}" role="status">${esc(UI.toastMsg.msg)}</div>` : ''; }
-function modal(html, wide) { UI.modal = {html, wide}; paintModal(); setTimeout(() => { const f = document.querySelector('.modal input:not([type=hidden]), .modal textarea, .modal select, .modal button'); f && f.focus(); }, 30); }
+function modal(html, wide) { UI.modal = {html, wide}; paintModal(); setTimeout(() => { const f = document.querySelector('.modal .funding-request-form select') || document.querySelector('.modal input:not([type=hidden]), .modal textarea, .modal select, .modal button'); f && f.focus(); }, 30); }
 /* MODAL_X_FIX_v3 */
 function paintModal() { const r = document.getElementById('modalRoot'); r.innerHTML = UI.modal ? `<div class="scrim" data-act="scrim"><div class="modal ${UI.modal.wide ? 'wide' : ''} ${route().area === 'd' ? 'u-dlg' : ''}" role="dialog" aria-modal="true" data-form><button type="button" class="modal-x" data-act="close" aria-label="Close">×</button>${UI.modal.html}</div></div>` : ''; }
 function closeModal() { UI.modal = null; paintModal(); }
@@ -2052,6 +2146,7 @@ function whoSelectHtml() {
 }
 function dShell(on, cmdbar, body) {
   const opsScope = ['companies','pal','palreq','tickets','drs','inspections'].includes(on);
+  const fundingScope = on === 'apps';
   if (opsScope) {
     body = opsReadNotice(on) + body;
     if (inCrmShell()) cmdbar = (cmdbar || '').replace(/<button\b([^>]*data-act="(?:vqAssign|webSync|purgeRun|palQDlg)"[^>]*)>/g,'<button $1 disabled title="A connected handler is unavailable for this action.">');
@@ -2062,15 +2157,16 @@ function dShell(on, cmdbar, body) {
   const Lk = (h, l, k, i, n) => `<a href="${h}" class="${on === k ? 'on' : ''}">${ico(i)}${l}${n ? `<span class="u-cnt">${n}</span>` : ''}</a>`;
   const nPend = Object.values(S.companies).filter(c => c.status === 'Pending Vetting' || c.pendingChange).length;
   const nDr = S.drs.filter(d => ['Submitted', 'Vetting', 'Pending approval'].includes(d.status)).length;
+  const correspondence = Lk('#/d/tickets', fundingScope ? 'Case Correspondence' : 'Q&A Tickets', 'tickets', 'chat', (S.tickets || []).filter(t => ['Awaiting CIC','Open'].includes(t.status)).length);
   const map = `<nav class="u-map" aria-label="Site map"><div class="hb">☰</div>${Lk('#/d/dash', 'Dashboards', 'dash', 'chart')}
-    <div class="grp">Operations</div>${Lk('#/d/team', 'Team and Workload', 'team', 'users')}${Lk('#/d/calc', 'Calculation Engine (optional)', 'calc', 'money')}${Lk('#/d/reports', 'Reports', 'reports', 'chart')}${Lk('#/d/search', 'Search Records', 'search', 'doc')}
-    <div class="grp">Company Portal</div>${Lk('#/d/companies', 'Company Registrations', 'companies', 'users', nPend)}
-    <div class="grp">Funding</div>${Lk('#/d/apps', 'Funding Applications', 'apps', 'doc')}${Lk('#/d/tickets', 'Q&A Tickets', 'tickets', 'chat', (S.tickets || []).filter(t => ['Awaiting CIC','Open'].includes(t.status)).length)}${Lk('#/d/batches', 'Committee Batches', 'batches', 'users')}${Lk('#/d/drs', 'Disbursement Requests', 'drs', 'money', nDr)}${Lk('#/d/payments', 'Payments (Finance)', 'payments', 'money')}
+    <div class="grp">Operations</div>${Lk('#/d/team', 'Team and Workload', 'team', 'users')}${Lk('#/d/calc', fundingScope ? 'Calculation Engine' : 'Calculation Engine (optional)', 'calc', 'money')}${Lk('#/d/reports', 'Reports', 'reports', 'chart')}${Lk('#/d/search', 'Search Records', 'search', 'doc')}${fundingScope ? correspondence : ''}
+    <div class="grp">${fundingScope ? 'CITF portal' : 'Company Portal'}</div>${Lk('#/d/companies', 'Company Registrations', 'companies', 'users', nPend)}
+    <div class="grp">Funding</div>${Lk('#/d/apps', 'Funding Applications', 'apps', 'doc')}${fundingScope ? '' : correspondence}${Lk('#/d/batches', 'Committee Batches', 'batches', 'users')}${Lk('#/d/drs', 'Disbursement Requests', 'drs', 'money', nDr)}${Lk('#/d/payments', 'Payments (Finance)', 'payments', 'money')}
     <div class="grp">Pre-approved List</div>${Lk('#/d/pal', 'PAL Items', 'pal', 'star')}${Lk('#/d/palreq', 'PAL Requests', 'palreq', 'doc')}${Lk('#/d/review', 'Annual Review', 'review', 'cal')}
     <div class="grp">Compliance</div>${Lk('#/d/inspections', 'Inspections', 'inspections', 'check')}${Lk('#/d/compliance', 'Post-award Compliance', 'compliance', 'flag', (S.comp ? S.comp.nc.filter(n => n.status === 'Under review').length : 0))}${Lk('#/d/emails', 'Email Log', 'emails', 'mail')}${Lk('#/d/audit', 'System Audit Trail', 'audit', 'lock')}
     <div class="grp">CITF Setup</div>${Object.entries(MASTER_DEF).map(([k, v]) => Lk('#/d/master/' + k, v.title, 'm_' + k, v.icon)).join('')}
     ${Lk('#/d/security', 'Security and Governance', 'security', 'lock')}<div class="u-area"><b>CF</b>CITF Operations</div></nav>`;
-  return `<div class="u"><header class="u-top"><span class="u-waffle">${ico('grid', 18)}</span><span class="brand">Dynamics 365</span><span class="app">CITF Operation Platform</span>
+  return `<div class="u${fundingScope ? ' funding-shell' : ''}"><header class="u-top"><span class="u-waffle">${ico('grid', 18)}</span><span class="brand">Dynamics 365</span><span class="app">CITF Operation Platform</span>
     <a class="search" href="#/d/search" style="color:inherit;text-decoration:none">⌕ Search records</a>${alertBell()}<button class="u-copbtn" data-act="openMail" title="Demo mailbox">✉ Mail</button><button class="u-copbtn" data-act="guide" title="How to demo">How to demo</button><button class="u-copbtn ${UI.copilot ? 'on' : ''}" data-act="copilot">${ico('spark', 16)} Copilot</button><span class="ic">${ico('gear', 18)}</span>
     ${whoSelectHtml()}</header>
     <div class="u-wrap">${map}<main class="u-main">${cmdbar ? `<div class="u-cmd" role="toolbar">${cmdbar}</div>` : ''}${body}</main>${UI.copilot ? copilotPane() : ''}</div></div>`;
@@ -2186,48 +2282,51 @@ function riskScore(a) { const f = S.masters.risk; let s = 0, why = [];
   add(0, S.apps.filter(x => x.companyId === a.companyId && x.status === 'Approved').length === 0); add(1, a.items.some(i => i.type === 'NPA')); add(2, a.items.some(i => itemAmt(i) > 200000));
   add(3, related(a.companyId).some(r => S.apps.some(x => x.companyId === r.c.id && !['Approved', 'Rejected', 'Draft'].includes(x.status)))); add(4, a.items.some(i => i.aiCheck === 'flag') || a.docs.some(d => d.ai === 'flag'));
   return {s, why, band:s >= 50 ? 'High' : s >= 25 ? 'Medium' : 'Low'}; }
+const fundingClosed = a => ['Approved', 'Rejected', 'Withdrawn', 'Suspended'].includes(a.status);
+const fundingDue = a => !fundingClosed(a) && a.status !== 'Pending information' ? daysTo(pledgeDate(a)) : null;
+function fundingLane(a) {
+  if (!a.status) return 'Unknown';
+  if (fundingClosed(a)) return 'Closed';
+  if (a.status === 'Pending information' || a.status === 'Under review') return a.status;
+  if (['Pending committee', 'Pending approval'].includes(a.status)) return 'Pending decision';
+  return !a.officer && a.status === 'Submitted' ? 'New' : 'Vetting';
+}
+function fundingSla(a) {
+  const d = fundingDue(a);
+  const [label, tone] = fundingClosed(a) ? ['Closed', 'mute'] : a.status === 'Pending information' ? ['Clock stopped', 'hold'] :
+    d == null ? ['Unknown', ''] : d < 0 ? ['Overdue ' + Math.abs(d) + 'd', 'bad'] : d <= 7 ? ['Due in ' + d + 'd', 'soon'] : [d + 'd to pledge', 'ok'];
+  return tone ? `<span class="funding-sla ${tone}">${label}</span>` : label;
+}
 function dApps() {
   // Migrate explicit legacy selections without changing their accessible record scope.
   if (UI.sel.appView === 'All applications') { UI.sel.appView = 'All cases'; UI.sel.appIncludeUnsubmitted = true; }
   if (UI.sel.appView === 'Pledge at risk') { UI.sel.appView = 'All cases'; UI.sel.appRisk = true; }
   const v = UI.sel.appView || 'Open queue';
   opsInit();
-  const closedLane = a => ['Approved', 'Rejected', 'Withdrawn', 'Suspended'].includes(a.status);
   let rows = S.apps.filter(a => isAdminD() || !S.sec.coi.some(x => x.appRef === a.ref && x.officer === meD()));
   const summaryRows = rows.filter(a => !preSubmit(a));
   if (UI.sel.appRisk) {
     // Original risk queue: independent of the selected view, including its RFI eligibility.
-    rows = rows.filter(a => { const d = daysTo(pledgeDate(a)); return !preSubmit(a) && !closedLane(a) && d != null && d <= 7; });
+    rows = rows.filter(a => { const d = daysTo(pledgeDate(a)); return !preSubmit(a) && !fundingClosed(a) && d != null && d <= 7; });
   } else {
     rows = rows.filter(a => !preSubmit(a) || (v === 'All cases' && UI.sel.appIncludeUnsubmitted));
-    if (v === 'Open queue') rows = rows.filter(a => !closedLane(a));
-    if (v === 'Needs attention') rows = rows.filter(a => { const d = daysTo(pledgeDate(a)); return !closedLane(a) && (!a.officer || (a.status !== 'Pending information' && d != null && d <= 7)); });
-    if (v === 'My open cases') rows = rows.filter(a => a.officer === meD() && !closedLane(a));
+    if (v === 'Open queue') rows = rows.filter(a => !fundingClosed(a));
+    if (v === 'Needs attention') rows = rows.filter(a => { const d = fundingDue(a); return !fundingClosed(a) && (!a.officer || (d != null && d <= 7)); });
+    if (v === 'My open cases') rows = rows.filter(a => a.officer === meD() && !fundingClosed(a));
     if (v === 'Unassigned') rows = rows.filter(a => !a.officer);
-    if (v === 'Closed cases') rows = rows.filter(closedLane);
+    if (v === 'Closed cases') rows = rows.filter(fundingClosed);
     if (v === 'Awaiting review / approval') rows = rows.filter(a => ['Under review', 'Pending committee', 'Pending approval'].includes(a.status));
   }
-  const lane = a => !a.status ? 'Unknown' : closedLane(a) ? 'Closed' : a.status === 'Pending information' ? 'Pending information' : a.status === 'Under review' ? 'Under review' : ['Pending committee','Pending approval'].includes(a.status) ? 'Pending decision' : !a.officer && a.status === 'Submitted' ? 'New' : 'Vetting';
-  const rank = a => closedLane(a) ? 400 : a.status === 'Pending information' ? 180 : daysTo(pledgeDate(a)) ?? 179;
+  const rank = a => fundingClosed(a) ? 400 : a.status === 'Pending information' ? 180 : fundingDue(a) ?? 179;
   rows.sort((a, b) => rank(a) - rank(b) || String(a.submittedOn || '').localeCompare(String(b.submittedOn || '')));
-  // Display-only pledge states; queue filters and sorting above stay unchanged.
-  const closed = a => ['Approved', 'Rejected', 'Withdrawn', 'Suspended'].includes(a.status);
-  const due = a => !closed(a) && a.status !== 'Pending information' ? daysTo(pledgeDate(a)) : null;
-  const pledgeHint = a => {
-    if (closed(a)) return ['Closed', 'mute'];
-    if (a.status === 'Pending information') return ['Clock stopped', 'hold'];
-    const d = due(a);
-    if (d == null) return null;
-    return d < 0 ? ['Overdue ' + Math.abs(d) + 'd', 'bad'] : d <= 7 ? ['Due in ' + d + 'd', 'soon'] : [d + 'd to pledge', 'ok'];
-  };
-  const cols = [{h:'Application', txt:a => (a.ref || '') + ' ' + (a.project || '') + ' ' + (company(a.companyId).nameEn || ''), v:a => `<a href="#/d/app/${a.id}">${a.ref || '–'}</a>`}, {h:'Applicant', txt:a => company(a.companyId).nameEn, v:a => esc(company(a.companyId).nameEn || '–')}, {h:'Schemes', v:a => esc((a.schemes || []).join(', '))},
+  const cols = [{h:'Application', txt:a => (a.ref || '') + ' ' + (a.project || '') + ' ' + (company(a.companyId).nameEn || ''), v:a => `<a href="#/d/app/${esc(a.id)}">${esc(a.ref || '–')}</a>`}, {h:'Applicant', txt:a => company(a.companyId).nameEn, v:a => esc(company(a.companyId).nameEn || '–')}, {h:'Schemes', v:a => esc((a.schemes || []).join(', '))},
     {h:'Amount', v:a => a._dvApplied == null && !(a.items || []).length ? '–' : money(appAmt(a))}, {h:'Officer', v:a => esc(a.officer || 'Unassigned')},
-    {h:'Handle first', v:a => { const hint = pledgeHint(a); return hint ? `<span class="funding-sla ${hint[1]}">${esc(hint[0])}</span>` : 'Unknown'; }},
-    {h:'Status', v:a => esc(lane(a)) + '<br><small style="color:var(--u-muted)">' + esc(a.status || 'Unknown') + '</small>'}];
-  const cards = [['Overdue pledge', summaryRows.filter(a => due(a) != null && due(a) < 0).length],
-    ['Due within 7 days', summaryRows.filter(a => due(a) != null && due(a) >= 0 && due(a) <= 7).length],
+    {h:'Handle first', v:fundingSla},
+    {h:'Status', v:a => esc(fundingLane(a)) + '<br><small style="color:var(--u-muted)">' + esc(a.status || 'Unknown') + '</small>'}];
+  const cards = [['Overdue pledge', summaryRows.filter(a => fundingDue(a) != null && fundingDue(a) < 0).length],
+    ['Due within 7 days', summaryRows.filter(a => fundingDue(a) != null && fundingDue(a) >= 0 && fundingDue(a) <= 7).length],
     ['Clock stopped (RFI)', summaryRows.filter(a => a.status === 'Pending information').length],
-    ['Closed, still on file', summaryRows.filter(closed).length]];
+    ['Closed, still on file', summaryRows.filter(fundingClosed).length]];
   // Batch actions must never receive selections hidden by a view, risk filter or keyword.
   const q = (UI.dq || '').toLowerCase();
   const visibleIds = new Set(rows.filter(a => !q || JSON.stringify(cols.map(c => c.txt ? c.txt(a) : '')).toLowerCase().includes(q)).map(a => a.id));
@@ -2237,72 +2336,190 @@ function dApps() {
     `<div class="u-body funding-apps">${viewHead('', {select:`<select class="vsel" data-act="appView" aria-label="View">${['Open queue', 'Needs attention', 'My open cases', 'Unassigned', 'Awaiting review / approval', 'Closed cases', 'All cases'].map(o => `<option ${o === v ? 'selected' : ''}>${o}</option>`).join('')}</select>`, extra:`<label class="funding-toggle"><input type="checkbox" data-act="appRisk" ${UI.sel.appRisk ? 'checked' : ''}> Pledge at risk</label>${v === 'All cases' && !UI.sel.appRisk ? `<label class="funding-toggle"><input type="checkbox" data-act="appUnsubmitted" ${UI.sel.appIncludeUnsubmitted ? 'checked' : ''}> Include unsubmitted</label>` : ''}`})}${(UI.dvLive && UI.dvLive.err) ? nb('warn', esc(UI.dvLive.err)) : ''}<div class="u-kpis funding-summary" aria-label="Accessible submitted-case summary">${cards.map(([label, count], i) => `<div class="u-kpi"><small>${label}</small><b${count && i < 2 ? ` style="color:${i === 0 ? '#C50F1F' : '#92400E'}"` : ''}>${count}</b></div>`).join('')}</div>${grid('apps', cols, rows, {empty:'No cases in this view.'})}
     ${nb('info', 'Cases are assigned automatically (round robin or by workload) when submitted. Officers marked unavailable are skipped. Cases with non-pre-approved items or grants over HK$200,000 alert the manager 7 days before the pledge date.')}</div>`); }
 function storedCaseSummary(raw) {
-  var text = String(raw || '').trim();
-  if (!text) return { prose: '' };
-  if (text.charAt(0) !== '{') return { prose: text };
+  const text = String(raw || '').trim();
+  if (!text.startsWith('{')) return {prose:text, score:null, risks:[]};
   try {
-    var o = JSON.parse(text);
-    return { prose: String(o.officerSummary || o.summary || '').trim() };
-  } catch (e) { return { prose: text }; }
+    const o = JSON.parse(text);
+    const risks = (Array.isArray(o.risks) ? o.risks : []).map(entry => typeof entry === 'string' ? entry : entry?.text).filter(s => typeof s === 'string' && s.trim());
+    const score = Number.isFinite(o.score) && o.score >= 0 && o.score <= 100 ? o.score : null;
+    return {prose:String(o.officerSummary || o.summary || '').trim(), score, risks};
+  } catch (e) { return {prose:text, score:null, risks:[]}; }
 }
 function caseSummaryHtml(raw) {
-  var prose = storedCaseSummary(raw).prose;
-  if (!prose) return '<p style="margin:0">No case summary yet.</p>';
-  var parts = prose.split(/\n+(?=\d{1,2}\.\s)/).map(function (s) {
-    return String(s || '').replace(/^\s*\d+[.)]\s*/, '').trim();
-  }).filter(function (s) { return s.length > 8; });
-  if (parts.length < 2) parts = prose.split(/(?=\s*\d+[.)]\s+)/).map(function (s) {
-    return String(s || '').replace(/^\s*\d+[.)]\s*/, '').trim();
-  }).filter(function (s) { return s.length > 8; });
-  if (parts.length < 2) return '<p style="margin:0;white-space:pre-wrap">' + esc(prose) + '</p>';
+  const prose = storedCaseSummary(raw).prose;
+  if (!prose) return 'No case summary yet.';
+  const blocks = prose.split(/\n+(?=[ \t]*\d{1,2}[.)][ \t])/);
+  if (blocks.length < 2 || !/^\d{1,2}[.)][ \t]/.test(blocks[0])) return `<span style="white-space:pre-wrap">${esc(prose)}</span>`;
+  const parts = blocks.map(s => s.replace(/^\s*\d+[.)]\s*/, '').trim());
   return '<ol style="margin:0;padding-left:22px;line-height:1.55">' + parts.map(function (p) {
     var m = String(p).match(/^([^:]{6,90}):\s*([\s\S]+)$/);
     var body = m ? '<b>' + esc(m[1]) + '</b> — ' + esc(m[2]) : esc(p);
     return '<li style="margin:0 0 12px">' + body + '</li>';
   }).join('') + '</ol>';
 }
+const FUNDING_CONFIRMATIONS = ['basics', 'ai', 'prices'];
+const fundingChecklist = a => S.masters.checklists.filter(k => k.active === 'Active' && (k.scheme === 'All' || a.schemes.includes(k.scheme)));
+const fundingVetting = a => ['Submitted', 'Assigned', 'Vetting in progress', 'Pending information'].includes(a.status);
+const canCheckFunding = a => a && isOfficer() && !fundingClosed(a) && !preSubmit(a) &&
+  (isAdminD() || !S.sec.coi.some(x => x.appRef === a.ref && x.officer === meD()));
+const canRecommendFunding = a => canCheckFunding(a) && fundingVetting(a) &&
+  FUNDING_CONFIRMATIONS.every(k => a.vetGuide?.[k]) && fundingChecklist(a).every(k => a.checklist?.[k.id]);
+
+function fundingChecklistView(a, c) {
+  const disabled = canCheckFunding(a) ? '' : 'disabled';
+  const tick = (act, key, label, checked, cls = '') => `<label class="chk ${cls}"><input type="checkbox" id="${act}-${esc(key)}" data-act="${act}" data-id="${esc(a.id)}" data-k="${esc(key)}" ${checked ? 'checked' : ''} ${disabled}> ${esc(label)}</label>`;
+  const complete = k => tick('vetStep', k, 'I have completed this step', a.vetGuide?.[k]);
+  const pledge = pledgeDate(a);
+  const fields = [['Applicant', esc(c.nameEn || '–')], ['Schemes', esc(a.schemes.join(', ') || '–')],
+    ['Amount applied', a._dvApplied == null && !a.items.length ? '–' : money(appAmt(a))],
+    ['Pledge', pledge ? `${esc(fmtD(pledge))} · ${fundingSla(a)}` : '–'],
+    ['Officer status', `${esc(fundingLane(a))} <small>(${esc(a.status || 'Unknown')})</small>`]];
+  const risk = a._live ? null : riskScore(a);
+  const stored = storedCaseSummary(a.ai?.summary);
+  const score = a.ai?.score ?? stored.score;
+  const summary = stored.prose;
+  const ai = `${score == null ? 'Eligibility score unavailable' : `Eligibility ${esc(score)}/100`} · ${risk ? `risk ${esc(risk.band)} (${risk.s})` : 'risk score unavailable'}.`;
+  const notes = (a._live ? stored.risks : a.ai?.risks || []).map(note => `<p class="vet-ai bad">${esc(note)}</p>`).join('');
+  const prices = a.items.map(it => {
+    const check = it.aiCheck === 'flag' ? `<b class="vet-price-bad">${esc(it.aiNote || 'Does not match the quotation')}</b>` :
+      it.aiCheck === 'ok' ? '<span class="vet-price-ok">Matches quotation</span>' : 'Price check unavailable';
+    const amount = it.qty == null || it.unit == null ? '–' : money(itemAmt(it));
+    return `<tr><td>${esc(it.product || '–')}</td><td>${amount}</td><td>${check}</td></tr>`;
+  }).join('');
+  return `<p class="vet-intro">Work the case from top to bottom. Each step is something you confirm, not only something you read. Recommendation stays locked until the checks are ticked.</p>
+  <div class="vet-steps">
+    ${fundingStep(1, 'Confirm the case', `<dl class="vet-fields">${fields.map(([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`).join('')}</dl>${complete('basics')}`, a.vetGuide?.basics)}
+    ${fundingStep(2, 'Review the AI checks', `<p>${ai}${summary ? ' ' + esc(summary) : ''}</p>${notes || (a._live ? '<p class="vet-ai">AI risk notes are unavailable.</p>' : '<p class="vet-ai ok">No AI risk note on this case.</p>')}${complete('ai')}`, a.vetGuide?.ai)}
+    ${fundingStep(3, 'Verify quoted prices', `<div class="scroll"><table class="tbl"><thead><tr><th scope="col">Item</th><th scope="col">Amount</th><th scope="col">Price check</th></tr></thead><tbody>${prices || '<tr><td colspan="3">No items available.</td></tr>'}</tbody></table></div>${complete('prices')}`, a.vetGuide?.prices)}
+    ${fundingStep(4, 'Scheme checklist', fundingChecklist(a).map(k => tick('appCk', k.id, k.name, a.checklist?.[k.id], 'vet-scheme-check')).join('') || '<p>No checklist for these schemes.</p>')}
+    ${fundingStep(5, 'Recommend', `<p>${a.recommend ? esc(a.recommend.text) : fundingVetting(a) ? 'Use Recommend in the command bar after steps 1 to 3 and the scheme checklist are done.' : 'No recommendation recorded.'}</p>`)}
+  </div>`;
+}
+function fundingStep(number, title, content, done) {
+  return `<section class="vet-step${done ? ' done' : ''}"><h2><span class="vet-number">${number}</span>${title}</h2>${content}</section>`;
+}
+function fundingDecisionPack(a, c) {
+  const exceptions = a.items.filter(it => it.aiCheck === 'flag' || it.lowest === false);
+  return `<p class="vet-intro">You are the reviewer. Confirm the officer’s recommendation, the price exceptions and the ceiling, then send the case on.</p><div class="vet-steps">
+    ${fundingStep(1, 'What the officer recommends', `<p>${a.recommend ? `${esc(a.recommend.text)} · ${esc(a.recommend.by)}, ${fmtD(a.recommend.on)}` : 'No recommendation recorded yet. Return it to the officer.'}</p>`)}
+    ${fundingStep(2, 'Exceptions to look at', (exceptions.length ? exceptions.map(it => `<p class="vet-ai bad">${esc(it.product)}: ${esc(it.aiNote || it.just || 'Needs a reason')}</p>`).join('') : a._live ? '<p class="vet-ai">Quotation exceptions are unavailable.</p>' : '<p class="vet-ai ok">No price or quotation exception.</p>') + `<p>Estimated grant ${money(grantOf(a))}. Remaining ACT + BIM cap ${money(ceiling(a.companyId).left)}.</p>`)}
+    ${fundingStep(3, 'Your action', `<p>Applicant ${esc(c.nameEn || '–')} · status ${esc(fundingLane(a))} (${esc(a.status || 'Unknown')}). Use the command bar to send this to committee, to the approver, or back to the officer.</p>${a.review ? `<p>Review already recorded: ${esc(a.review.text)}</p>` : ''}`)}
+  </div>`;
+}
+function fundingPriceCheck(it) {
+  if (it.aiCheck === 'flag') return `<span class="vet-price-bad">${esc(it.aiNote || 'Does not match the quotation')}</span>`;
+  if (it.aiCheck === 'ok') return '<span class="vet-price-ok">✓ matches quotation</span>';
+  return 'Price check unavailable';
+}
+function fundingAiView(a) {
+  const x = a._live ? null : aiScreen(a);
+  const stored = storedCaseSummary(a.ai?.summary);
+  const score = x?.score ?? stored.score;
+  const fallback = x ? `${company(a.companyId).nameEn} applies for ${a.items.length} item(s) under ${a.schemes.join(', ')} for ${a.project || 'its project'}. Estimated grant ${money(grantOf(a))}.` : '';
+  const scoreCard = score == null ? '' : `<div class="row funding-ai-score"><div class="score" style="--c:${score >= 85 ? '#107C10' : score >= 60 ? '#C19C00' : '#C50F1F'}">${score}<small>/100</small></div><div><b>${esc(x?.rec || 'Submission screening score')}</b><br><small style="color:var(--u-muted)">Initial recommendation for the Case Officer</small></div></div>`;
+  const screen = scoreCard + (x ? `<table class="tbl funding-ai-criteria" aria-label="Eligibility criteria"><tbody>${x.crit.map(k => `<tr><td>${k.ok ? '✓' : '<span class="vet-price-bad">✗</span>'}</td><td>${esc(k.name)}<br><small style="color:var(--u-muted)">${esc(k.why)}</small></td><td>${k.ok ? k.w : 0}/${k.w}</td></tr>`).join('')}</tbody></table>` : '<p>Eligibility checks are unavailable for this record.</p>');
+  const risks = x ? x.risks.map(([label, detail]) => `<div class="u-nb warn funding-ai-risk"><span><b>${esc(label)}</b><br>${esc(detail)}</span></div>`).join('') || nb('ok', 'No duplicate applications from related entities and no vendor compliance history found.') :
+    '<p>Portfolio risk checks are unavailable for this record.</p>' + stored.risks.map(note => nb('warn', `<b>Submission risk note</b><br>${esc(note)}`)).join('');
+  return `<div class="u-cols funding-ai-columns">${sec('AI eligibility pre-screening', screen)}${sec('AI risk patterns across the CITF portfolio', risks)}</div>
+    ${sec('Automated case summary (for VSC / MC-CITF circulation)', `<div class="u-word funding-ai-summary">${caseSummaryHtml(a.ai?.summary || fallback)}${x ? `<br><br><b>Eligibility score:</b> ${score}/100 · <b>Risk flags:</b> ${x.risks.length || 'none'} · <b>Remaining ceiling after approval:</b> ${money(calcSteps(a.companyId)[4].value)}` : ''}</div>`)}`;
+}
+const fundingCanChat = a => canCheckFunding(a) && !inCrmShell() && !a._live;
+const fundingChatStatus = q => q.reviewed ? 'Reviewed' : q.ans ? 'Response received' : 'Awaiting applicant';
+const fundingChatDraft = q => q.chatDrafts?.officer || {};
+const FUNDING_REQUEST_TYPES = ['Question', 'Additional documents', 'Question and documents'];
+const fundingRequestedDocs = value => [...new Set(String(value || '').split('\n').map(s => s.trim()).filter(Boolean))];
+function saveFundingChatDraft(q, form) {
+  q.chatDrafts = {...q.chatDrafts, officer:{text:form.message, documents:form.documents, due:form.due}};
+  save();
+}
+function selectFundingChat(a, id) {
+  UI.fundingChats = UI.fundingChats || {};
+  UI.fundingChats[a.id] = id;
+}
+function fundingRequestForm(a) {
+  const d = a.internalRequestDraft || {};
+  const type = d.requestType || 'Question';
+  const id = esc(a.id);
+  const sendable = fundingCanChat(a);
+  return `<h2 id="funding-request-title">New chat · ${esc(a.ref)}</h2><p>To: <b>${esc(company(a.companyId).nameEn)}</b></p><form class="funding-request-form" aria-labelledby="funding-request-title" data-form onsubmit="return false">
+    ${fld('Request type', 'requestType', type, {type:'select', blank:false, options:FUNDING_REQUEST_TYPES})}
+    ${fld('Subject', 'subject', d.subject || '', {req:true})}
+    ${fld('Message to applicant', 'message', d.message || '', {type:'textarea', rows:4, req:true, hint:'Explain what needs clarification and what the applicant should provide.'})}
+    <div id="funding-request-documents" ${type === 'Question' ? 'hidden' : ''}>${fld('Documents required', 'documents', d.documents || '', {type:'textarea', rows:3, hint:'Enter one document per line, for example: Revised supplier quotation.'})}</div>
+    ${fld('Reply by', 'due', d.due || addDays(now(), 14).slice(0, 10), {type:'date', req:true})}
+    <p class="er" id="funding-request-error" role="alert"></p>${sendable ? '' : '<p class="hint">Formal correspondence sending is unavailable. Drafts stay in this session.</p>'}<div class="acts"><button class="btn" type="button" data-act="close">Cancel</button><button class="btn" type="button" data-act="fundingSaveRequest" data-id="${id}" data-draft="1">Save as draft</button><button class="btn pri" type="button" data-act="fundingSaveRequest" data-id="${id}"${sendable ? '' : ' disabled'}>Send to applicant</button></div></form>`;
+}
+function fundingChatHistory(q) {
+  const entries = q.messages?.length ? [...q.messages] : [{role:'officer', by:q.by || 'CIC officer', text:q.q, on:q.on, documents:q.docsRequested, due:q.due}];
+  const last = entries.at(-1);
+  if (q.ans && (last.role !== 'applicant' || last.text !== q.ans)) entries.push({role:'applicant', by:'Applicant', text:q.ans, on:q.ansOn, files:q.files || (q.file ? [{name:q.file}] : [])});
+  return entries;
+}
+function fundingChatView(a, c) {
+  const q = a.queries.find(x => x.id === UI.fundingChats?.[a.id]) || a.queries[0];
+  const id = esc(a.id), canDraft = canCheckFunding(a);
+  const newChat = canDraft ? `<button class="btn sm pri" type="button" data-act="fundingNewChat" data-id="${id}">New chat</button>` : '';
+  const tabs = a.queries.map((thread, index) => {
+    const last = fundingChatHistory(thread).at(-1);
+    const on = q === thread;
+    return `<button id="funding-chat-tab-${esc(thread.id)}" type="button" class="chat-tab" role="tab" aria-selected="${on}" aria-controls="funding-chat-panel-${id}" tabindex="${on ? '0' : '-1'}" data-act="fundingChatSelect" data-id="${id}" data-q="${esc(thread.id)}"><span class="chat-tab-title">${esc(thread.field || 'Conversation ' + (index + 1))}</span><span class="chat-preview">${esc(last.text || 'Document request')}</span><span class="chat-tab-status">${fundingChatStatus(thread)}${fundingChatDraft(thread).text ? ' · Draft' : ''}</span></button>`;
+  }).join('') || '<p class="hint">No conversations yet.</p>';
+  const panel = q ? fundingChatThread(a, c, q, fundingCanChat(a)) : `<div class="chat-empty"><h2>Start a conversation</h2><p>${a._live ? 'Formal funding conversations are unavailable for this record. Linked enquiries are listed below.' : 'Create a chat for each topic, such as quotations, eligibility or supporting documents.'}</p></div>`;
+  return `<div class="chat-workspace"><aside class="chat-sidebar"><div class="chat-sidebar-heading"><h2>Conversations</h2>${newChat}</div>${canDraft && a.internalRequestDraft ? `<button class="btn ghost" type="button" data-act="fundingNewChat" data-id="${id}">Continue unsent chat</button>` : ''}<div class="chat-tabs" role="tablist" aria-label="Application conversations" aria-orientation="vertical">${tabs}</div></aside><section id="funding-chat-panel-${id}" class="chat-panel" ${q ? `role="tabpanel" aria-labelledby="funding-chat-tab-${esc(q.id)}"` : ''}>${panel}</section></div>`;
+}
+function fundingChatThread(a, c, q, canWrite) {
+  const data = `data-id="${esc(a.id)}" data-q="${esc(q.id)}"`;
+  const draft = fundingChatDraft(q);
+  const messages = fundingChatHistory(q).map(m => `<article class="chat-bubble ${m.role === 'officer' ? 'chat-outgoing' : 'chat-incoming'}"><div class="chat-message-meta"><b>${esc(m.by || (m.role === 'officer' ? 'CIC officer' : 'Applicant'))}</b><time>${m.on ? fmtDT(m.on) : ''}</time></div><p>${esc(m.text || '')}</p>
+    ${m.documents?.length ? `<div class="chat-request"><b>Documents requested</b><ul>${m.documents.map(t => `<li>${esc(t)}</li>`).join('')}</ul>${m.due ? `<span>Reply by ${esc(fmtD(m.due))}</span>` : ''}</div>` : m.due ? `<small>Reply by ${esc(fmtD(m.due))}</small>` : ''}
+    ${m.files?.length ? `<div class="chat-attachments">${m.files.map(f => `<span>📄 ${esc(f.type || 'Supporting document')}<small>${esc(f.name || '')}</small></span>`).join('')}</div>` : ''}</article>`).join('');
+  return `<header class="chat-heading"><div><h2>${esc(q.field)}</h2><span class="hint">${esc(c.nameEn)}</span></div><span class="pill ${q.reviewed ? 'ok' : q.ans ? 'info' : 'warn'}">${fundingChatStatus(q)}</span>${canWrite && q.ans && !q.reviewed ? `<button class="btn sm" type="button" data-act="fundingChatReview" ${data}>Mark reviewed</button>` : ''}</header>
+    <div class="chat-log" role="log" aria-label="Messages in ${esc(q.field)}">${messages}</div>
+    ${canWrite ? `<form class="chat-composer" data-form ${data} onsubmit="return false"><label for="funding-chat-message">Message</label><textarea id="funding-chat-message" name="message" rows="3" placeholder="Write to the applicant…">${esc(draft.text || '')}</textarea><details ${draft.documents || draft.due ? 'open' : ''}><summary>Request additional documents</summary>${fld('Documents required (one per line)', 'documents', draft.documents || '', {type:'textarea', rows:2})}${fld('Reply by', 'due', draft.due || '', {type:'date'})}</details><div class="chat-composer-footer"><span class="hint">Demo chat · Attachments are simulated</span><div class="chat-composer-actions"><button type="button" class="btn ghost" data-act="fundingChatSend" data-draft="1" ${data}>Save as draft</button><button type="button" class="btn pri" data-act="fundingChatSend" ${data}>Send message</button></div></div></form>` : ''}`;
+}
 function dApp(id, tab) {
-  const a = app(id); if (!a) return dShell('apps', '', '<div class="u-body">Not found</div>'); opsInit(); const coi = S.sec.coi.find(x => x.appRef === a.ref && x.officer === meD()); if (coi && !isAdminD()) return dShell('apps', C('Back', 'goto', {h:'#/d/apps'}, {i:'back'}), `<div class="u-body">${nb('warn', '🔒 Access restricted. You are excluded from ' + a.ref + ' (conflict of interest). Contact your manager if this is wrong.')}</div>`); tab = tab || 'summary'; const c = company(a.companyId);
+  const a = app(id); if (!a) return dShell('apps', '', '<div class="u-body">Not found</div>'); opsInit(); const coi = S.sec.coi.find(x => x.appRef === a.ref && x.officer === meD()); if (coi && !isAdminD()) return dShell('apps', C('Back', 'goto', {h:'#/d/apps'}, {i:'back'}), `<div class="u-body">${nb('warn', '🔒 Access restricted. You are excluded from ' + a.ref + ' (conflict of interest). Contact your manager if this is wrong.')}</div>`); const c = company(a.companyId);
+  const reviewer = isApprover() && !isOfficer();
+  if (!tab || tab === 'summary') tab = reviewer ? 'review' : 'vet';
+  const overview = tab === 'review' || (reviewer && tab !== 'vet') ? ['review', 'Decision pack'] : ['vet', 'Vetting checklist'];
   const stage = officerStep(a); const st = a.status;
-  const cks = S.masters.checklists.filter(k => k.active === 'Active' && (k.scheme === 'All' || a.schemes.includes(k.scheme)));
-  const allCk = cks.every(k => a.checklist[k.id]);
+  const ready = canRecommendFunding(a);
   const terminal = ['Approved', 'Rejected', 'Withdrawn'].includes(st);
-  const vetting = !terminal && st !== 'Draft';
   const route = routeOf(a); const needCom = route !== 'Approver';
   let cmd = '';
-  if (vetting) cmd += C('Raise query', 'qDlg', {id}, {i:'chat', dis:!isOfficer()}) + C('Recommend', 'recDlg', {id}, {i:'send', dis:!isOfficer() || (!isAdminD() && !allCk), tip:(allCk || isAdminD()) ? '' : 'Complete the checklist first'});
+  if (fundingVetting(a)) cmd += C('Raise query', 'fundingNewChat', {id}, {i:'chat', dis:!canCheckFunding(a)}) + C('Recommend', 'recDlg', {id}, {i:'send', dis:!ready, tip:ready ? '' : 'Complete the checklist first'});
   if (['Under review', 'Review', 'Final review', 'VSC assessment', 'ID Team assessment'].includes(st)) cmd += C('Review: send to committee', 'revDo', {id, r:'committee'}, {i:'users', dis:!isApprover()}) + C('Review: send to approver', 'revDo', {id, r:'approver'}, {i:'send', dis:!isApprover() || (!isAdminD() && needCom), tip:(!isAdminD() && needCom) ? 'Grant above ' + money(rule('vsc')) + ' needs committee endorsement' : ''}) + C('Return to officer', 'revDo', {id, r:'back'}, {i:'back', dis:!isApprover()});
-  if (!terminal && st !== 'Draft' && isApprover()) cmd += C('Approve', 'decide', {id, r:'Approved'}, {i:'check'}) + C('Reject', 'decide', {id, r:'Rejected'}, {i:'x'});
+  if (st === 'Pending approval' || (a._live && !terminal && st !== 'Draft' && isApprover())) cmd += C('Approve', 'decide', {id, r:'Approved'}, {i:'check', dis:!isApprover()}) + C('Reject', 'decide', {id, r:'Rejected'}, {i:'x', dis:!isApprover()});
   if (st === 'Pending information') cmd += C('Simulate: ' + rule('infoMonths') + ' months, still incomplete', 'sim90', {id}, {i:'cal'});
   cmd += C('Generate letter', 'letterDlg', {id}, {i:'doc'});
   cmd += SEP + C('Reassign', 'assignDlg', {one:id}, {i:'assign'}) + C('Back', 'goto', {h:'#/d/apps'}, {i:'back'});
-  const tabs = [['summary', 'Summary'], ['items', 'Items & checks'], ['docs', 'Documents (' + a.docs.length + ')'], ['qa', 'Q&A (' + a.queries.length + ')'], ['related', 'Related companies'], ['letters', 'Letters (' + (S.letters || []).filter(l => l.appId === id).length + ')'], ['ai', 'AI screening'], ['ceiling', 'Ceiling'], ['casefields', 'Case notes and guidelines'], ['timeline', 'Timeline']].map(t => tabLink(`#/d/app/${id}/${t[0]}`, t[1], tab === t[0])).join('');
+  const tabs = [overview, ['items', 'Items & checks'], ['docs', 'Documents (' + a.docs.length + ')'], ['qa', 'Q&A (' + a.queries.length + ')'], ['related', 'Related companies'], ['letters', 'Letters (' + (S.letters || []).filter(l => l.appId === id).length + ')'], ['ai', 'AI screening'], ['ceiling', 'Ceiling'], ['casefields', 'Case notes and guidelines'], ['timeline', 'Timeline']].map(([key, label]) => `<a href="#/d/app/${esc(id)}/${key}"${tab === key ? ' class="on" aria-current="page"' : ''}>${label}</a>`).join('');
   let body = '';
-  if (tab === 'summary') body = `${(a.items||[]).some(i=>i.paCode) ? nb('info', 'Pre-approved listing approval does not automatically grant funding (FUND-09). AI review, clarification and a separate human funding decision are still required.') : ''}<div class="u-cols">
-    ${sec('Review checklist', nb('info', 'AI review has already run. These checks confirm the AI findings. They do not approve the application.') + cks.map(k => `<label class="chk" style="padding:5px 0"><input type="checkbox" data-act="appCk" data-id="${id}" data-k="${k.id}" ${a.checklist[k.id] ? 'checked' : ''} ${(vetting || isAdminD()) && isOfficer() ? '' : 'disabled'}> ${esc(k.name)} <small style="color:var(--u-muted)">${k.scheme}</small></label>`).join('') + `<small style="color:var(--u-muted)">Loaded for ${esc(a.schemes.join(', '))}. Guidelines: <a href="#" data-act="noop">Application Framework v2026.2</a> · <a href="#" data-act="noop">Operation Manual</a></small>`)}
-    ${sec('Decision path', kv([['Officer recommendation', a.recommend ? esc(a.recommend.text) + ` <small>(${esc(a.recommend.by)}, ${fmtD(a.recommend.on)})</small>` : '–'], ['Review', a.review ? esc(a.review.text) + ` <small>(${esc(a.review.by)}, ${fmtD(a.review.on)})</small>` : '–'],
-      ['Committee', a.committee ? esc(a.committee.text) : (needCom ? (route === 'VSC' ? 'VSC endorsement required (grant above ' + money(rule('vsc')) + ')' : 'Steering Committee review required (grant above ' + money(rule('sc')) + ')') : 'Not required – within Secretariat approval')], ['Decision', a.decision ? dot(a.decision.result) + ` <small>${esc(a.decision.by)}, ${fmtD(a.decision.on)}</small>` : '–'], ['Result letter', a.letter ? `<a href="#" data-act="letter" data-id="${id}">${a.letter.no}</a>` : '–']]))}
-    ${sec('Funding', kv([['Amount applied', money(appAmt(a))], ['Estimated grant', money(grantOf(a))], ['ACT + BIM cap', money(ceiling(a.companyId).left) + ' remaining of ' + money(rule('capCombined'))], ['4S products', money(ceiling(a.companyId).s4) + ' of ' + money(rule('cap4S'))], ['Pledge date', fmtD(pledgeDate(a)) + ' (' + daysTo(pledgeDate(a)) + ' days)'], ['Information deadline', fmtD(addDays(a.submittedOn, rule('infoMonths') * 30)) + ' (' + rule('infoMonths') + ' months; then ' + String(rule('infoAction')).toLowerCase() + ')']]))}
-    ${sec(ico('check') + ' Funding rules check', `<table class="tbl" style="font-size:13px"><thead><tr><th>Item</th><th>Value</th><th>Ratio</th><th>Quotations</th><th>Lowest bid</th></tr></thead><tbody>${a.items.map(it => { const got = a.docs.filter(d => /^Quotation/.test(d.type) && (!d.itemId || d.itemId === it.id)).length; const need = quotesNeeded(it); const qn = it.type === 'PA' ? 1 : Math.min(got, need);
-      return `<tr><td>${esc(it.product)}${it.s4 ? ' <b>(4S)</b>' : ''}</td><td>${money(itemAmt(it))}</td><td>${Math.round(itemRatio(it) * 100)}% <small>${it.rental ? 'rental' : it.local ? 'local' : 'general'}</small></td><td>${it.type === 'PA' ? '1 (price list) ✓' : qn >= need ? need + ' of ' + need + ' ✓' : `<b style="color:${it.just ? '#C19C00' : '#C50F1F'}">${qn} of ${need}</b>`}</td><td>${it.lowest === false ? `<b style="color:#C19C00">No – justified</b>` : '✓'}</td></tr>`; }).join('')}</tbody></table>
-      ${a.items.filter(i => i.just).map(i => nb('warn', '<b>Justification (' + esc(i.product) + '):</b> ' + esc(i.just))).join('')}${nb(needCom ? 'warn' : 'ok', 'Route: ' + (route === 'Approver' ? 'Secretariat approval (grant ' + money(grantOf(a)) + ' ≤ ' + money(rule('vsc')) + ')' : route + ' – grant ' + money(grantOf(a))))}${nb(a.otherFund && a.otherFund !== 'None' ? 'warn' : 'ok', 'Other funding declared: ' + esc(a.otherFund || 'None'))}${nb(a.signed ? 'ok' : 'warn', 'Application form: ' + esc(a.signed ? a.signed.how + ' by ' + a.signed.by : 'not signed'))}`)}</div>`;
-  if (tab === 'items') body = subgrid('Items', [{h:'#', v:it => a.items.indexOf(it) + 1}, {h:'Item', v:it => `<b>${esc(it.product)}</b> <small>${esc(it.paCode || it.model)}</small><br><small>${esc(it.plan)}</small>`}, {h:'Type', v:it => it.type === 'PA' ? 'Pre-approved' : 'Non-PA'}, {h:'Qty', v:it => it.qty}, {h:'Amount', v:it => money(itemAmt(it))},
-    {h:'AI check', v:it => it.aiCheck === 'flag' ? `<span style="color:#C50F1F">${esc(it.aiNote)}</span>` : '<span style="color:#107C10">✓ matches quotation</span>'}, {h:'Officer comment (field-level)', v:it => `<input data-act="itComment" data-id="${id}" data-it="${it.id}" value="${esc(it.comment || '')}" placeholder="Comment on this item" style="width:220px;height:28px;border:1px solid #D1D1D1;border-radius:3px;padding:0 6px">`}], a.items);
+  if (tab === 'vet') body = fundingChecklistView(a, c);
+  if (tab === 'review') body = fundingDecisionPack(a, c);
+  if (tab === 'items') body = subgrid('Items', [
+    {h:'#', v:it => a.items.indexOf(it) + 1},
+    {h:'Item', v:it => `<b>${esc(it.product || '–')}</b> <small>${esc(it.paCode || it.model)}</small><br><small>${esc(it.plan)}</small>`},
+    {h:'Type', v:it => it.type === 'PA' ? 'Pre-approved' : it.type === 'NPA' ? 'Non-PA' : '–'},
+    {h:'Qty', v:it => esc(it.qty ?? '–')},
+    {h:'Amount', v:it => it.qty == null || it.unit == null ? '–' : money(itemAmt(it))},
+    {h:'AI check', v:fundingPriceCheck},
+    {h:'Officer comment (field-level)', v:it => `<input class="funding-comment" aria-label="Comment on ${esc(it.product || 'item')}" data-act="itComment" data-id="${esc(id)}" data-it="${esc(it.id)}" value="${esc(it.comment || '')}" placeholder="Comment on this item">`}
+  ], a.items);
   if (tab === 'docs') body = subgrid('Documents · SharePoint /CITF/2027/' + a.ref, [{h:'Document', v:d => esc(d.type)}, {h:'File (auto-named)', v:d => '📄 ' + esc(a.ref + '-' + d.type.split(' ')[0] + (a.docs.filter(x => x.type === d.type).indexOf(d) + 1) + '.pdf')}, {h:'Original name', v:d => esc(d.file)}, {h:'AI', v:d => d.ai === 'ok' ? '<span style="color:#107C10">✓ Read</span>' : `<span style="color:#C50F1F">${esc(d.note)}</span>`}, {h:'Version', v:d => 'v' + (d.ver || 1) + (d.prev && d.prev.length ? `<br><small style="color:var(--u-muted)">${d.prev.map(p => 'v' + p.ver + ': ' + esc(p.file)).join('<br>')}</small>` : '')}], a.docs);
-  if (tab === 'qa') body = subgrid('Q&A tickets (D365 e-ticketing)', [{h:'#', v:q => a.queries.indexOf(q) + 1}, {h:'Field', v:q => esc(q.field)}, {h:'Query', v:q => esc(q.q)}, {h:'Due', v:q => fmtD(q.due)}, {h:'Read by applicant', v:q => q.read ? fmtDT(q.read) : '–'}, {h:'Answer', v:q => q.ans ? esc(q.ans) + (q.file ? ' 📄' : '') : dot('Pending information')}], a.queries, C('New query', 'qDlg', {id}, {i:'add', dis:!vetting || !isOfficer()})) + subgrid('Enquiry tickets on this case (incl. its disbursement requests)', [{h:'Ticket', v:t => `<a href="#/d/ticket/${t.id}">${t.ref}</a>`}, {h:'Linked to', v:t => tkCase(t).ref}, {h:'Subject', v:t => esc(t.subject)}, {h:'Last update', v:t => tkDate(tkLast(t).on)}, {h:'Status', v:t => dot(t.status)}], tks().filter(t => (['Funding','Application'].includes(t.caseType) && t.caseId === id) || (t.caseType === 'Disbursement' && S.drs.some(d => d.id === t.caseId && d.appId === id))));
+  if (tab === 'qa') body = fundingChatView(a, c) + subgrid('Enquiry tickets on this case (incl. its disbursement requests)', [{h:'Ticket', v:t => `<a href="#/d/ticket/${esc(t.id)}">${esc(t.ref)}</a>`}, {h:'Linked to', v:t => esc(tkCase(t).ref)}, {h:'Subject', v:t => esc(t.subject)}, {h:'Last update', v:t => tkDate(tkLast(t).on)}, {h:'Status', v:t => dot(t.status)}], tks().filter(t => (['Funding','Application'].includes(t.caseType) && t.caseId === id) || (t.caseType === 'Disbursement' && S.drs.some(d => d.id === t.caseId && d.appId === id))));
   if (tab === 'letters') { const ls = (S.letters || []).filter(l => l.appId === id);
     body = subgrid('Letters issued', [{h:'Letter no.', v:l => `<a href="#" data-act="letterView" data-lid="${l.id}">${esc(l.no)}</a>`}, {h:'Type', v:l => esc(letterTpl(l.kind).name)}, {h:'Issued', v:l => fmtD(l.on)}, {h:'By', v:l => esc(l.by)}, {h:'Filed', v:() => 'SharePoint · portal'}], ls) + nb('info', 'Use <b>Generate letter</b> to preview any letter from its template, then issue it. Approval, rejection and payment letters are also issued automatically at the decision and payment steps.'); }
   if (tab === 'related') { const rel = related(a.companyId); const grp = [c].concat(rel.map(x => x.c));
     body = `<div class="u-cols">${sec('Relationship map (shareholders and directors)', `<div class="tree"><div class="node root">${esc(c.nameEn)}</div><div class="kids">${rel.map(x => `<div class="node">${esc(x.c.nameEn)}<small>${esc(x.why)}</small></div>`).join('') || '<small>No related companies found.</small>'}</div></div>${c.shareholders.filter(s => !s.br).map(s => `<small>Individual shareholder: ${esc(s.name)} (${s.pct}%)</small>`).join('<br>')}`)}
-    ${sec('Group fund ceiling (aggregated)', kv(grp.map(g => [g.nameEn, money(ceiling(g.id).approved + ceiling(g.id).provisional) + ' used / in review'])) + nb(rel.length ? 'warn' : 'ok', rel.length ? 'Related companies found: check connected-party rules before recommending.' : 'No connected-party issue detected.'))}</div>`; }
+    ${sec('Group fund ceiling (aggregated)', kv(grp.map(g => [g.nameEn, money(ceiling(g.id).approved + ceiling(g.id).provisional) + ' used / in vetting'])) + nb(rel.length ? 'warn' : 'ok', rel.length ? 'Related companies found: check connected-party rules before recommending.' : 'No connected-party issue detected.'))}</div>`; }
   if (tab === 'ceiling') body = sec('Fund ceiling for ' + esc(c.nameEn) + ' (this case is ' + (a.status === 'Approved' ? 'committed' : 'provisional') + ': ' + money(grantOf(a)) + ')', ceilingPanel(a.companyId, true));
-  if (tab === 'ai') { const x = aiScreen(a); body = `${sec('AI risk patterns across the CITF portfolio', x.risks.length ? x.risks.map(r => `<div class="u-nb warn" style="margin-bottom:6px"><span><b>${esc(r[0])}</b><br>${esc(r[1])}</span></div>`).join('') : nb('ok', 'No duplicate applications from related entities and no vendor compliance history found.'))}
-    ${sec('Automated case summary (for VSC / MC-CITF circulation)', `<div class="u-word" style="font-size:13px">${caseSummaryHtml(a.ai && a.ai.summary)}<p style="margin:12px 0 0"><b>Eligibility score:</b> ${x.score}/100 · <b>Risk flags:</b> ${x.risks.length || 'none'} · <b>Remaining ceiling after approval:</b> ${money(calcSteps(a.companyId)[4].value)}</p></div>`)}`; }
+  if (tab === 'ai') body = fundingAiView(a);
   if (tab === 'casefields') { a.cf = a.cf || {}; body = `<div class="u-cols" style="grid-template-columns:2fr 1fr">${sec('Case fields (configured in CITF Setup › Case Fields)', S.masters.casefields.filter(f => f.active === 'Active').map(f => `<div class="u-fld" style="grid-template-columns:200px 1fr"><label for="cf_${f.id}">${esc(f.name)}<br><small style="color:var(--u-muted)">${esc(f.ftype)} · ${esc(f.owner)}</small></label>${/Long/.test(f.ftype) ? `<textarea id="cf_${f.id}" rows="3" data-act="caseField" data-id="${a.id}" data-f="${esc(f.name)}" style="width:100%;font:inherit;font-size:13px;padding:6px;border:1px solid #D1D1D1;border-radius:4px">${esc(a.cf[f.name] || '')}</textarea>` : `<input id="cf_${f.id}" data-act="caseField" data-id="${a.id}" data-f="${esc(f.name)}" value="${esc(a.cf[f.name] || (f.name === 'Formal letter reference' && a.letter ? a.letter.no : ''))}" style="width:100%;height:30px;border:1px solid #D1D1D1;border-radius:4px;padding:0 6px">`}</div>`).join(''))}
-    ${sec('Content library', `<div class="col" style="gap:8px;font-size:13px">${[['CITF Application Framework', 'version April 2026', 'in force for this case'], ...a.schemes.map(s => ['Scheme guide – ' + s, 'version 2026.1', 'applies to items in this case']), ['Operation Manual §4 – Review', 'revision 7', 'checklist and query rules'], ['Funding Rules', 'live settings', 'ratios, caps, quotations']].map(x => `<a href="#" data-act="noop">📘 ${esc(x[0])}</a><small style="color:var(--u-muted);margin-top:-6px">${esc(x[1])} · ${esc(x[2])}</small>`).join('')}</div><small style="color:var(--u-muted)">Links open the version in force on the submission date (${fmtD(a.submittedOn)}).</small>`)}</div>`; }
+    ${sec('Content library', `<div class="col" style="gap:8px;font-size:13px">${[['CITF Application Framework', 'version April 2026', 'in force for this case'], ...a.schemes.map(s => ['Scheme guide – ' + s, 'version 2026.1', 'applies to items in this case']), ['Operation Manual §4 – Vetting', 'revision 7', 'checklist and query rules'], ['Funding Rules', 'live settings', 'ratios, caps, quotations']].map(x => `<a href="#" data-act="noop">📘 ${esc(x[0])}</a><small style="color:var(--u-muted);margin-top:-6px">${esc(x[1])} · ${esc(x[2])}</small>`).join('')}</div><small style="color:var(--u-muted)">Links open the version in force on the submission date (${fmtD(a.submittedOn)}).</small>`)}</div>`; }
   if (tab === 'timeline') body = sec('Timeline', `<div class="u-tl">${a.history.slice().reverse().map(h => `<div class="it"><span class="ico">✎</span><div>${esc(h.what)}<small>${fmtDT(h.on)}</small></div></div>`).join('')}</div>`);
-  return dShell('apps', cmd, formHead(a.ref, 'Funding Application · ' + esc(c.nameEn), [['Schemes', esc(a.schemes.join(', '))], ['Amount', money(appAmt(a))], ['Officer', officerSelect('appOfficer', id, a.officer || '')], ['Status', statusSelect('appStatus', id, st, APP_STATUS)]],
-    bpfBar(STEPS_OFFICER, terminal ? STEPS_OFFICER.length : stage, 'CITF Funding Application', daysSince(a.submittedOn)), tabs) + `<div class="u-body">${body}</div>`); }
+  return dShell('apps', cmd, '<div class="funding-detail">' + formHead(esc(a.ref || '–'), 'Funding Application · ' + esc(c.nameEn), [['Schemes', esc(a.schemes.join(', '))], ['Amount', money(appAmt(a))], ['Officer', officerSelect('appOfficer', id, a.officer || '')], ['Status', statusSelect('appStatus', id, st, APP_STATUS)]],
+    bpfBar(STEPS_OFFICER, terminal ? STEPS_OFFICER.length : stage, 'CITF Funding Application', daysSince(a.submittedOn)), tabs) + `<div class="u-body">${body}</div></div>`); }
 
 /* ---------- Q&A tickets ---------- */
 /* ---------- committee batches ---------- */
@@ -2375,7 +2592,12 @@ function copilotPane() { const r = route(); const ctx = r.parts[0] === 'app' && 
   <div data-form class="row" style="gap:6px;padding:8px 10px;border-top:1px solid #EDEBE9"><input name="cq" placeholder="Ask in your own words…" aria-label="Ask Copilot" style="flex:1;height:32px;border:1px solid #8A8886;border-radius:4px;padding:0 8px" onkeydown="if(event.key==='Enter'){event.preventDefault();A.copAsk(this)}"><button class="u-btn pri" data-act="copAsk">Ask</button></div></aside>`; }
 function copAnswer(q) { const r = route(); const a = r.parts[0] === 'app' ? app(r.parts[1]) : null;
   if (q.startsWith('Summarise') && a) return esc(a.ai.summary);
-  if (q.startsWith('What should') && a) { const cks = S.masters.checklists.filter(k => (k.scheme === 'All' || a.schemes.includes(k.scheme)) && !a.checklist[k.id]); return cks.length ? 'Still open on the checklist: ' + cks.map(k => esc(k.name)).join('; ') + '.' : 'The checklist is complete. You can recommend.'; }
+  if (q.startsWith('What should') && a) {
+    if (!fundingVetting(a)) return 'Current officer status: ' + esc(fundingLane(a)) + '.';
+    const open = ['Confirm the case', 'Review the AI checks', 'Verify quoted prices'].filter((_, i) => !a.vetGuide?.[FUNDING_CONFIRMATIONS[i]]);
+    open.push(...fundingChecklist(a).filter(k => !a.checklist?.[k.id]).map(k => k.name));
+    return open.length ? 'Still open on the checklist: ' + esc(open.join('; ')) + '.' : 'The vetting checklist is complete.';
+  }
   if (q.startsWith('Which')) return `For ACT: BR, latest NAR1, a bank statement from the last 3 months, the signed and chopped application form, and per item: quotations by value (≤ ${money(rule('q1'))}: 1; ≤ ${money(rule('q2'))}: 2; above: 3, or a justification). Non-pre-approved items also need a catalogue or user manual. <small>Source: CITF Application Framework, Apr 2026 (SharePoint)</small>`;
   if (q.startsWith('Cases near')) { const l = S.apps.filter(x => !['Approved', 'Rejected', 'Draft', 'Withdrawn', 'Suspended'].includes(x.status)).sort((x, y) => daysTo(pledgeDate(x)) - daysTo(pledgeDate(y))).slice(0, 3); return l.map(x => `${x.ref} – ${daysTo(pledgeDate(x))} days (${esc(x.officer || 'unassigned')})`).join('<br>'); }
   if (q.startsWith('Who')) return 'Similar ACT applications with AI safety cameras were handled by <b>Tony Lee</b> (CITF-2027-00047, approved) and <b>Jason Ng</b> (2026). Tony is available this week.';
@@ -2402,6 +2624,8 @@ function render() {
   catch (e) { console.error(e); html = `<div class="p-main"><div class="note err">Something went wrong: ${esc(e.message)}. <a href="#" data-act="reset">Reset demo data</a></div></div>`; }
   if (html === undefined || html === '') return;
   document.getElementById('app').innerHTML = demoBar(area) + html; try { hideCitfBoot(); clearStuckTopLoading(); } catch (eBoot) {}
+  const chatLog = document.querySelector('.funding-detail .chat-log');
+  if (chatLog) chatLog.scrollTop = chatLog.scrollHeight;
   document.title = (area === 'd' ? 'D365 – ' : 'Portal – ') + 'CIC APOS prototype';
   if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); if (sel && el.setSelectionRange) try { el.setSelectionRange(sel[0], sel[1]); } catch (e) {} } }
   paintToast(); paintModal(); }
@@ -2425,6 +2649,28 @@ document.addEventListener('click', e => {
   const f = A[el.dataset.act]; if (!f) return; e.preventDefault(); f(el, e); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && UI.modal) closeModal(); });
 document.addEventListener('change', e => { const el = e.target; if (el.dataset.act && A[el.dataset.act]) A[el.dataset.act](el, e); });
+document.addEventListener('change', e => {
+  if (e.target.name !== 'requestType') return;
+  const docs = e.target.closest('form')?.querySelector('#funding-request-documents');
+  if (docs) docs.hidden = e.target.value === 'Question';
+});
+document.addEventListener('input', e => {
+  const composer = e.target.closest('.funding-detail .chat-composer');
+  if (!composer) return;
+  const a = app(composer.dataset.id);
+  if (!fundingCanChat(a)) return;
+  const q = a.queries.find(x => x.id === composer.dataset.q);
+  if (q) saveFundingChatDraft(q, formData(e.target));
+});
+document.addEventListener('keydown', e => {
+  const tab = e.target.closest('.funding-detail .chat-tab');
+  if (!tab || !['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+  const tabs = [...tab.parentElement.querySelectorAll('[role="tab"]')];
+  const index = tabs.indexOf(tab);
+  const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (index + (e.key === 'ArrowDown' ? 1 : -1) + tabs.length) % tabs.length;
+  e.preventDefault();
+  A.fundingChatSelect(tabs[next]);
+});
 document.addEventListener('input', e => { const el = e.target; if (el.dataset.live === 'dq') { UI.dq = el.value; render(); } });
 window.addEventListener('hashchange', () => { const h = curHash(); if (h && h !== CUR) go(h); });
 
@@ -2613,15 +2859,107 @@ const A = {
   assignDlg(el) { const ids = el.dataset.one ? [el.dataset.one] : selOf('apps'); const names = officerOptions(''); dlg('Assign case(s)', `${fld('Officer', 'o', '', {type:'select', options:names.map(o => [o, o + ' – ' + S.apps.filter(a => a.officer === o && !['Approved', 'Rejected'].includes(a.status)).length + ' open'])})}<label class="chk"><input type="checkbox" name="na"> Jason Ng is on leave (mark Unavailable)</label>`, 'assignSave', 'Assign', {ids:ids.join(',')}); },
   assignSave(el) { const d = formData(el); if (!d.o) return; const jobs = []; el.dataset.ids.split(',').forEach(id => { const a = app(id); if (!a) return; a.officer = d.o; if (a.status === 'Draft' || a.status === 'Submitted' || !a.status) setStatus(a, 'Assigned', 'Assigned to ' + d.o + ' by ' + meD()); else log(a, 'Assigned to ' + d.o + ' by ' + meD()); jobs.push(persistAssign(a, d.o)); }); UI.sel.apps = []; save(); closeModal(); render(); Promise.all(jobs).then(function () { toast('Assigned to ' + d.o); }); },
   autoAssign() { const un = S.apps.filter(a => !a.officer && !preSubmit(a)); un.forEach(a => { a.officer = leastLoaded(); log(a, 'Auto-assigned to ' + a.officer); if (a.status === 'Submitted') a.status = 'Vetting in progress'; }); save(); render(); toast(un.length ? un.length + ' case(s) auto-assigned' : 'No unassigned cases'); },
-  appCk(el) { const a = app(el.dataset.id); a.checklist[el.dataset.k] = el.checked; save(); render(); },
+  vetStep(el) {
+    const a = app(el.dataset.id), key = el.dataset.k;
+    if (!canCheckFunding(a) || !FUNDING_CONFIRMATIONS.includes(key)) return;
+    a.vetGuide = a.vetGuide || {};
+    a.vetGuide[key] = el.checked;
+    save(); render();
+  },
+  appCk(el) {
+    const a = app(el.dataset.id), key = el.dataset.k;
+    if (!canCheckFunding(a) || !fundingChecklist(a).some(k => k.id === key)) return;
+    a.checklist = a.checklist || {};
+    a.checklist[key] = el.checked;
+    save(); render();
+  },
   itComment(el) { const a = app(el.dataset.id); a.items.find(i => i.id === el.dataset.it).comment = el.value; save(); toast('Field-level comment saved'); },
+  fundingNewChat(el) {
+    const a = app(el.dataset.id);
+    if (canCheckFunding(a)) modal(fundingRequestForm(a), true);
+  },
+  fundingSaveRequest(el) {
+    const a = app(el.dataset.id);
+    if (!canCheckFunding(a)) return;
+    const d = formData(el);
+    const draft = {requestType:d.requestType, subject:d.subject.trim(), message:d.message.trim(), documents:d.documents, due:d.due};
+    if (el.dataset.draft) {
+      a.internalRequestDraft = draft;
+      save(); closeModal(); go('#/d/app/' + a.id + '/qa'); return toast('Request saved as a draft.');
+    }
+    if (!fundingCanChat(a)) return;
+    const docs = draft.requestType === 'Question' ? [] : fundingRequestedDocs(draft.documents);
+    const error = !draft.subject ? 'Enter a subject.' : !draft.message ? 'Write a message to the applicant.' :
+      !draft.due || draft.due < now().toISOString().slice(0, 10) ? 'Choose today or a future reply date.' :
+      draft.requestType !== 'Question' && !docs.length ? 'List the requested documents.' : '';
+    if (error) { document.getElementById('funding-request-error').textContent = error; return; }
+    const q = {id:uid('q'), field:draft.subject, q:draft.message, on:now().toISOString(), due:draft.due, by:meD(), requestType:draft.requestType, docsRequested:docs, ans:null, read:null};
+    if (!a.queries.some(thread => !thread.ans)) a.statusBeforeRequest = a.status;
+    a.queries.push(q);
+    a.internalRequestDraft = null;
+    a.status = 'Pending information';
+    log(a, 'Request sent to applicant by ' + meD() + ': ' + q.field);
+    selectFundingChat(a, q.id);
+    save(); closeModal(); go('#/d/app/' + a.id + '/qa'); toast('Request sent in the local demo.');
+  },
+  fundingChatSelect(el) {
+    const a = app(el.dataset.id);
+    if (!a?.queries.some(q => q.id === el.dataset.q)) return;
+    const active = el.closest('.chat-tabs');
+    selectFundingChat(a, el.dataset.q);
+    render();
+    if (active) document.querySelector('.funding-detail .chat-tab[aria-selected="true"]')?.focus();
+  },
+  fundingChatReview(el) {
+    const a = app(el.dataset.id);
+    if (!fundingCanChat(a)) return;
+    const q = a.queries.find(x => x.id === el.dataset.q);
+    if (!q?.ans || q.reviewed) return;
+    q.reviewed = true; q.reviewedBy = meD();
+    log(a, 'Applicant response reviewed by ' + meD() + ': ' + q.field);
+    save(); render(); toast('Response marked reviewed.');
+  },
+  fundingChatSend(el) {
+    const a = app(el.dataset.id);
+    if (!fundingCanChat(a)) return;
+    const q = a.queries.find(x => x.id === el.dataset.q);
+    if (!q) return;
+    const d = formData(el);
+    const text = d.message.trim(), docs = fundingRequestedDocs(d.documents);
+    if (el.dataset.draft) {
+      saveFundingChatDraft(q, d);
+      render(); return toast('Message saved as a draft.');
+    }
+    if (!text) return toast('Write a message to the applicant.', true);
+    if (docs.length && (!d.due || d.due < now().toISOString().slice(0, 10))) return toast('Choose today or a future reply date.', true);
+    q.messages = [...fundingChatHistory(q), {role:'officer', by:meD(), text, on:now().toISOString(), documents:docs, due:docs.length ? d.due : ''}];
+    if (!a.queries.some(thread => !thread.ans)) a.statusBeforeRequest = a.status;
+    q.q = text; q.on = now().toISOString();
+    q.docsRequested = docs.length || q.ans ? docs : q.docsRequested;
+    if (docs.length) q.due = d.due;
+    q.ans = null; q.read = null; q.reviewed = false;
+    if (q.chatDrafts) delete q.chatDrafts.officer;
+    a.status = 'Pending information';
+    log(a, 'Officer sent a chat message: ' + q.field);
+    save(); render(); toast('Message sent in the local demo.');
+  },
   qDlg(el) { const a = app(el.dataset.id); dlg('Raise query – ' + a.ref, `${fld('Data field / document', 'f', '', {type:'select', blank:false, options:a.items.map((i, k) => 'Item ' + (k + 1) + ': ' + i.product).concat(a.docs.map(d => 'Document: ' + d.type), ['Implementation plan', 'Shareholding'])})}${fld('Query', 'q', a.items.some(i => i.aiCheck === 'flag') ? 'The quotation amount for the AutoRebar robot differs from the form. Please confirm the correct amount and upload the final quotation.' : '', {type:'textarea', req:1})}${fld('Reply by', 'due', addDays(now(), 14).slice(0, 10), {type:'date'})}<span class="er" id="qErr"></span>`, 'qSave', 'Send query', {id:a.id}); },
   qSave(el) { const a = app(el.dataset.id), d = formData(el); if (!d.q || !d.f) { document.getElementById('qErr').textContent = 'Enter the query'; return; } a.queries.push({id:uid('q'), field:d.f, q:d.q, on:now().toISOString(), due:d.due, ans:null, read:null}); setStatus(a, 'Pending information', 'Query raised on “' + d.f + '” – status Pending information');
     email('query', company(a.companyId).contact.email, {Name:company(a.companyId).contact.name, Ref:a.ref, N:1, Due:fmtD(d.due)}); save(); closeModal(); render(); toast('Query sent · applicant emailed with a portal link'); },
   sim90(el) { const a = app(el.dataset.id); const act = rule('infoAction') === 'Suspend' ? 'Suspended' : 'Rejected';
     setStatus(a, act, `Information still incomplete ${rule('infoMonths')} months after the application date – ${act === 'Rejected' ? 'rejected under the CITF Application Framework' : 'processing suspended (cannot be proceeded; not rejected)'}`); save(); render(); toast('Case ' + act.toLowerCase() + ' under the ' + rule('infoMonths') + '-month rule (demo)'); },
-  recDlg(el) { dlg('Recommend', `${fld('Recommendation', 'r', 'Recommend approval in full.', {type:'textarea'})}<span class="hint">A case summary is generated in the committee template.</span>`, 'recSave', 'Submit to reviewer', {id:el.dataset.id}); },
-  recSave(el) { const a = app(el.dataset.id), d = formData(el); a.recommend = {by:meD(), on:now().toISOString(), text:d.r}; setStatus(a, 'Under review', 'Recommended by ' + meD() + '; case summary generated; reviewer notified'); save(); closeModal(); render(); toast('Sent to reviewer'); },
+  recDlg(el) {
+    if (!canRecommendFunding(app(el.dataset.id))) return toast('Complete the vetting checklist before recommending.', true);
+    dlg('Recommend', `${fld('Recommendation', 'r', 'Recommend approval in full.', {type:'textarea'})}<span class="hint">A case summary is generated in the committee template.</span>`, 'recSave', 'Submit to reviewer', {id:el.dataset.id});
+  },
+  recSave(el) {
+    const a = app(el.dataset.id);
+    if (!canRecommendFunding(a)) return toast('Complete the vetting checklist before recommending.', true);
+    const d = formData(el);
+    a.recommend = {by:meD(), on:now().toISOString(), text:d.r};
+    setStatus(a, 'Under review', 'Recommended by ' + meD() + '; case summary generated; reviewer notified');
+    save(); closeModal(); render(); toast('Sent to reviewer');
+  },
   revDo(el) { const a = app(el.dataset.id), r = el.dataset.r;
     if (r === 'back') { a.review = null; setStatus(a, 'Vetting in progress', 'Returned to officer with comments by ' + meD()); }
     else { a.review = {by:meD(), on:now().toISOString(), text:r === 'committee' ? 'Agree. Circulate to VSC.' : 'Agree. Within delegated authority.'}; setStatus(a, r === 'committee' ? 'Pending committee' : 'Pending approval', 'Reviewed by ' + meD() + (r === 'committee' ? ' – for committee batch' : ' – to approver')); }
@@ -3770,7 +4108,7 @@ function aiScreen(a) { const c = company(a.companyId), st = calcSteps(a.companyI
   const add = (name, w, ok, why) => crit.push({name, w, ok, why});
   add('Company verified and in good standing', 15, c.status === 'Verified', c.status === 'Verified' ? 'Verified; BR valid to ' + fmtD(c.brExpiry) : 'Status ' + c.status);
   add('Items match the selected schemes', 15, a.items.every(i => i.type !== 'PA' || a.schemes.includes((i.paCode.split('-')[1] || ''))), a.items.length + ' item(s) checked against scheme lists');
-  add('Quotations meet the value rules', 15, a.items.every(i => i.type === 'PA' || a.docs.filter(d => d.type === 'Quotation' && d.itemId === i.id).length >= quotesNeeded(i) || i.just), 'Rule: ≤ ' + money(rule('q1')) + ' 1, ≤ ' + money(rule('q2')) + ' 2, above 3');
+  add('Quotations meet the value rules', 15, a.items.every(i => a.docs.filter(d => /^Quotation(?: \d+)?$/.test(d.type) && d.itemId === i.id).length >= quotesNeeded(i)), 'Rule: ≤ ' + money(rule('q1')) + ' 1, ≤ ' + money(rule('q2')) + ' 2, above 3');
   add('Documents consistent with the form', 20, !a.items.some(i => i.aiCheck === 'flag') && !a.docs.some(d => d.ai === 'flag'), a.items.some(i => i.aiCheck === 'flag') ? a.items.filter(i => i.aiCheck === 'flag').map(i => i.aiNote).join('; ') : 'No mismatch found by OCR');
   add('Within remaining ceiling', 15, st[4].value >= 0, 'Remaining after this case: ' + money(st[4].value));
   add('Implementation plans are specific', 10, a.items.every(i => /\d/.test(i.plan || '')), 'Plans include quantities, areas or targets');
