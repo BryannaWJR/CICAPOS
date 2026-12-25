@@ -26,7 +26,9 @@ function packStrings(code) {
   let name='__citfPackedStrings';while(code.includes(name))name+='_';
   for(const p of positions.sort((a,b)=>b.start-a.start))code=code.slice(0,p.start)+name+'['+p.index+']'+code.slice(p.end);
   const library=fs.readFileSync(path.join(root,'.local/deploy-tools/node_modules/lz-string/libs/lz-string.js'),'utf8').split("if (typeof define === 'function'")[0];
-  return 'var '+name+'=(function(){'+library+';return JSON.parse(LZString.decompressFromBase64('+JSON.stringify(lz.compressToBase64(JSON.stringify(values)))+'));})();'+code;
+  // Each CJK code unit holds 13 bits and survives JSON and Liquid without escaping.
+  const packed = lz._compress(JSON.stringify(values), 13, value => String.fromCharCode(0x4e00 + value));
+  return `var ${name}=(function(){${library};const packed=${JSON.stringify(packed)};return JSON.parse(LZString._decompress(packed.length,4096,index=>packed.charCodeAt(index)-0x4e00));})();${code}`;
 }
 
 async function prepare(html) {

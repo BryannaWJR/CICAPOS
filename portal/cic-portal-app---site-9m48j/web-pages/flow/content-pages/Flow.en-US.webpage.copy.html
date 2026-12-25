@@ -3494,7 +3494,7 @@ function fundingPage(a,step){let value=String(step||a.step||'before');if(value==
 function fundingComplete(a){return [a.beforeRead!==false,(a.schemes||[]).length>0,fundingProjectValid(a),(a.items||[]).length>0&&a.items.every(it=>!!String(it.plan||'').trim()),reqDocs(a).every(([t,i])=>{const d=docFor(a,t,i);return !!d&&d.ai!=='flag';}),!preSubmit(a)];}
 function fundingStepError(a,target){const index=FUNDING_PAGES.findIndex(p=>p[0]===String(target));if(index>0&&a.beforeRead===false)return['before','Review Before You Begin and continue to the application.'];if(index>1&&!(a.schemes||[]).length)return['schemes','Choose at least one funding scheme.'];if(index>2&&!fundingProjectValid(a))return['1','Complete your project, objective and any required activity date before continuing.'];if(index>3){if(!a.items.length)return['2','Add at least one application item before continuing.'];if(a.items.some(it=>!String(it.plan||'').trim()))return['2','Fill in the implementation plan for every item before continuing.'];if(typeof fundingAvailable==='function'&&grantOf(a)>fundingAvailable(a))return['2','The calculated funding exceeds your remaining cap. Adjust the item quantities or costs before continuing.'];}return null;}
 function fundingSidebar(a,step){const done=fundingComplete(a);return `<aside class="funding-sidebar"><div class="funding-sidebar-title">Application Steps</div><nav aria-label="Funding application steps"><ol>${FUNDING_PAGES.map(([key,label],i)=>`<li class="${done[i]?'complete':''}"><a href="#/p/apply/${a.id}/${key}" data-act="fundingStep" data-id="${a.id}" data-next="${key}" ${String(step)===key?'aria-current="step"':''}><span class="funding-step-number">${done[i]&&String(step)!==key?'✓':i+1}</span><span>${label}<small>${String(step)===key?'Current step':done[i]?'Complete':'Not complete'}</small></span></a></li>`).join('')}</ol></nav><div class="funding-sidebar-footer">Your progress is saved in this browser.</div></aside>`;}
-function quotationReference(compact){return `<div class="quotation-reference${compact?' compact':''}"><div><strong>Quotation Sample</strong><small>Chinese reference template · Word document</small></div><a class="btn" href="/quotation-sample.docx" download="Quotation_Chi_20220104.docx">📄 Download quotation sample (中文)</a></div>`;}
+function quotationReference(compact){return `<div class="quotation-reference${compact?' compact':''}"><div><strong>Quotation Sample</strong><small>Chinese reference template · Word document</small></div><a class="btn" href="/quotation-sample.docx" download="Quotation_Chi_20220104.docx">${ico('doc')} Download quotation sample (中文)</a></div>`;}
 function fundingAvailable(a){return Math.max(0,ceiling(a.companyId).left+(preSubmit(a)?0:grantOf(a)));}
 function fundingEstimate(a){return Math.min(Math.max(0,grantOf(a)),fundingAvailable(a));}
 function fundingItemEstimate(a,it){const total=grantOf(a),limit=fundingEstimate(a);if(!total||limit>=total)return itemGrant(it);const index=a.items.findIndex(x=>x.id===it.id),before=sum(a.items.slice(0,index),itemGrant);return Math.floor((before+itemGrant(it))*limit/total)-Math.floor(before*limit/total);}
@@ -3587,7 +3587,7 @@ function uxSigning(a,c){
   const pillTxt = busy ? 'AI checking…' : (fail ? 'AI flagged' : (ok ? 'Signed form uploaded' : 'Signed form required'));
   const state=busy?'checking':fail?'error':ok?'pass':'warning';
   const row = file || fail ? `<div class="ux-uploaded" data-state="${state}" role="status">${busy ? '<span class="ai-spin"></span>' : (ok ? '<span>✓</span>' : '<span>!</span>')}<div style="flex:1"><strong>${esc(file || 'Uploaded application form')}</strong><br><small>${busy ? 'Checking signature, company chop and whether this matches the generated form…' : (fail ? esc(fail.note || 'This file is not a signed application form.') : esc((a.signed && a.signed.note) || 'AI checked signature and company chop. Your application has not been submitted yet.'))}</small></div>${ok ? `<button class="btn sm" data-act="formView" data-id="${a.id}">View form</button>` : ''}</div>` : '';
-  return `<section class="card" id="ux-signing"><div class="row between"><h2>Download, Sign and Upload Your Application Form</h2><span class="pill ${pillCls}">${pillTxt}</span></div><p style="margin:0">Download your completed PDF. Ask your management representative, <b>${esc(mgmt)}</b>, to sign it and affix the company chop, then upload a scanned copy.</p><div class="ux-sign-steps"><div class="ux-sign-step"><span class="ux-number">1</span><h3>Download</h3><p>The PDF contains the details entered in this application. Check them before signing.</p><button class="btn pri" data-act="formView" data-id="${a.id}">Download application form (PDF)</button></div><div class="ux-sign-step"><span class="ux-number">2</span><h3>Sign and Stamp</h3><p>Print the form. Have your management representative sign it and affix the company chop.</p><small class="hint">Complete this step offline.</small></div><div class="ux-sign-step"><span class="ux-number">3</span><h3>Upload</h3><p>Scan the signed and stamped form, then upload the PDF here.</p><button class="btn ${ok ? '' : 'pri'}" data-act="uxUploadSigned" data-id="${a.id}" ${busy ? 'disabled' : ''}>${busy ? 'Checking…' : (ok ? 'Replace signed form' : 'Upload signed form')}</button></div></div>${row}<p class="hint">AI checks the signature, company chop and whether the file matches this application. Download also saves a signed sample (*-ApplicationForm-signed.pdf). A catalogue or other document will be rejected.</p></section>`;
+  return `<section class="card" id="ux-signing"><div class="row between"><h2>Download, Sign and Upload Your Application Form</h2><span class="pill ${pillCls}">${pillTxt}</span></div><p style="margin:0">Download your completed PDF. Ask your management representative, <b>${esc(mgmt)}</b>, to sign it and affix the company chop, then upload a scanned copy.</p><div class="ux-sign-steps"><div class="ux-sign-step"><span class="ux-number">1</span><h3>Download</h3><p>The PDF contains the details entered in this application. Check them before signing.</p><button class="btn pri" data-act="formView" data-download-only="1" data-id="${a.id}">Download application form (PDF)</button></div><div class="ux-sign-step"><span class="ux-number">2</span><h3>Sign and Stamp</h3><p>Print the form. Have your management representative sign it and affix the company chop.</p><small class="hint">Complete this step offline.</small></div><div class="ux-sign-step"><span class="ux-number">3</span><h3>Upload</h3><p>Scan the signed and stamped form, then upload the PDF here.</p><button class="btn ${ok ? '' : 'pri'}" data-act="fundingSignedDialog" data-id="${a.id}" ${busy ? 'disabled' : ''}>${busy ? 'Checking…' : (ok ? 'Replace signed form' : 'Upload signed form')}</button></div></div>${row}<p class="hint">AI checks the signature, company chop and whether the file matches this application. A catalogue or other document will be rejected.</p></section>`;
 }
 
 function aiFieldHint(label){
@@ -3770,7 +3770,7 @@ function paintFieldCheckSummary(box,entries,a,modalEntries) {
       const summary=rail.querySelector('.ai-sum');if(summary)summary.textContent=({error:'Resolve the errors in Review before submitting. You can save your draft.',checking:'Checking your entries. Wait for the results before submitting.',warning:'Review the suggestions before submitting.',unavailable:'A check is unavailable. Retry it before submitting.',pending:'Some entries still need checking before submission.',pass:'Current checks passed. Review the application before submitting.'})[state];
     }
 }
-function fundingApplicationChecks(a) {
+function fundingApplicationChecks(a, summary = '') {
   const issues = blockers(a);
   const flags = issues.slice(0, 7).map(issue => `<li class="bad">${esc(issue)}</li>`);
   if (issues.length > flags.length) flags.push(`<li>${issues.length - flags.length} more on the submission check.</li>`);
@@ -3794,7 +3794,7 @@ function fundingApplicationChecks(a) {
     <h3>Incomplete or blocked</h3><ul class="ai-flags">${flags.join('') || '<li class="ok">No missing required application data. Review the field results below.</li>'}</ul>
     <h3>Documents</h3><p class="ai-line ${documentNotes.length ? 'bad' : 'ok'}">${documentNotes.join(' ') || 'All required files are present.'}</p>
     <h3>Quotation prices</h3>${prices.join('') || '<p>No items yet, so there is nothing to price-check.</p>'}
-    <p class="ai-sum">${issues.length ? issues.length + ' warning' + (issues.length === 1 ? '' : 's') + ' must be cleared before submission.' : 'AI submission check is clear.'}</p>
+    <p class="ai-sum">${issues.length ? issues.length + ' warning' + (issues.length === 1 ? '' : 's') + ' must be cleared before submission.' : 'AI submission check is clear.'}</p>${summary}
   </aside>`;
 }
 function fundingBefore(a){return `<div class="before-intro"><strong>CITF funding application</strong><p>Prepare the information and documents below before starting your application. Follow the checklist for your application type and any additional requirements.</p><p><b>Uploading your documents:</b> Maximum 2 MB per file. For larger files, provide a download link that the CITF Secretariat can access.</p></div><div class="card before-checklist"><h2>Technology Adoption</h2><h3>Information to have ready</h3><ul><li>Pre-approved list reference number, if applicable. Refer to the CITF website.</li><li>Product details for items not on the pre-approved list.</li><li>Construction contract details.</li><li>BIM training details, if applicable.</li></ul><h3>Documents to prepare</h3><ul><li>Product quotations or price lists. For BIM software, include local and international prices. <a href="/quotation-sample.docx" download="Quotation_Chi_20220104.docx">Download quotation sample (中文)</a></li><li>Supporting product information, such as brochures, manuals or videos. Include a catalogue or user manual for items not on the pre-approved list.</li></ul><details open><summary>Additional documents, if applicable</summary><div><p><b>MiC consultancy:</b> A detailed proposal covering the scope, consultant background and relevant experience, and the consultant’s roles, responsibilities and outcomes in past and proposed projects.</p><p><b>BIM training by external trainers:</b> A detailed proposal with trainer CVs, content or syllabus, learning outcomes, proposed fees, and a budget showing expected costs and income, including sponsorship.</p></div></details></div><div class="card before-checklist"><h2>Manpower Development</h2><p>For courses, training, study visits, conferences and workshops, prepare the following documents and activity details.</p><h3>Documents to prepare</h3><ul><li><b>Activity proposal:</b> Objectives, learning outcomes, performance indicators, content, programme schedule, speaker or trainer CVs, and organisers and co-organisers.</li><li><b>Itemised budget:</b> Expected costs, including external audit, and expected income, including sponsorship. Include the relevant cost details below.</li></ul><details open><summary>Courses outside Hong Kong for students</summary><div><ul><li>A 250-word course proposal, including itinerary and destination city and country.</li><li>Budget for course or training fees, registration, administration, venue, staffing and insurance, plus students’ return airfare to Hong Kong and accommodation.</li></ul></div></details><details open><summary>Training or study visits outside Hong Kong for practitioners</summary><div><ul><li>Itinerary, destination city and country, and a timetable with milestones and performance indicators.</li><li>Evidence of your ability to organise the activity, including experience, qualifications, similar past activities and available resources.</li><li>Budget for training, registration, administration, venue, staffing and insurance.</li></ul></div></details><details open><summary>Joint local courses and international conferences in Hong Kong</summary><div><ul><li>For international conferences, a 250-word proposal.</li><li>Evidence of your ability to organise the activity, including experience, qualifications, similar past activities and available resources.</li><li>A timetable with milestones and performance indicators, evaluation plan, expected participant numbers, and the company’s Articles of Association.</li><li>Budget for administration, venue, equipment purchase or rental, additional project staff, and speakers’ airfare and accommodation. Exclude speaker honoraria.</li></ul></div></details><p class="hint"><b>Staffing costs for activities outside Hong Kong:</b> Include additional project staff and organiser staff supporting the activity, where applicable.</p></div><div class="funding-actions"><a class="btn ghost" href="#/p/citf">Back to Applications</a><button class="btn ghost" data-act="uxSaveDraft" data-kind="funding" data-id="${a.id}">Save as draft</button><button class="btn pri" data-act="fundingBeforeContinue" data-id="${a.id}">Continue to application</button></div>`;}
@@ -3834,7 +3834,7 @@ function vApply(id, step) {
   const page = fundingPage(a, step); step = ['before','schemes'].includes(page) ? page : +page;
   if (String(a.step) !== String(step)) { a.step = step; try { save(); } catch (e) {} }
   const c = myCo(); const grant = grantOf(a); const stepper = fundingSidebar(a, step);
-  let body = '';
+  let body = '', summary = '';
   if (step === 'before') body = fundingBefore(a);
   if (step === 'schemes') body = fundingSchemesForm(a);
   if (step === 1) body = `<form class="card" data-form onsubmit="return false"><h2>Project and Objectives</h2>
@@ -3852,7 +3852,7 @@ function vApply(id, step) {
     ${reqDocs(a).map(([t, iid]) => { const d = docFor(a, t, iid); const it = iid ? a.items.find(i => i.id === iid) : null; const busy = !!(d && d.ai === 'busy');
       const aiCell = fundingDocumentStatus(d);
       return `<tr><td>${esc(t)}${/^Quotation \\d/.test(t) ? ' of ' + quotesNeeded(a.items.find(i => i.id === iid)) : ''} *</td><td>${it ? esc(it.product) : 'Applicant'}</td><td>${d ? '📄 ' + esc(d.file) : '<span class="hint">Not uploaded</span>'}</td><td class="document-result${d?'':' is-empty'}">${aiCell}</td>
-      <td><button class="btn sm ${d && !busy ? 'ghost' : 'pri'}" data-act="docUp" data-id="${a.id}" data-t="${esc(t)}" data-it="${iid || ''}" ${busy ? 'disabled' : ''}>${busy ? 'Reading…' : (d ? 'Replace' : 'Upload')}</button></td></tr>`; }).join('')}</tbody></table></div></div>
+      <td><button class="btn sm ${d && !busy ? 'ghost' : 'pri'}" data-act="fundingDocumentDialog" data-id="${a.id}" data-t="${esc(t)}" data-it="${iid || ''}" ${busy ? 'disabled' : ''}>${busy ? 'Reading…' : (d ? 'Replace' : 'Upload')}</button></td></tr>`; }).join('')}</tbody></table></div></div>
     <div class="funding-actions"><a class="btn ghost" href="#/p/apply/${a.id}/2" data-act="fundingStep" data-id="${a.id}" data-next="2">Back</a><div><button class="btn ghost" type="button" data-act="uxSaveDraft" data-kind="funding" data-id="${a.id}">Save as draft</button><a class="btn pri" href="#/p/apply/${a.id}/4" data-act="fundingStep" data-id="${a.id}" data-next="4">Continue</a></div></div>`;
   if (step === 4) {
     const dataB = (typeof dataBlockers === 'function' ? dataBlockers(a) : blockers(a));
@@ -3873,12 +3873,12 @@ function vApply(id, step) {
       const localFacts = summaryPoints(fundingApplicantFromForm(a)).filter(isObjectiveSummaryPoint);
       if (localFacts.length) sumHtml = '<ol class="ai-facts">' + localFacts.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>';
     }
-    const sumBox = '<details class="funding-ai-summary"><summary>AI submission summary</summary>'
+    summary = '<details class="funding-ai-summary"><summary>AI submission summary</summary>'
       + (sumHtml
         ? ((sumBy ? '<p class="sub" style="margin:0 0 8px">' + esc(sumBy) + '</p>' : '') + sumHtml)
         : '<p class="sub"><span class="ai-spin"></span> Writing summary…</p>')
       + '</details>';
-    body = `<div class="card"><h2>Check Before You Submit</h2>${head}${fundingReviewSummary(a)}${sumBox}</div>
+    body = `<div class="card"><h2>Check Before You Submit</h2>${head}${fundingReviewSummary(a)}</div>
     ${uxSigning(a, c)}
     <form class="card" data-form onsubmit="return false"><h2>Declarations</h2>
     <label class="chk"><input type="checkbox" name="d1"> I declare the information is true and complete, and I accept the CITF Terms and Conditions.</label>
@@ -3886,11 +3886,11 @@ function vApply(id, step) {
     <label class="chk"><input type="checkbox" name="d3"> No expenditure was committed before this submission. Any procurement before the approval notice is at our own risk.</label>${err('decl')}
     ${a.status === 'Pending endorsement' ? `<div class="note ${isAdmin() ? 'warn' : 'info'}">Prepared by <b>${esc(a.endorseReq.by)}</b> and sent for Company Admin endorsement on ${fmtD(a.endorseReq.on)}.${isAdmin() ? ' Check it, then endorse and submit to CIC – or return it with comments.' : ' Your Company Admin will check and submit it. Sending for endorsement is not submission to CIC.'}</div>` : (!isAdmin() ? '<div class="note info">As a Company User you prepare the application; your Company Admin endorses it and submits it to CIC.</div>' : '')}
     <div id="submitStatus" class="note ${UI.submitErr ? 'err' : 'info'}" ${UI.submitMsg ? '' : 'hidden'}>${esc(UI.submitMsg || '')}</div>
-    <div class="funding-actions"><a class="btn ghost" href="#/p/apply/${a.id}/3" data-act="fundingStep" data-id="${a.id}" data-next="3">Back</a><div>${isAdmin() ? `<button class="btn pri" type="button" data-act="wSubmit" data-id="${a.id}" ${dataB.length || UI.dvSubmitting ? 'disabled' : ''}>${UI.dvSubmitting ? 'Submitting…' : (a.status === 'Pending endorsement' ? 'Endorse and submit to CIC' : 'Submit application')}</button>${a.status === 'Pending endorsement' ? `<button class="btn ghost" type="button" data-act="endReturn" data-id="${a.id}">Return to ${esc(a.endorseReq.by)}</button>` : ''}` : `<button class="btn pri" type="button" data-act="wEndorseReq" data-id="${a.id}" ${dataB.length || a.status === 'Pending endorsement' ? 'disabled' : ''}>${a.status === 'Pending endorsement' ? 'Waiting for endorsement' : 'Submit for endorsement'}</button>`}<button class="btn ghost" type="button" data-act="uxSaveDraft" data-kind="funding" data-id="${a.id}">Save as draft</button></div></div></form>`;
+    <div class="funding-actions"><a class="btn ghost" href="#/p/apply/${a.id}/3" data-act="fundingStep" data-id="${a.id}" data-next="3">Back</a><div><button class="btn ghost" type="button" data-act="uxSaveDraft" data-kind="funding" data-id="${a.id}">Save as draft</button>${isAdmin() ? `<button class="btn pri" type="button" data-act="wSubmit" data-id="${a.id}" ${dataB.length || UI.dvSubmitting ? 'disabled' : ''}>${UI.dvSubmitting ? 'Submitting…' : (a.status === 'Pending endorsement' ? 'Endorse and submit to CIC' : 'Submit application')}</button>${a.status === 'Pending endorsement' ? `<button class="btn ghost" type="button" data-act="endReturn" data-id="${a.id}">Return to ${esc(a.endorseReq.by)}</button>` : ''}` : `<button class="btn pri" type="button" data-act="wEndorseReq" data-id="${a.id}" ${dataB.length || a.status === 'Pending endorsement' ? 'disabled' : ''}>${a.status === 'Pending endorsement' ? 'Waiting for endorsement' : 'Submit for endorsement'}</button>`}</div></div></form>`;
   }
   const pageIndex = FUNDING_PAGES.findIndex(x => x[0] === String(step));
   const pageInfo = FUNDING_PAGES[pageIndex] || FUNDING_PAGES[0];
-  return pPage('citf', `<div><a class="dash-back" href="#/p/citf/applications">← My Application</a><div class="row between"><h1>Funding Application</h1>${pill(a.status)}</div><p class="sub">${esc(a.ref)} · Draft saved in this browser. Unsubmitted drafts expire after 6 months.</p></div><div class="funding-wizard applicant-wizard">${stepper}<section class="funding-page" aria-labelledby="funding-page-title"><header class="funding-page-header"><span class="eyebrow">Step ${pageIndex + 1} of ${FUNDING_PAGES.length}</span><h2 id="funding-page-title">${pageInfo[1]}</h2><p>${pageInfo[2]}</p></header>${body}${step === 4 ? uxRoleNote(a) + ceilingCard(c, appAmt(a) ? fundingEstimate(a) : 0) : ''}</section>${fundingApplicationChecks(a)}</div>`);
+  return pPage('citf', `<div><a class="dash-back" href="#/p/citf/applications">← My Application</a><div class="row between"><h1>Funding Application</h1>${pill(a.status)}</div><p class="sub">${esc(a.ref)} · Draft saved in this browser. Unsubmitted drafts expire after 6 months.</p></div><div class="funding-wizard applicant-wizard">${stepper}<section class="funding-page" aria-labelledby="funding-page-title"><header class="funding-page-header"><span class="eyebrow">Step ${pageIndex + 1} of ${FUNDING_PAGES.length}</span><h2 id="funding-page-title">${pageInfo[1]}</h2><p>${pageInfo[2]}</p></header>${body}${step === 4 ? uxRoleNote(a) + ceilingCard(c, appAmt(a) ? fundingEstimate(a) : 0) : ''}</section>${fundingApplicationChecks(a, summary)}</div>`);
 }
 
 function appStep(a) { return {Submitted:0, 'Vetting in progress':1, 'Pending information':1, 'Under review':1, 'Pending committee':1, 'Pending approval':2, Approved:3, Rejected:3, Withdrawn:3, Suspended:1}[a.status] ?? 0; }
@@ -4397,6 +4397,22 @@ function validDocumentLink(value) {
     return (u.protocol === 'https:' || u.protocol === 'http:') && !!u.hostname;
   } catch (e) { return false; }
 }
+function openFundingUpload(el, signed) {
+  const a = app(el.dataset.id);
+  if (!a || route().parts[0] !== 'apply' || route().parts[1] !== a.id || a.companyId !== myCo()?.id) return;
+  const type = signed ? 'Signed Application Form' : el.dataset.t;
+  const itemId = el.dataset.it || null;
+  if (!signed && !reqDocs(a).some(([label, id]) => label === type && id === itemId)) return;
+  if (signed ? a.signedAi === 'busy' : docFor(a, type, itemId)?.ai === 'busy') return;
+  const link = signed ? a.signedReviewLink : docFor(a, type, itemId)?.link;
+  modal(`<div class="funding-upload-form"><h2>Upload ${esc(type)}</h2>
+    ${signed ? '<p>Confirm the scanned PDF contains the management representative’s signature and company chop.</p>' : ''}
+    <div class="prefill-upload"><label for="funding-upload-file">${signed ? 'Choose signed PDF' : 'Choose PDF or JPEG'} · maximum 2 MB</label><input id="funding-upload-file" type="file" accept="${signed ? '.pdf,application/pdf' : '.pdf,.jpg,.jpeg,application/pdf,image/jpeg'}"></div>
+    ${fld(signed ? 'Download link for a larger signed PDF' : 'Download link for a larger file', 'fundingUploadLink', link || '', {type:'url', ph:'https://…'})}
+    <p class="hint">A download link is saved with this draft. Upload the file to complete the AI check.</p>
+    <div class="acts"><button type="button" class="btn" data-act="close">Cancel</button>${signed ? `<button type="button" class="btn" data-act="fundingSignedExample" data-id="${esc(a.id)}">Use signed sample</button>` : ''}<button type="button" class="btn pri" data-act="fundingUploadSave" data-id="${esc(a.id)}" data-t="${esc(type)}" data-it="${esc(itemId || '')}" data-signed="${signed ? '1' : ''}">${signed ? 'Confirm upload' : 'Save document'}</button></div></div>`);
+}
+
 function signedFormCurrent(a) {
   const c = company(a.companyId) || myCo() || {};
   return {
@@ -4659,7 +4675,7 @@ var A = window.A = {
   openApp(el) { const a = app(el.dataset.id); go(preSubmit(a) ? '#/p/apply/' + a.id + '/' + (a.status === 'Draft' ? (a.step || 'before') : 4) : '#/p/app/' + a.id); }, openAppDr(el) { go('#/p/app/' + el.dataset.id + '/dr'); },
   addSh() { dlg('Add shareholder', `${fld('Name', 'n', '', {req:1})}${fld('Shareholding %', 'p', '', {type:'number', req:1})}${fld('BR number (if a company)', 'b', '')}`, 'shSave', 'Add'); },
   shSave(el) { const d = formData(el); if (!d.n || !d.p) return; myCo().shareholders.push({name:d.n, pct:+d.p, br:d.b}); save(); closeModal(); render(); toast('Shareholder added – related-company check updated'); },
-  addSite() { const D = UI.siteDraft || {}; dlg('Add project / site', `<div class="aifill site-prefill"><div><b>Have the award letter or contract?</b><br><small>Try a sample of how AI could prefill the contract details.</small></div><button class="btn sm pri" type="button" data-act="siteAi">Preview sample prefill</button></div>${fld('PWP or contract number', 'no', D.no || '', {req:1, ai:!!D.no})}${fld('Project name', 'n', D.n || '', {req:1, ai:!!D.n})}${fld('Employer / client', 'emp', D.emp || '', {ai:!!D.emp})}<div class="grid g3">${fld('Contract value (HK$)', 'val', D.val || '', {type:'text', ai:!!D.val, ph:'e.g. 186500000', attrs:'inputmode="decimal"'})}${fld('Start date', 's', D.s || '', {type:'date', ai:!!D.s})}${fld('Completion date', 'e', D.e || '', {type:'date', ai:!!D.e})}</div>`, 'siteSave', 'Add'); },
+  addSite() { const D = UI.siteDraft || {}, funding = route().parts[0] === 'apply' && !!UI.siteApplication; dlg('Add project / site', `<div class="aifill site-prefill${funding ? ' funding-site-prefill' : ''}"><div><b>Have the award letter or contract?</b><br><small>Try a sample of how AI could prefill the contract details.</small></div><button class="btn sm pri" type="button" data-act="${funding ? 'fundingSiteSample' : 'siteAi'}">Preview sample prefill</button></div>${fld('PWP or contract number', 'no', D.no || '', {req:1, ai:!!D.no})}${fld('Project name', 'n', D.n || '', {req:1, ai:!!D.n})}${fld('Employer / client', 'emp', D.emp || '', {ai:!!D.emp})}<div class="grid g3">${fld('Contract value (HK$)', 'val', D.val || '', {type:funding?'number':'text', ai:!!D.val, ph:'e.g. 186500000', attrs:funding?'min="0" step="any"':'inputmode="decimal"'})}${fld('Start date', 's', D.s || '', {type:'date', ai:!!D.s})}${fld('Completion date', 'e', D.e || '', {type:'date', ai:!!D.e})}</div>`, 'siteSave', 'Add'); },
   siteSave(el) { const d = formData(el); if (!d.no || !d.n) return; myCo().sites.push({id:uid('site'), no:d.no, name:d.n, emp:d.emp, val:+d.val || 0, s:d.s, e:d.e}); UI.siteDraft = null; save(); if (UI.siteApplication) { const ap = app(UI.siteApplication); if (ap) { ap.project = d.n; save(); } const sid = UI.siteApplication; UI.siteApplication = null; closeModal(); go('#/p/apply/' + sid + '/1'); return; } closeModal(); render(); },
   bankProof() { const c = myCo(); c.bank = Object.assign(c.bank || {}, {proof:'bank_statement_sample.pdf'}); save(); render(); },
   bankSave(el) { const d = formData(el), c = myCo(); if (!d.bank || !d.acct || !d.aname) { UI.err = {acct:d.acct ? '' : 'Required'}; return render(); } c.bank = Object.assign(c.bank || {}, {bank:d.bank, acct:d.acct, name:d.aname}); save(); toast('Bank account saved (encrypted field)'); render(); },
@@ -4713,7 +4729,7 @@ var A = window.A = {
     document.getElementById('cmpOut').innerHTML = `<div class="scroll"><table class="tbl"><thead><tr><th></th>${ps.map(p => `<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${[['PA code', p => p.code], ['Scheme', p => p.scheme], ['Approved price', p => money(p.price)], ['Origin', p => p.origin], ['Funding applications', p => p.apps], ['Vendors', p => (p.vendors || []).length]].map(r => `<tr><td><b>${r[0]}</b></td>${ps.map(p => `<td>${esc(r[1](p))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; },
   paAdd(el) { const a = app(el.dataset.id), p = S.pal.find(x => x.id === el.dataset.p); addPaProduct(a, p); save(); closeModal(); render(); toast(p.name + ' added with the approved price'); },
   npaDlg(el) { modal(`<h2 class="item-dialog-title">Non-pre-approved Item – Form 1</h2><div class="grid g2">${fld('Product / technology', 'p', '', {req:1})}${fld('Model', 'm', '')}${fld('Manufacturer', 'mf', '')}${fld('Country of origin', 'o', '')}${fld('Quantity', 'q', '1', {type:'number', req:1})}${fld('Unit price (HK$, from quotation)', 'u', '', {type:'number', req:1})}</div>
-    ${fld('Core functions and innovation', 'f', '', {type:'textarea', req:1, rows:3, hint:'Required. Describe the functions so AI can compare them with listed products.'})}<label class="chk"><input type="checkbox" name="ld"> Locally developed innovative technology / product (funding up to ${Math.round(rule('ratioLocal') * 100)}%, subject to VSC)</label><label class="chk"><input type="checkbox" name="rt"> Rental (funding ${Math.round(rule('ratioRental') * 100)}%)</label><label class="chk"><input type="checkbox" name="sole"> Sole agent product without price comparison – apply at published approved price</label><span class="er" id="npaErr" role="alert"></span>
+    ${fld('Core functions and innovation', 'f', '', {type:'textarea', rows:3})}<label class="chk"><input type="checkbox" name="ld"> Locally developed innovative technology / product (funding up to ${Math.round(rule('ratioLocal') * 100)}%, subject to VSC)</label><label class="chk"><input type="checkbox" name="rt"> Rental (funding ${Math.round(rule('ratioRental') * 100)}%)</label><label class="chk"><input type="checkbox" name="sole"> Sole agent product without price comparison – apply at published approved price</label><span class="er" id="npaErr" role="alert"></span>
     <div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="npaSave" data-id="${el.dataset.id}">Add item</button></div>`, true); },
   npaSave(el) { const d = formData(el); if (!d.p || !+d.u || !+d.q || !String(d.f || '').trim()) { document.getElementById('npaErr').textContent = 'Product, quantity, unit price and core functions are required'; return; }
     const a = app(el.dataset.id); const it = {id:uid('it'), type:'NPA', paCode:'', product:d.p, model:d.m, qty:+d.q, unit:+d.u, functions:String(d.f || '').trim(), site:a.project, plan:'', aiCheck:'flag', aiNote:'Quotation check pending.', approved:null, form1:d, local:!!d.ld, rental:!!d.rt, s4:false, lowest:true, just:''}; a.items.push(it); save(); closeModal(); render(); toast('Item added – ' + quotesNeeded(it) + ' quotation(s) needed for ' + money(itemAmt(it))); },
@@ -4728,7 +4744,7 @@ var A = window.A = {
     const fileName = (a.ref || 'CITF') + '-ApplicationForm.pdf';
     downloadPdfBlob(fileName, applicationFormPdfBlob(snap, false));
     const signedName = (a.ref || 'CITF') + '-ApplicationForm-signed.pdf';
-    setTimeout(function () {
+    if (!el.dataset.downloadOnly) setTimeout(function () {
       downloadPdfBlob(signedName, applicationFormPdfBlob(snap, true));
       setTimeout(clearPortalBusy, 100);
     }, 450);
@@ -4738,7 +4754,7 @@ var A = window.A = {
     a.signedAi = '';
     a.signedCheckFile = '';
     save(); render();
-    toast('Unsigned PDF and signed-and-chopped sample downloaded. Upload the *-signed.pdf to test the AI check.');
+    toast(el.dataset.downloadOnly ? 'Application PDF downloaded. Print, sign and affix the company chop.' : 'Unsigned PDF and signed-and-chopped sample downloaded. Upload the *-signed.pdf to test the AI check.');
     setTimeout(clearPortalBusy, 100);
   },
   formSignedSample(el, ev) {
@@ -5043,6 +5059,55 @@ function dCompliance(tab) { tab = tab || 'nc'; const C0 = comp();
 function ncView(n, staff) { const a = app(n.appId);
   return `<h2>${n.ref} · ${esc(n.clause)} ${pill(n.status)}</h2><div class="kv" style="font-size:14px"><span>Application</span><span>${a.ref} · ${esc(company(a.companyId).nameEn)}</span><span>Source</span><span>${esc(n.source)} · ${fmtD(n.on)}</span><span>What happened</span><span>${esc(n.what)}</span><span>Reason and justification</span><span>${esc(n.why)}</span><span>Remedial action</span><span>${esc(n.remedy)} (by ${fmtD(n.target)})</span>${n.decision ? `<span>Decision</span><span>${esc(n.decision.text)} <small>(${esc(n.decision.by)}, ${fmtD(n.decision.on)})</small></span>` : ''}</div>
     ${staff && n.status === 'Under review' ? `${fld('Officer comments (sent to the applicant)', 'cm', '', {type:'textarea'})}<div class="acts" style="margin-top:12px;flex-wrap:wrap"><button class="btn" data-act="close">Close</button><button class="btn" data-act="ncDo" data-nid="${n.id}" data-r="Acknowledged">Acknowledge</button><button class="btn" data-act="ncDo" data-nid="${n.id}" data-r="Remedial action required">Require remedial action</button><button class="btn" data-act="ncDo" data-nid="${n.id}" data-r="Referred for recovery">Refer for grant recovery</button><button class="btn pri" data-act="ncDo" data-nid="${n.id}" data-r="Justification accepted">Accept justification</button></div>` : '<div class="acts"><button class="btn" data-act="close">Close</button></div>'}`; }
+
+Object.assign(A, {
+  fundingDocumentDialog(el) { openFundingUpload(el, false); },
+  fundingSignedDialog(el) { openFundingUpload(el, true); },
+  fundingSignedExample(el) {
+    const a = app(el.dataset.id);
+    if (!a || route().parts[0] !== 'apply' || route().parts[1] !== a.id || a.companyId !== myCo()?.id || a.signedAi === 'busy') return;
+    if (!a.formExport) return toast('Download the application form first.', true);
+    closeModal();
+    return A.uxSignedSample(el);
+  },
+  async fundingUploadSave(el) {
+    const a = app(el.dataset.id), signed = el.dataset.signed === '1';
+    const type = el.dataset.t, itemId = el.dataset.it || null;
+    if (!a || route().parts[0] !== 'apply' || route().parts[1] !== a.id || a.companyId !== myCo()?.id) return;
+    if (!signed && !reqDocs(a).some(([label, id]) => label === type && id === itemId)) return;
+    const file = el.closest('.funding-upload-form').querySelector('#funding-upload-file').files[0];
+    const link = formData(el).fundingUploadLink.trim();
+    if (file && link) return toast('Choose a file or a download link.', true);
+    if (!file) {
+      if (!validDocumentLink(link)) return toast('Choose a file or enter a valid HTTP or HTTPS link.', true);
+      if (signed) a.signedReviewLink = link;
+      else {
+        const previous = docFor(a, type, itemId);
+        if (previous?.ai === 'busy') return;
+        a.docs = a.docs.filter(d => d !== previous);
+        a.docs.push({type, itemId, file:link, link, uploadKind:'link', ai:'flag', note:'Download link saved. Upload the file to complete the AI check.'});
+      }
+      save(); closeModal(); render(); return toast('Download link saved with this draft.');
+    }
+    if (!(signed ? /\.pdf$/i : /\.(pdf|jpe?g)$/i).test(file.name) || file.size > 2 * 1024 * 1024) {
+      return toast(signed ? 'Choose a PDF no larger than 2 MB.' : 'Choose a PDF or JPEG no larger than 2 MB.', true);
+    }
+    if (el.disabled) return;
+    el.disabled = true;
+    const opened = UI.modal;
+    let payload;
+    try { payload = await CitfAi.readFile(file); }
+    catch (error) { if (UI.modal === opened) toast('Could not read that file.', true); return; }
+    finally { el.disabled = false; }
+    if (UI.modal !== opened || route().parts[0] !== 'apply' || route().parts[1] !== a.id || a.companyId !== myCo()?.id) return;
+    closeModal();
+    if (signed) {
+      delete a.signedReviewLink;
+      return checkSignedUpload(a, payload);
+    }
+    return A.docUp(el, payload);
+  }
+});
 
 Object.assign(A, {
   useDlg(el) { const a = app(el.dataset.id), it = a.items.find(i => i.id === el.dataset.it);
@@ -6978,11 +7043,21 @@ Object.assign(A, {
   fundingBeforeContinue(el){ const a=app(el.dataset.id); if(!a) return; a.beforeRead=true; a.step='schemes'; save(); go('#/p/apply/'+a.id+'/schemes'); },
   fundingSchemeContinue(el){ uxSaveCurrent(); const a=app(el.dataset.id); if(!a) return; UI.err={}; const form=el.closest('form')||document.querySelector('.p-main form[data-form]'); if(form){ const d=formData(form); a.schemes=Array.isArray(d.schemes)?d.schemes.filter(Boolean):(d.schemes?[d.schemes]:a.schemes); } if(!(a.schemes||[]).length){ UI.err.schemes='Choose at least one funding scheme.'; render(); return; } a.step=1; save(); go('#/p/apply/'+a.id+'/1'); },
   fundingStep(el){ uxSaveCurrent(); const a=app(el.dataset.id); if(!a) return; const target=el.dataset.next, error=fundingStepError(a,target); if(error){ if(error[0]==='schemes') UI.err.schemes=error[1]; toast(error[1], true); go('#/p/apply/'+a.id+'/'+error[0], true); return; } go('#/p/apply/'+a.id+'/'+target); },
-  uxSaveDraft(el){ uxSaveCurrent(); const a=app(el.dataset.id); if(!a) return; a.status='Draft'; a.edited=now().toISOString(); save(); toast('Draft saved. You can continue later.'); go('#/p/citf'); },
+  uxSaveDraft(el){ uxSaveCurrent(); const a=app(el.dataset.id); if(!a) return; a.status='Draft'; a.edited=now().toISOString(); save();
+    if (route().parts[0] === 'apply' && route().parts[1] === a.id) {
+      toast('Draft saved. You can continue now or return later.');
+    } else { toast('Draft saved. You can continue later.'); go('#/p/citf'); }
+  },
   uxFundingFix(el){ const a=app(el.dataset.id), m=el.dataset.msg||''; let step=/document|blurred|scan|NAR1|Shareholder BR/i.test(m)?3:/Item|item|Grant|cap|4S|plan/i.test(m)?2:1; go('#/p/apply/'+a.id+'/'+step); const match=m.match(/^Item (\d+)/); if(match && a.items[+match[1]-1]) setTimeout(function(){ A.uxItemEdit({dataset:{id:a.id, it:a.items[+match[1]-1].id}}); }, 50); },
-  projectPicker(el){ uxSaveCurrent(); const a=app(el.dataset.id); if(!a) return; UI.siteApplication=a.id; const sites=(myCo()&&myCo().sites)||[]; modal(`<div class="project-drawer"><div class="project-drawer-head"><h2>Choose Project / Site</h2><button type="button" class="drawer-x" data-act="close" aria-label="Close">×</button></div><p class="hint">Projects are saved to your company’s CITF profile.</p><button class="btn pri" data-act="projectCreate" data-id="${a.id}">+ Create New Project/Site</button><div class="project-options">${sites.map((s,i)=>`<button class="project-option ${s.name===a.project?'selected':''}" data-act="projectChoose" data-id="${a.id}" data-index="${i}"><strong>${esc(s.name)}</strong><small>${esc(s.no||'')}${s.emp?' · '+esc(s.emp):''}</small></button>`).join('')||'<p>No projects or sites registered yet.</p>'}</div></div>`); },
+  projectPicker(el){ uxSaveCurrent(); const a=app(el.dataset.id); if(!a) return; UI.siteApplication=a.id; const sites=(myCo()&&myCo().sites)||[]; modal(`<div class="project-drawer"><div class="project-drawer-head"><h2>Choose Project / Site</h2><button type="button" class="drawer-x" data-act="close" aria-label="Close project selection">✕</button></div><p class="hint">Projects are saved to your company’s CITF profile.</p><button class="btn pri" data-act="projectCreate" data-id="${a.id}">+ Create New Project/Site</button><div class="project-options">${sites.map((s,i)=>`<button class="project-option ${s.name===a.project?'selected':''}" data-act="projectChoose" data-id="${a.id}" data-index="${i}"><strong>${esc(s.name)}</strong><small>${esc(s.no||'')}${s.emp?' · '+esc(s.emp):''}</small></button>`).join('')||'<p>No projects or sites registered yet.</p>'}</div></div>`); },
   projectChoose(el){ const a=app(el.dataset.id), s=((myCo()&&myCo().sites)||[])[+el.dataset.index]; if(!s||!a) return; a.project=s.name; save(); UI.siteApplication=null; closeModal(); render(); },
-  projectCreate(el){ UI.siteApplication=el.dataset.id; UI.siteDraft=null; closeModal(); A.addSite(); }
+  projectCreate(el){ UI.siteApplication=el.dataset.id; UI.siteDraft=null; closeModal(); A.addSite(); },
+  fundingSiteSample() {
+    if (route().parts[0] !== 'apply' || !UI.siteApplication) return;
+    UI.siteDraft = {no:'C/2027/031', n:'Tung Chung New Town Extension – Site 5 Foundation Works', emp:'Civil Engineering and Development Department', val:'186500000', s:'2027-02-01', e:'2029-07-31'};
+    A.addSite();
+    toast('Sample contract details filled. Review them before saving.');
+  }
 });
 document.addEventListener('change', function(e){
   if(e.target.name!=='schemes'||route().area!=='p'||route().parts[0]!=='apply') return;
@@ -9505,10 +9580,18 @@ function quotationBoxes() {
     </div>`;
   }).join('');
 }
+function refreshQuotationReview(state) {
+  const panel = document.getElementById('quotation-review');
+  if (!panel) return;
+  const mismatches = state.documents.filter(doc => doc?.amountCheck?.state === 'flag');
+  document.getElementById('quotation-review-message').textContent = mismatches.map(doc => doc.amountCheck.note).join(' ');
+  panel.hidden = !mismatches.length;
+}
 function refreshQuotationEditor() {
   const state = UI.itemEdit;
   if (!state || !document.querySelector('.quotation-editor')) return;
   recheckQuotationAmounts(state);
+  refreshQuotationReview(state);
   document.getElementById('item-estimate').innerHTML = fundingCapNotice(itemEditPreview(), state.draft);
   const count = itemQuotationCount(state.draft);
   document.getElementById('quotation-count').textContent = count + ' quotation' + (count === 1 ? '' : 's') + ' required for ' + money(itemAmt(state.draft));
@@ -9522,7 +9605,7 @@ A.uxItemEdit = function (el) {
     state.documents[doc.type === 'Quotation' ? 0 : Number(doc.type.split(' ')[1]) - 1] = {...doc};
   }
   UI.itemEdit = state;
-  modal(`<div class="quotation-editor"><h2>${esc(it.product)}</h2><div class="grid g2">${fld('Quantity','uxQty',it.qty,{type:'number',req:1})}${fld('Unit price (HK$)','uxUnit',it.unit,{type:'number',req:1})}</div>${fld('Implementation plan','uxPlan',it.plan,{type:'textarea',req:1,hint:'Required before continuing. Explain where and how the item will be used, with measurable benefits where available.'})}<div id="item-estimate">${fundingCapNotice(a,it)}</div><h3>Supplier Quotations</h3><p id="quotation-count">${itemQuotationCount(it)} quotation${itemQuotationCount(it)===1?'':'s'} required for ${money(itemAmt(it))}</p><p class="hint">${it.type === 'PA' || it.just ? '1 quotation required for this item.' : 'Up to ' + money(rule('q1')) + ': 1 quotation · Above ' + money(rule('q1')) + ' to ' + money(rule('q2')) + ': 2 · Above ' + money(rule('q2')) + ': 3.'} Upload one PDF or JPEG per box, up to 2 MB each.</p><div id="quotation-boxes" class="quote-list">${quotationBoxes()}</div><div><button class="btn" data-act="quoteAdd">+ Add quotation upload box</button></div>${quotationReference(true)}${it.aiCheck==='flag'?`<div class="note warn"><b>Quotation amount needs review</b><p>${esc(it.aiNote||'Check the amount against your quotation.')}</p>${fld('Explain why the entered amount is correct','uxMismatch',it.mismatchReason||'',{type:'textarea'})}</div>`:''}<span class="er" id="uxItemError" role="alert"></span><div class="acts process-actions"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="uxItemSave" data-id="${a.id}" data-it="${it.id}">Save item details</button></div></div>`,true);
+  modal(`<div class="quotation-editor"><h2>${esc(it.product)}</h2><div class="grid g2">${fld('Quantity','uxQty',it.qty,{type:'number',req:1})}${fld('Unit price (HK$)','uxUnit',it.unit,{type:'number',req:1})}</div>${fld('Implementation plan','uxPlan',it.plan,{type:'textarea',req:1,ph:'e.g. Install four cameras across three work areas and review daily alerts to reduce manual inspection time by 30%.',hint:'Required before continuing. Explain where and how the item will be used, with measurable benefits where available.'})}<div id="item-estimate">${fundingCapNotice(a,it)}</div><h3>Supplier Quotations</h3><p id="quotation-count">${itemQuotationCount(it)} quotation${itemQuotationCount(it)===1?'':'s'} required for ${money(itemAmt(it))}</p><p class="hint">${it.type === 'PA' || it.just ? '1 quotation required for this item.' : 'Up to ' + money(rule('q1')) + ': 1 quotation · Above ' + money(rule('q1')) + ' to ' + money(rule('q2')) + ': 2 · Above ' + money(rule('q2')) + ': 3.'} Upload one PDF or JPEG per box, up to 2 MB each.</p><div id="quotation-boxes" class="quote-list">${quotationBoxes()}</div><div><button class="btn" data-act="quoteAdd">+ Add quotation upload box</button></div>${quotationReference(true)}<div class="note warn" id="quotation-review" hidden><b>Quotation amount needs review</b><p id="quotation-review-message" aria-live="polite"></p>${fld('Explain why the entered amount is correct','uxMismatch',it.mismatchReason||'',{type:'textarea'})}</div><span class="er" id="uxItemError" role="alert"></span><div class="acts process-actions"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="uxItemSave" data-id="${a.id}" data-it="${it.id}">Save item details</button></div></div>`,true);
 };
 A.quoteAdd = function () {
   itemEditCollect();
@@ -10528,5 +10611,14 @@ for (const name of ['regBR','regNar','regStmt','regAll']) A[name] = function () 
 <style>#app#app .internal-main .pp-work>p{margin:14px 0!important}#app#app .internal-main .pp-work .chk{gap:8px!important;max-width:none!important}</style>
 <style>
 #app#app .public-registration-header{background:#0B7A62!important}#app#app .public-registration-header .in{max-width:1200px;padding:10px 24px}#app#app .public-registration-header .citf-brand{background:#fff;border-radius:8px;padding:4px 10px 4px 6px;line-height:0}#app#app .public-registration-header .citf-brand img{display:block;height:46px;width:auto;max-width:100%}#app#app .public-registration p{font-size:14px;line-height:1.45;color:var(--ink)}#app#app .public-registration p.sub{color:var(--muted);line-height:1.6}#app#app .public-registration .chk.drop>span{min-width:0}#app#app .public-registration .scroll{max-width:100%}@media(max-width:640px){#app#app .public-registration-header .in{padding:10px 16px}#app#app .public-registration .row:has([data-act=otpCheck]){flex-wrap:wrap!important}}
+</style>
+<style>
+body:has(.applicant-wizard) #modalRoot#modalRoot .modal:has(.item-dialog-title,.quotation-editor,.funding-upload-form,.funding-site-prefill)>.modal-x{display:none!important}
+body:has(.applicant-wizard) #modalRoot :is(.pa-picker-results,#cmpOut) :is(th,td){line-height:1.45}
+#modalRoot .funding-site-prefill small{line-height:20.3px}
+#modalRoot .funding-upload-form{display:flex;flex-direction:column;gap:14px}
+#modalRoot .funding-upload-form>.acts{justify-content:flex-end}
+#modalRoot .quotation-editor #quotation-review[hidden]{display:none}
+.applicant-wizard .ai-rail .funding-ai-summary{margin-top:12px}
 </style>
 {% endraw %}
